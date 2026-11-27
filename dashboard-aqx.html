@@ -1,72 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <style>
-html.aqx-protected-pending body {
-  visibility: hidden !important;
-}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="robots" content="noindex,nofollow">
+<title>AQX Command Center | مركز إدارة حسابك</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17253a;--line:#263851;--gold:#d9b875;--gold2:#f1dba8;--text:#f4f6fb;--muted:#9eacc0;--blue:#82b9ef;--green:#63d6a2;--shadow:0 24px 70px #0005}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 80% 0%,#1d3553 0,transparent 35%),var(--bg);color:var(--text)}
+button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px;background:#0d1727ed;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 7px 19px;border-bottom:1px solid var(--line)}
+.mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#253c59,#111d30);border:1px solid #b99a5e;color:var(--gold2);font:900 17px Arial;letter-spacing:1px}
+.brand strong{display:block;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:5px;direction:ltr;text-align:right}
+.visitor{padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#17263b,#101b2c)}
+.clock{font-size:18px;font-weight:800;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.date{color:var(--muted);font-size:11px;margin-top:7px}
+.country{display:flex;align-items:center;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid #ffffff12}
+.flag{font-size:25px}.country b{font-size:12px}.country small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.nav-title{font-size:10px;color:#7588a2;padding:0 10px;margin:0 0 7px}
+.nav{display:grid;gap:5px}.nav-item{width:100%;text-align:right;text-decoration:none;color:#c4cede;background:transparent;border:1px solid transparent;border-radius:11px;padding:12px 13px;display:flex;align-items:center;gap:11px;font-size:13px;cursor:pointer}
+.nav-item:hover,.nav-item.active{background:#1a2b42;border-color:#304866;color:var(--gold2)}
+.nav-icon{width:20px;text-align:center;color:var(--gold);font-size:16px}
+.wallet-nav{margin-top:5px;border-top:1px solid var(--line);padding-top:15px}
+.sidebar-foot{margin-top:auto;color:#6f8199;font-size:10px;line-height:1.8;padding:10px}
+.main{min-width:0;padding:32px clamp(18px,4vw,54px) 50px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}
+.eyebrow{font-size:11px;color:var(--gold);letter-spacing:.3px}.heading{font-size:clamp(22px,3vw,31px);margin:8px 0 0;font-weight:800}.subheading{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.8}
+.status{font-size:10px;color:var(--green);border:1px solid #63d6a244;background:#63d6a211;border-radius:30px;padding:9px 12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.8fr);gap:18px}
+.wallet-card{position:relative;overflow:hidden;min-height:260px;padding:27px;border-radius:22px;border:1px solid #b99a5e66;background:radial-gradient(circle at 90% 0%,#b99a5e2b,transparent 40%),linear-gradient(135deg,#1b304b,#101a2a 70%);box-shadow:var(--shadow)}
+.wallet-card:after{content:"AQX";position:absolute;left:20px;bottom:-18px;font:900 100px Arial;color:#ffffff08;direction:ltr}
+.wallet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.wallet-head span{font-size:12px;color:#d6dfec}.wallet-chip{width:42px;height:31px;border:1px solid #d9b87588;border-radius:8px;display:grid;place-items:center;color:var(--gold2)}
+.balance-label{font-size:11px;color:#b6c2d2;margin-top:27px}
+.balance{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:.3px;margin-top:9px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.balance-state{font-size:11px;color:#e6c98e;margin-top:9px}
+.local-balance{font-size:12px;color:#b9c5d4;margin-top:8px}
+.wallet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.primary,.secondary{border-radius:11px;padding:12px 18px;font-size:12px;font-weight:800;cursor:pointer}
+.primary{border:0;color:#142033;background:linear-gradient(110deg,var(--gold),var(--gold2))}
+.secondary{border:1px solid #60748e;background:#ffffff08;color:#e7edf6}
+.info-card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#142239,#101a2a);padding:22px}
+.info-card h2{font-size:14px;margin:0 0 12px}.info-card p{font-size:11px;line-height:2;color:var(--muted);margin:0}
+.info-symbol{font-size:25px;color:var(--gold);margin-bottom:17px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:31px 0 14px}
+.section-head h2{font-size:17px;margin:0}.section-head p{font-size:10px;color:var(--muted);margin:6px 0 0}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.gate{min-height:130px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#14243a,#101a2a);text-align:right}
+.gate .gicon{font-size:22px;color:var(--gold)}.gate h3{font-size:13px;margin:14px 0 6px}.gate p{font-size:10px;color:var(--muted);line-height:1.7;margin:0}
+.notice{margin-top:20px;padding:14px 16px;border-radius:13px;border:1px solid #d9b87544;background:#d9b8750d;color:#c7d1df;font-size:11px;line-height:1.9}
+.mobile-menu{display:none;border:1px solid var(--line);background:#14243a;color:var(--text);border-radius:10px;padding:9px 12px}
+@media(max-width:900px){.layout{grid-template-columns:245px minmax(0,1fr)}.grid{grid-template-columns:1fr}.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.layout{display:block}.sidebar{position:fixed;z-index:20;right:0;top:0;width:min(86vw,310px);transform:translateX(105%);transition:transform .22s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main{padding:20px 14px 35px}.mobile-menu{display:inline-block}.topbar{align-items:flex-start}.status{display:none}.gates{grid-template-columns:1fr 1fr}.wallet-card{padding:21px;min-height:250px}}
+@media(max-width:390px){.gates{grid-template-columns:1fr}}
 </style>
-<script>
-document.documentElement.classList.add("aqx-protected-pending");
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>انتظرونا قريباً</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Tahoma', Arial, sans-serif;
-            background: linear-gradient(135deg, #1f4068, #162447, #1b1b2f);
-            color: #ffffff;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            overflow: hidden;
-        }
-        .container {
-            padding: 20px;
-            max-width: 600px;
-        }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            color: #e43f5a;
-            letter-spacing: 1px;
-        }
-        p {
-            font-size: 1.2rem;
-            color: #b0c4de;
-            line-height: 1.6;
-            margin-bottom: 30px;
-        }
-        .loader {
-            display: inline-block;
-            width: 50px;
-            height: 50px;
-            border: 5px solid rgba(255,255,255,0.1);
-            border-radius: 50%;
-            border-top-color: #e43f5a;
-            animation: spin 1s ease-in-out infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>انتظرونا قريباً</h1>
-        <p>نحن نعمل على إطلاق شي مميز لأجلكم. تابعونا، سنكون معكم في أقرب وقت!</p>
-        <div class="loader"></div>
-    </div>
-    
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+ <div class="brand"><div class="mark">AQX</div><div><strong>مركز إدارة حسابك</strong><small>COMMAND CENTER</small></div></div>
+ <section class="visitor" aria-label="بيانات الزائر المحلية">
+  <div class="clock" id="local-clock">--:--:--</div><div class="date" id="local-date">جارٍ تحديد التوقيت المحلي…</div>
+  <div class="country"><span class="flag" id="country-flag">🌐</span><div><b id="country-name">الدولة حسب إعدادات المتصفح</b><small id="timezone-name">التوقيت المحلي للجهاز</small></div></div>
+ </section>
+ <nav>
+  <p class="nav-title">إدارة الحساب</p>
+  <div class="nav">
+   <a class="nav-item active" href="#overview"><span class="nav-icon">⌂</span>نظرة عامة</a>
+   <a class="nav-item" href="#account"><span class="nav-icon">◉</span>حسابي</a>
+   <a class="nav-item" href="#profile"><span class="nav-icon">♙</span>الملف الشخصي</a>
+   <a class="nav-item" href="#settings"><span class="nav-icon">⚙</span>الإعدادات</a>
+   <a class="nav-item" href="#support"><span class="nav-icon">✧</span>الدعم الفني</a>
+  </div>
+  <div class="wallet-nav">
+   <p class="nav-title">الخدمات المالية</p>
+   <a class="nav-item" href="#wallet"><span class="nav-icon">▣</span>محفظة AQX</a>
+  </div>
+ </nav>
+ <div class="sidebar-foot">AQX Identity · مركز موحد وآمن لإدارة حسابك<br>جميع الحقوق محفوظة © AQX</div>
+</aside>
+<main class="main" id="overview">
+ <header class="topbar">
+  <div><button class="mobile-menu" id="menu-toggle" type="button" aria-label="فتح القائمة">☰</button><div class="eyebrow">AQX IDENTITY / PERSONAL SPACE</div><h1 class="heading">مرحبًا بك في مركز إدارة حسابك</h1><p class="subheading">مساحتك المركزية لإدارة حساب AQX والوصول إلى خدماتك.</p></div>
+  <div class="status">● طبقة التحقق الأمني مفعّلة</div>
+ </header>
+ <section class="grid" id="wallet">
+  <article class="wallet-card">
+   <div class="wallet-head"><span>محفظة AQX</span><div class="wallet-chip">▣</div></div>
+   <div class="balance-label">الرصيد المتاح</div>
+   <div class="balance" id="wallet-balance">— — —</div>
+   <div class="balance-state" id="wallet-state">لم يتم ربط مصدر الرصيد المعتمد بعد</div>
+   <div class="local-balance" id="local-balance">العملة المحلية: ستُعرض بعد ربط بيانات المحفظة وسعر الصرف</div>
+   <div class="wallet-actions"><button class="primary" id="wallet-open" type="button">استخدام المحفظة</button><button class="secondary" id="wallet-details" type="button">تفاصيل المحفظة</button></div>
+  </article>
+  <article class="info-card" id="account"><div class="info-symbol">✦</div><h2>حساب AQX الموحد</h2><p>إدارة مركزية لحسابك وخدماتك. يتم إظهار بيانات الحساب بعد التحقق من جلسة الهوية النشطة، ولا تُعرض بيانات مالية غير مؤكدة.</p></article>
+ </section>
+ <div class="section-head"><div><h2>بوابات الخدمات</h2><p>مساحات منظمة للوصول إلى خدمات منظومة AQX.</p></div></div>
+ <section class="gates" aria-label="بوابات الخدمات">
+  <article class="gate"><div class="gicon">♡</div><h3>الصحة</h3><p>الخدمات والأدوات الصحية.</p></article>
+  <article class="gate"><div class="gicon">◎</div><h3>الاجتماعية</h3><p>التواصل والخدمات الاجتماعية.</p></article>
+  <article class="gate"><div class="gicon">♜</div><h3>الرياضية</h3><p>الأنشطة والأدوات الرياضية.</p></article>
+  <article class="gate"><div class="gicon">▤</div><h3>الأعمال</h3><p>إدارة الأعمال والخدمات المهنية.</p></article>
+  <article class="gate"><div class="gicon">✧</div><h3>التعليم والمعرفة</h3><p>التعلم والمصادر المعرفية.</p></article>
+  <article class="gate"><div class="gicon">⌘</div><h3>الخدمات الرقمية</h3><p>أدوات وخدماتك الرقمية.</p></article>
+ </section>
+ <div class="notice">ملاحظة تشغيلية: عرض الرصيد الفعلي والتحويل التلقائي للعملة المحلية يتطلبان ربط واجهة المحفظة ومصدر سعر الصرف المعتمدين من الخادم. لن تعرض هذه الصفحة رقمًا تقديريًا على أنه رصيد حقيقي.</div>
+</main>
+</div>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const locale=navigator.language||"ar-EG";
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"التوقيت المحلي";
+function updateClock(){
+ const now=new Date();
+ $("local-clock").textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:tz}).format(now);
+ $("local-date").textContent=new Intl.DateTimeFormat(locale,{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:tz}).format(now);
+ $("timezone-name").textContent=tz;
+}
+updateClock();setInterval(updateClock,1000);
+const region=(locale.match(/[-_]([A-Z]{2})$/i)||[])[1]?.toUpperCase();
+const names=new Intl.DisplayNames([locale],{type:"region"});
+if(region){$("country-name").textContent=names.of(region)||"الدولة حسب إعدادات المتصفح";$("country-flag").textContent=Array.from(region).map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("");}
+else {$("country-name").textContent="تعذر تحديد الدولة من إعدادات اللغة";$("country-flag").textContent="🌐";}
+$("menu-toggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+document.querySelectorAll(".nav-item").forEach(a=>a.addEventListener("click",()=>{$("sidebar").classList.remove("open");document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));a.classList.add("active");}));
+const walletMessage="لم يتم ربط مسار إنشاء كلمة مرور المحفظة أو صفحة الدخول الخاصة بها في ملفات النظام الحالية. لم يتم تحويلك إلى صفحة غير موجودة.";
+$("wallet-open").addEventListener("click",()=>alert(walletMessage));
+$("wallet-details").addEventListener("click",()=>alert("بيانات المحفظة ستظهر بعد ربط واجهة الرصيد الرسمية."));
+})();
+</script>
 <script>
 (() => {
 "use strict";
@@ -629,6 +694,5 @@ initialize();
 
 })();
 </script>
-
 </body>
 </html>
