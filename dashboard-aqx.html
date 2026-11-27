@@ -37,7 +37,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
 .balance-label{font-size:11px;color:#b6c2d2;margin-top:27px}
 .balance{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:.3px;margin-top:9px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .balance-state{font-size:11px;color:#e6c98e;margin-top:9px}
-.local-balance{font-size:12px;color:#b9c5d4;margin-top:8px}
+.local-balance{font-size:12px;color:#b9c5d4;margin-top:8px;display:none}
 .wallet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
 .primary,.secondary{border-radius:11px;padding:12px 18px;font-size:12px;font-weight:800;cursor:pointer}
 .primary{border:0;color:#142033;background:linear-gradient(110deg,var(--gold),var(--gold2))}
@@ -76,7 +76,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   </div>
   <div class="wallet-nav">
    <p class="nav-title">الخدمات المالية</p>
-   <a class="nav-item" href="#wallet"><span class="nav-icon">▣</span>محفظة AQX</a>
+   <a class="nav-item wallet-nav-link" href="https://wallet.alqurmanix.com/login.html"><span class="nav-icon">▣</span>محفظة AQX</a>
   </div>
  </nav>
  <div class="sidebar-foot">AQX Identity · مركز موحد وآمن لإدارة حسابك<br>جميع الحقوق محفوظة © AQX</div>
@@ -88,12 +88,11 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
  </header>
  <section class="grid" id="wallet">
   <article class="wallet-card">
-   <div class="wallet-head"><span>محفظة AQX</span><div class="wallet-chip">▣</div></div>
-   <div class="balance-label">الرصيد المتاح</div>
-   <div class="balance" id="wallet-balance">— — —</div>
-   <div class="balance-state" id="wallet-state">لم يتم ربط مصدر الرصيد المعتمد بعد</div>
-   <div class="local-balance" id="local-balance">العملة المحلية: ستُعرض بعد ربط بيانات المحفظة وسعر الصرف</div>
-   <div class="wallet-actions"><button class="primary" id="wallet-open" type="button">استخدام المحفظة</button><button class="secondary" id="wallet-details" type="button">تفاصيل المحفظة</button></div>
+   <div class="wallet-head"><span>رصيد محفظة AQX</span><div class="wallet-chip">▣</div></div>
+   <div class="balance-label">الرصيد الفعلي المتاح</div>
+   <div class="balance" id="wallet-balance" aria-live="polite"></div>
+   <div class="local-balance" id="local-balance"></div>
+   <div class="wallet-actions"><button class="primary" id="wallet-open" type="button">استخدام المحفظة</button></div>
   </article>
   <article class="info-card" id="account"><div class="info-symbol">✦</div><h2>حساب AQX الموحد</h2><p>إدارة مركزية لحسابك وخدماتك. يتم إظهار بيانات الحساب بعد التحقق من جلسة الهوية النشطة، ولا تُعرض بيانات مالية غير مؤكدة.</p></article>
  </section>
@@ -106,7 +105,6 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   <article class="gate"><div class="gicon">✧</div><h3>التعليم والمعرفة</h3><p>التعلم والمصادر المعرفية.</p></article>
   <article class="gate"><div class="gicon">⌘</div><h3>الخدمات الرقمية</h3><p>أدوات وخدماتك الرقمية.</p></article>
  </section>
- <div class="notice">ملاحظة تشغيلية: عرض الرصيد الفعلي والتحويل التلقائي للعملة المحلية يتطلبان ربط واجهة المحفظة ومصدر سعر الصرف المعتمدين من الخادم. لن تعرض هذه الصفحة رقمًا تقديريًا على أنه رصيد حقيقي.</div>
 </main>
 </div>
 <script>
@@ -126,10 +124,72 @@ const names=new Intl.DisplayNames([locale],{type:"region"});
 if(region){$("country-name").textContent=names.of(region)||"الدولة حسب إعدادات المتصفح";$("country-flag").textContent=Array.from(region).map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("");}
 else {$("country-name").textContent="تعذر تحديد الدولة من إعدادات اللغة";$("country-flag").textContent="🌐";}
 $("menu-toggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-document.querySelectorAll(".nav-item").forEach(a=>a.addEventListener("click",()=>{$("sidebar").classList.remove("open");document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));a.classList.add("active");}));
-const walletMessage="لم يتم ربط مسار إنشاء كلمة مرور المحفظة أو صفحة الدخول الخاصة بها في ملفات النظام الحالية. لم يتم تحويلك إلى صفحة غير موجودة.";
-$("wallet-open").addEventListener("click",()=>alert(walletMessage));
-$("wallet-details").addEventListener("click",()=>alert("بيانات المحفظة ستظهر بعد ربط واجهة الرصيد الرسمية."));
+function getAqxIdentityJwt(){
+ const direct=["aqx_wallet_identity_jwt","aqx_identity_access_token","aqx_access_token"];
+ for(const key of direct){const value=localStorage.getItem(key)||sessionStorage.getItem(key);if(value&&value.split(".").length===3)return value;}
+ for(const store of [localStorage,sessionStorage]){
+  for(let i=0;i<store.length;i++){
+   const key=store.key(i);
+   if(!key||!key.startsWith("sb-")||!key.endsWith("-auth-token"))continue;
+   try{const value=JSON.parse(store.getItem(key)||"{}");if(value.access_token&&value.access_token.split(".").length===3)return value.access_token;}catch{}
+  }
+ }
+ return "";
+}
+function openWalletGateway(){
+ const walletOrigin="https://wallet.alqurmanix.com";
+ const walletUrl=walletOrigin+"/login.html";
+ const accessToken=getAqxIdentityJwt();
+ let walletWindow=null;
+ const nonce=crypto.randomUUID();
+ const handoff=(event)=>{
+  if(event.origin!==walletOrigin||event.source!==walletWindow||!event.data)return;
+  if(event.data.type==="AQX_WALLET_READY"&&accessToken){
+   walletWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:accessToken,nonce},walletOrigin);
+  }else if(event.data.type==="AQX_WALLET_HANDOFF_ACK"&&event.data.nonce===nonce){
+   window.removeEventListener("message",handoff);
+  }
+ };
+ window.addEventListener("message",handoff);
+ walletWindow=window.open(walletUrl,"_blank");
+ if(!walletWindow){window.removeEventListener("message",handoff);location.assign(walletUrl);}
+}
+document.querySelectorAll(".nav-item").forEach(a=>a.addEventListener("click",event=>{
+ $("sidebar").classList.remove("open");
+ if(a.classList.contains("wallet-nav-link")){event.preventDefault();openWalletGateway();}
+ document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));a.classList.add("active");
+}));
+$("wallet-open").addEventListener("click",openWalletGateway);
+async function loadDashboardWallet(){
+ const jwt=getAqxIdentityJwt();
+ if(!jwt)return;
+ const api="https://fkiokwwztbyztleeuwks.supabase.co";
+ const anon="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+ const response=await fetch(api+"/rest/v1/rpc/aqx_wallet_my_summary",{method:"POST",headers:{apikey:anon,Authorization:"Bearer "+jwt,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
+ if(!response.ok)throw new Error("wallet_summary_unavailable");
+ const summary=await response.json();
+ const accounts=Array.isArray(summary.accounts)?summary.accounts:[];
+ const amount=accounts.filter(a=>a.scope==="central"&&a.currency==="USD"&&a.status==="active").reduce((sum,a)=>sum+Number(a.balance||0),0);
+ $("wallet-balance").textContent=amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USD";
+ const currencyMap={EG:"EGP",US:"USD",GB:"GBP",SA:"SAR",AE:"AED",KW:"KWD",QA:"QAR",BH:"BHD",OM:"OMR",JO:"JOD",MA:"MAD",DZ:"DZD",TN:"TND",TR:"TRY",DE:"EUR",FR:"EUR",IT:"EUR",ES:"EUR",NL:"EUR",CA:"CAD",AU:"AUD",IN:"INR",PK:"PKR"};
+ const region=(locale.match(/(?:-|_)([A-Za-z]{2})(?:$|-)/)||[])[1]?.toUpperCase();
+ const currency=currencyMap[region];
+ if(!currency||currency==="USD")return;
+ let rate=null;
+ if(currency==="EGP"){
+  const fx=await fetch(api+"/functions/v1/aqx-fx-rates/v1/current",{headers:{apikey:anon},cache:"no-store"});
+  if(fx.ok){const data=await fx.json();if(data.can_quote===true&&Number.isFinite(Number(data.rate))&&Number(data.rate)>0)rate=Number(data.rate);}
+ }else{
+  const fx=await fetch("https://open.er-api.com/v6/latest/USD",{headers:{Accept:"application/json"},cache:"no-store"});
+  if(fx.ok){const data=await fx.json();const candidate=Number(data?.rates?.[currency]);if(data?.result==="success"&&data?.base_code==="USD"&&Number.isFinite(candidate)&&candidate>0)rate=candidate;}
+ }
+ if(rate){
+  const local=amount*rate;
+  $("local-balance").textContent="ما يعادل "+new Intl.NumberFormat(locale,{style:"currency",currency,maximumFractionDigits:2}).format(local);
+  $("local-balance").style.display="block";
+ }
+}
+loadDashboardWallet().catch(error=>console.error("AQX wallet balance:",error));
 })();
 </script>
 <script>
