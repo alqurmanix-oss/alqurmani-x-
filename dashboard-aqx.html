@@ -169,12 +169,14 @@ async function loadDashboardWallet(){
  if(!response.ok)throw new Error("wallet_summary_unavailable");
  const summary=await response.json();
  const accounts=Array.isArray(summary.accounts)?summary.accounts:[];
- const amount=accounts.filter(a=>a.scope==="central"&&a.currency==="USD"&&a.status==="active").reduce((sum,a)=>sum+Number(a.balance||0),0);
- $("wallet-balance").textContent=amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USD";
+ const walletAccount=accounts.find(a=>a.scope==="central"&&a.currency==="QCN"&&a.status==="active")||accounts.find(a=>a.scope==="central"&&a.status==="active")||null;
+ const amount=walletAccount?Number(walletAccount.balance||0):0;
+ const walletCurrency=walletAccount?.currency||"QCN";
+ $("wallet-balance").textContent=amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+walletCurrency;
  const currencyMap={EG:"EGP",US:"USD",GB:"GBP",SA:"SAR",AE:"AED",KW:"KWD",QA:"QAR",BH:"BHD",OM:"OMR",JO:"JOD",MA:"MAD",DZ:"DZD",TN:"TND",TR:"TRY",DE:"EUR",FR:"EUR",IT:"EUR",ES:"EUR",NL:"EUR",CA:"CAD",AU:"AUD",IN:"INR",PK:"PKR"};
  const region=(locale.match(/(?:-|_)([A-Za-z]{2})(?:$|-)/)||[])[1]?.toUpperCase();
  const currency=currencyMap[region];
- if(!currency||currency==="USD")return;
+ if(!currency||currency==="USD"||walletCurrency!=="USD")return;
  let rate=null;
  if(currency==="EGP"){
   const fx=await fetch(api+"/functions/v1/aqx-fx-rates/v1/current",{headers:{apikey:anon},cache:"no-store"});
