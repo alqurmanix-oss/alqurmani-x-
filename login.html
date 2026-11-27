@@ -127,6 +127,7 @@ const CONFIG = Object.freeze({
   STATUS_URL: "https://id.alqurmanix.com/account-status.html",
   NORMAL_SESSION_KEY: "aqx_session_token",
   SESSION_ID_KEY: "aqx_session_id",
+  VERIFIED_SESSION_KEY: "aqx_security_verified_session",
   LOGIN_PROOF_KEY: "aqx_login_proof",
   RESTRICTED_TOKEN_KEY: "aqx_restricted_session_token",
   RESTRICTION_DATA_KEY: "aqx_restriction_data",
@@ -357,6 +358,7 @@ function clearNormal() {
   localStorage.removeItem(CONFIG.SESSION_ID_KEY);
   sessionStorage.removeItem(CONFIG.NORMAL_SESSION_KEY);
   sessionStorage.removeItem(CONFIG.SESSION_ID_KEY);
+  sessionStorage.removeItem(CONFIG.VERIFIED_SESSION_KEY);
   clearProof();
 }
 
