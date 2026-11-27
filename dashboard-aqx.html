@@ -154,6 +154,7 @@ const CFG = Object.freeze({
 
   NORMAL: "aqx_session_token",
   SESSION_ID: "aqx_session_id",
+  VERIFIED: "aqx_security_verified_session",
   RESTRICTED: "aqx_restricted_session_token",
 
   IDLE: 15 * 60 * 1000,
@@ -168,13 +169,8 @@ let stopped = false;
 let busy = false;
 let failures = 0;
 let lastActivity = Date.now();
-let accessToken = null;
-let userId = null;
 let sessionToken = null;
 let sessionId = null;
-let tabId = null;
-let lockKey = null;
-let restrictedToken = null;
 
 function hidePage() {
   root.classList.add("aqx-protected-pending");
@@ -536,27 +532,8 @@ async function monitor() {
       return;
     }
 
-    const identity = await verifyIdentity();
-
-    if (!identity) {
-      await revokeSession("identity_invalid");
-      return;
-    }
-
-    const valid = await serverCheck(
-      "/v1/session/check",
-      "x-aqx-session",
-      sessionToken
-    );
-
-    if (!valid) {
-      await revokeSession("aqx_session_invalid");
-      return;
-    }
-
-    failures = 0;
-
-    maintainLock();
+    // The security page already verified this session and handed it off.
+    // Dashboard performs only its own idle-timeout handling.
 
   } catch (error) {
 
@@ -577,16 +554,7 @@ async function monitor() {
    AUTH STATE MONITOR
 ====================================== */
 
-client.auth.onAuthStateChange((event) => {
-
-  if (stopped) return;
-
-  if (event === "SIGNED_OUT" ||
-      event === "USER_DELETED") {
-    login("authentication_ended");
-  }
-
-});
+// Authentication and SOC verification are completed by secure-aqx.html before handoff.
 
 /* ======================================
    BROWSER EVENT MONITOR
@@ -625,82 +593,42 @@ async function initialize() {
   hidePage();
 
   try {
+    const localToken = localStorage.getItem(CFG.NORMAL);
+    const tabToken = sessionStorage.getItem(CFG.NORMAL);
+    const localId = localStorage.getItem(CFG.SESSION_ID) || "";
+    const tabId = sessionStorage.getItem(CFG.SESSION_ID) || "";
 
-    // 1. Require the actual same-tab session.
-    const localToken =
-      localStorage.getItem(CFG.NORMAL);
+    let handoff = null;
+    try {
+      handoff = JSON.parse(sessionStorage.getItem(CFG.VERIFIED) || "null");
+    } catch {}
 
-    const tabToken =
-      sessionStorage.getItem(CFG.NORMAL);
-
-    const localSessionId =
-      localStorage.getItem(CFG.SESSION_ID);
-
-    const tabSessionId =
-      sessionStorage.getItem(CFG.SESSION_ID);
-
-    // Token and central database session ID must match in both stores.
-    if (!localToken || !tabToken ||
-        localToken !== tabToken ||
-        !localSessionId || !tabSessionId ||
-        localSessionId !== tabSessionId ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tabSessionId)) {
-      login("central_session_id_required");
+    // Accept only the exact session that passed the security page in this tab.
+    if (!localToken || !tabToken || localToken !== tabToken ||
+        !handoff || handoff.token !== tabToken ||
+        (handoff.session_id || "") !== tabId ||
+        localId !== tabId ||
+        !Number.isFinite(handoff.verified_at) ||
+        Date.now() - handoff.verified_at > CFG.IDLE) {
+      login("security_handoff_required");
       return;
     }
 
     sessionToken = tabToken;
-    sessionId = tabSessionId;
+    sessionId = tabId || null;
 
-    // 2. Authenticate the real Supabase user.
-    if (!await verifyIdentity()) {
-      login("authentication_required");
-      return;
-    }
-
-    // 3. Restricted sessions never enter internal pages.
-    if (await checkRestricted()) {
-      return;
-    }
-
-    // 4. Prevent simultaneous independent tabs.
-    if (!acquireTabLock()) {
-      login("another_tab_detected");
-      return;
-    }
-
-    // 5. Verify the actual AQX session on the server.
-    const valid = await serverCheck(
-      "/v1/session/check",
-      "x-aqx-session",
-      sessionToken
-    );
-
-    if (!valid) {
-      await revokeSession("session_invalid");
-      return;
-    }
-
-    // 6. Enable the page only after all checks pass.
     protectBack();
-
     lastActivity = Date.now();
-
     showPage();
 
-    // 7. Continuous monitoring.
-    setInterval(monitor, CFG.CHECK);
+    // Keep only the 15-minute local idle guard; do not repeat security-page checks.
+    setInterval(monitor, 30000);
 
-    console.info(
-      "AQX INTERNAL SECURITY: VERIFIED"
-    );
+    console.info("AQX DASHBOARD: SECURITY HANDOFF ACCEPTED");
 
   } catch (error) {
-
-    console.error("AQX security initialization:", error);
-
-    login("security_initialization_failed");
-
+    console.error("AQX dashboard handoff:", error);
+    login("security_handoff_invalid");
   }
 
 }
