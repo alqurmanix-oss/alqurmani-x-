@@ -168,7 +168,6 @@ const CONFIG = Object.freeze({
 const STORAGE = Object.freeze({
   SESSION: "aqx_session_token",
   SESSION_ID: "aqx_session_id",
-  VERIFIED: "aqx_security_verified_session",
   RESTRICTED: "aqx_restricted_session_token",
   RESTRICTED_ID: "aqx_restricted_session_id",
   PROOF: "aqx_login_proof",
@@ -252,7 +251,6 @@ function removeStorage(key) {
 function clearNormalSession() {
   removeStorage(STORAGE.SESSION);
   removeStorage(STORAGE.SESSION_ID);
-  removeStorage(STORAGE.VERIFIED);
   removeStorage(STORAGE.PROOF);
   removeStorage(STORAGE.TICKET);
 }
@@ -542,7 +540,6 @@ async function checkRestrictedSession() {
 
 async function checkNormalSession() {
   sessionToken = readStorage(STORAGE.SESSION);
-  const sessionId = readStorage(STORAGE.SESSION_ID);
   proofToken = readStorage(STORAGE.PROOF);
   redirectTicket = readStorage(STORAGE.TICKET);
 
@@ -566,8 +563,7 @@ async function checkNormalSession() {
     "/v1/session/check",
     {
       headers: {
-        "x-aqx-session": sessionToken,
-        ...(sessionId ? { "x-aqx-session-id": sessionId } : {})
+        "x-aqx-session": sessionToken
       }
     }
   );
@@ -842,14 +838,6 @@ async function executeSecurityPipeline() {
     const allowed = await runSOCCheck();
 
     if (!allowed) return;
-
-    // Security gate completed successfully. Hand off this exact same-tab
-    // session to the dashboard; the dashboard must not rerun the security pipeline.
-    sessionStorage.setItem(STORAGE.VERIFIED, JSON.stringify({
-      token: sessionToken,
-      session_id: readStorage(STORAGE.SESSION_ID) || "",
-      verified_at: Date.now()
-    }));
 
     currentStage = "redirect";
 
