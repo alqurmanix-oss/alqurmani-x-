@@ -540,6 +540,7 @@ async function checkRestrictedSession() {
 
 async function checkNormalSession() {
   sessionToken = readStorage(STORAGE.SESSION);
+  const sessionId = readStorage(STORAGE.SESSION_ID);
   proofToken = readStorage(STORAGE.PROOF);
   redirectTicket = readStorage(STORAGE.TICKET);
 
@@ -549,6 +550,13 @@ async function checkNormalSession() {
     sessionToken.length > 100
   ) {
     throw new Error("SESSION_REQUIRED");
+  }
+
+  if (
+    !sessionId ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)
+  ) {
+    throw new Error("SESSION_ID_INVALID");
   }
 
   if (
@@ -563,7 +571,8 @@ async function checkNormalSession() {
     "/v1/session/check",
     {
       headers: {
-        "x-aqx-session": sessionToken
+        "x-aqx-session": sessionToken,
+        "x-aqx-session-id": sessionId
       }
     }
   );
