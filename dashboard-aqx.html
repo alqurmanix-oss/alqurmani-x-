@@ -566,13 +566,22 @@ async function initialize() {
       handoff = JSON.parse(sessionStorage.getItem(CFG.VERIFIED) || "null");
     } catch {}
 
-    // Accept only the exact session that passed the security page in this tab.
+    // Primary path: accept the exact same-tab session handed off after SOC allow.
+    const handoffValid = !!handoff &&
+      handoff.token === tabToken &&
+      (handoff.session_id || "") === tabId &&
+      Number.isFinite(handoff.verified_at) &&
+      Date.now() - handoff.verified_at <= CFG.IDLE;
+
+    // Compatibility: before this handoff marker existed, secure-aqx consumed
+    // the one-time login proof before redirecting here. A remaining proof means
+    // the security gate has not completed yet.
+    const legacySecurityPassed =
+      !handoff && !sessionStorage.getItem("aqx_login_proof");
+
     if (!localToken || !tabToken || localToken !== tabToken ||
-        !handoff || handoff.token !== tabToken ||
-        (handoff.session_id || "") !== tabId ||
         localId !== tabId ||
-        !Number.isFinite(handoff.verified_at) ||
-        Date.now() - handoff.verified_at > CFG.IDLE) {
+        (!handoffValid && !legacySecurityPassed)) {
       login("security_handoff_required");
       return;
     }
