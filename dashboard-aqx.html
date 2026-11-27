@@ -206,23 +206,7 @@ function status(reason) {
    SUPABASE CLIENT
 ====================================== */
 
-if (!window.supabase ||
-    typeof window.supabase.createClient !== "function") {
-  login("identity_library_unavailable");
-  return;
-}
-
-const client = window.supabase.createClient(
-  CFG.URL,
-  CFG.KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false
-    }
-  }
-);
+// Supabase identity and SOC checks are completed by secure-aqx.html before handoff.
 
 /* ======================================
    SESSION CLEANUP
@@ -235,32 +219,11 @@ async function revokeSession(reason) {
   stopped = true;
   hidePage();
 
-  try {
-    if (sessionToken && accessToken) {
-      await fetch(CFG.API + "/v1/session/logout", {
-        method: "POST",
-        headers: {
-          "apikey": CFG.KEY,
-          "Authorization": "Bearer " + accessToken,
-          "Content-Type": "application/json",
-          "x-aqx-session": sessionToken
-        },
-        body: "{}",
-        cache: "no-store"
-      });
-    }
-  } catch (e) {
-    console.warn("AQX session revocation unavailable");
-  }
-
   localStorage.removeItem(CFG.NORMAL);
   sessionStorage.removeItem(CFG.NORMAL);
-  localStorage.removeItem("aqx_session_id");
-  sessionStorage.removeItem("aqx_session_id");
-
-  try {
-    await client.auth.signOut({ scope: "local" });
-  } catch (e) {}
+  localStorage.removeItem(CFG.SESSION_ID);
+  sessionStorage.removeItem(CFG.SESSION_ID);
+  sessionStorage.removeItem(CFG.VERIFIED);
 
   login(reason);
 }
