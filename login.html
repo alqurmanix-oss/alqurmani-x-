@@ -477,12 +477,6 @@ async function startAqxSession(session) {
     throw new Error("NORMAL_SESSION_TOKEN_INVALID");
   }
 
-  // The central database row ID is mandatory and is bound to this token.
-  if (typeof data.session_id !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.session_id)) {
-    throw new Error("SESSION_ID_INVALID");
-  }
-
   const proof = data.login_proof;
 
   if (!proof || typeof proof.token !== "string" || proof.purpose !== "dashboard_access" ||
@@ -497,8 +491,13 @@ async function startAqxSession(session) {
   localStorage.setItem(CONFIG.NORMAL_SESSION_KEY, data.aqx_session_token);
   sessionStorage.setItem(CONFIG.NORMAL_SESSION_KEY, data.aqx_session_token);
 
-  localStorage.setItem(CONFIG.SESSION_ID_KEY, data.session_id);
-  sessionStorage.setItem(CONFIG.SESSION_ID_KEY, data.session_id);
+  if (data.session_id) {
+    localStorage.setItem(CONFIG.SESSION_ID_KEY, data.session_id);
+    sessionStorage.setItem(CONFIG.SESSION_ID_KEY, data.session_id);
+  } else {
+    localStorage.removeItem(CONFIG.SESSION_ID_KEY);
+    sessionStorage.removeItem(CONFIG.SESSION_ID_KEY);
+  }
 
   sessionStorage.setItem(CONFIG.LOGIN_PROOF_KEY, proof.token);
 
