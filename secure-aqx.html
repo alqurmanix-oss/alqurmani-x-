@@ -168,6 +168,7 @@ const CONFIG = Object.freeze({
 const STORAGE = Object.freeze({
   SESSION: "aqx_session_token",
   SESSION_ID: "aqx_session_id",
+  VERIFIED: "aqx_security_verified_session",
   RESTRICTED: "aqx_restricted_session_token",
   RESTRICTED_ID: "aqx_restricted_session_id",
   PROOF: "aqx_login_proof",
@@ -251,6 +252,7 @@ function removeStorage(key) {
 function clearNormalSession() {
   removeStorage(STORAGE.SESSION);
   removeStorage(STORAGE.SESSION_ID);
+  removeStorage(STORAGE.VERIFIED);
   removeStorage(STORAGE.PROOF);
   removeStorage(STORAGE.TICKET);
 }
@@ -553,13 +555,6 @@ async function checkNormalSession() {
   }
 
   if (
-    !sessionId ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)
-  ) {
-    throw new Error("SESSION_ID_INVALID");
-  }
-
-  if (
     !proofToken ||
     proofToken.length < 30 ||
     proofToken.length > 100
@@ -572,7 +567,7 @@ async function checkNormalSession() {
     {
       headers: {
         "x-aqx-session": sessionToken,
-        "x-aqx-session-id": sessionId
+        ...(sessionId ? { "x-aqx-session-id": sessionId } : {})
       }
     }
   );
@@ -847,6 +842,14 @@ async function executeSecurityPipeline() {
     const allowed = await runSOCCheck();
 
     if (!allowed) return;
+
+    // Security gate completed successfully. Hand off this exact same-tab
+    // session to the dashboard; the dashboard must not rerun the security pipeline.
+    sessionStorage.setItem(STORAGE.VERIFIED, JSON.stringify({
+      token: sessionToken,
+      session_id: readStorage(STORAGE.SESSION_ID) || "",
+      verified_at: Date.now()
+    }));
 
     currentStage = "redirect";
 
