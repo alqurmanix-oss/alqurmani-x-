@@ -125,14 +125,9 @@ if(region){$("country-name").textContent=names.of(region)||"الدولة حسب 
 else {$("country-name").textContent="تعذر تحديد الدولة من إعدادات اللغة";$("country-flag").textContent="🌐";}
 $("menu-toggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 function getAqxIdentityJwt(){
- const direct=["aqx_wallet_identity_jwt","aqx_identity_access_token","aqx_access_token"];
- for(const key of direct){const value=localStorage.getItem(key)||sessionStorage.getItem(key);if(value&&value.split(".").length===3)return value;}
- for(const store of [localStorage,sessionStorage]){
-  for(let i=0;i<store.length;i++){
-   const key=store.key(i);
-   if(!key||!key.startsWith("sb-")||!key.endsWith("-auth-token"))continue;
-   try{const value=JSON.parse(store.getItem(key)||"{}");if(value.access_token&&value.access_token.split(".").length===3)return value.access_token;}catch{}
-  }
+ const storageKey="sb-fkiokwwztbyztleeuwks-auth-token";
+ for(const store of [sessionStorage,localStorage]){
+  try{const value=JSON.parse(store.getItem(storageKey)||"{}");if(value.access_token&&value.access_token.split(".").length===3)return value.access_token;}catch{}
  }
  return "";
 }
@@ -140,19 +135,30 @@ function openWalletGateway(){
  const walletOrigin="https://wallet.alqurmanix.com";
  const walletUrl=walletOrigin+"/login.html";
  const accessToken=getAqxIdentityJwt();
+ const aqxSessionToken=sessionStorage.getItem("aqx_session_token")||"";
+ const aqxSessionId=sessionStorage.getItem("aqx_session_id")||"";
+ if(!accessToken||!aqxSessionToken){alert("تعذر تسليم جلسة AQX الحالية. أعد فتح لوحة التحكم بعد تسجيل الدخول.");return;}
  let walletWindow=null;
  const nonce=crypto.randomUUID();
+ let sent=false;
+ let timeoutId=0;
  const handoff=(event)=>{
   if(event.origin!==walletOrigin||event.source!==walletWindow||!event.data)return;
-  if(event.data.type==="AQX_WALLET_READY"&&accessToken){
-   walletWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:accessToken,nonce},walletOrigin);
+  if(event.data.type==="AQX_WALLET_READY"&&!sent){
+   sent=true;
+   walletWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:accessToken,aqx_session_token:aqxSessionToken,aqx_session_id:aqxSessionId,nonce},walletOrigin);
   }else if(event.data.type==="AQX_WALLET_HANDOFF_ACK"&&event.data.nonce===nonce){
+   clearTimeout(timeoutId);
    window.removeEventListener("message",handoff);
   }
  };
  window.addEventListener("message",handoff);
  walletWindow=window.open(walletUrl,"_blank");
- if(!walletWindow){window.removeEventListener("message",handoff);location.assign(walletUrl);}
+ if(!walletWindow){window.removeEventListener("message",handoff);alert("اسمح بفتح علامة تبويب جديدة للمحفظة ثم حاول مرة أخرى.");return;}
+ timeoutId=setTimeout(()=>{
+  window.removeEventListener("message",handoff);
+  alert("لم يكتمل ربط جلسة AQX بالمحفظة. أغلق صفحة المحفظة وحاول مرة أخرى.");
+ },12000);
 }
 document.querySelectorAll(".nav-item").forEach(a=>a.addEventListener("click",event=>{
  $("sidebar").classList.remove("open");
