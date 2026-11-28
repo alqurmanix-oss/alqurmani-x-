@@ -30,14 +30,14 @@
       CA:"كندا",AU:"أستراليا",IN:"الهند",PK:"باكستان"};
     return { currency: currencies[region] || "USD", country: countries[region] || region || "غير محدد", lang };
   };
-  async function loadWalletCard(session) {
+  async function loadWalletCard(session, aqxSession) {
     const card = document.querySelector(".wal.money");
     if (!card) return;
     const amountNode = card.querySelector(".num");
     const localNode = card.querySelector("#local");
     const local = localCurrency();
     try {
-      const headers = { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" };
+      const headers = { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json", "x-aqx-session": aqxSession };
       const summaryResponse = await fetch(URL + "/rest/v1/rpc/aqx_wallet_my_summary", {
         method: "POST", headers, body: "{}", cache: "no-store", credentials: "omit"
       });
@@ -153,7 +153,7 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") touchCentralSession();
       });
-      await loadWalletCard(session);
+      await loadWalletCard(session, aqxSession);
       document.addEventListener("click", event => {
         const button = event.target.closest('.wal.money [data-a="money"]');
         if (!button) return;
