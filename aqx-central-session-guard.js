@@ -20,7 +20,7 @@
       "America/Toronto":"CA", "Australia/Sydney":"AU", "Europe/Berlin":"DE", "Europe/Paris":"FR",
       "Europe/Rome":"IT", "Europe/Madrid":"ES", "Europe/Amsterdam":"NL", "Europe/Istanbul":"TR",
       "Asia/Karachi":"PK", "Asia/Kolkata":"IN" };
-    const region = match ? match[1].toUpperCase() : (byZone[zone] || "");
+    const region = byZone[zone] || (match ? match[1].toUpperCase() : "");
     const currencies = {EG:"EGP",US:"USD",GB:"GBP",SA:"SAR",AE:"AED",KW:"KWD",QA:"QAR",BH:"BHD",
       OM:"OMR",JO:"JOD",MA:"MAD",DZ:"DZD",TN:"TND",TR:"TRY",DE:"EUR",FR:"EUR",IT:"EUR",
       ES:"EUR",NL:"EUR",CA:"CAD",AU:"AUD",IN:"INR",PK:"PKR"};
