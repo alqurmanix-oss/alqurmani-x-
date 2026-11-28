@@ -93,6 +93,36 @@
         });
       }
       card.appendChild(historyWrap);
+      const chart = card.querySelector(".chart");
+      const tabs = card.querySelector(".tabs");
+      if (chart && tabs) {
+        const periods = ["daily", "weekly", "monthly", "yearly"];
+        const buttons = Array.from(tabs.querySelectorAll("button"));
+        const renderChart = async period => {
+          const chartResponse = await fetch(URL + "/rest/v1/rpc/aqx_wallet_my_chart", {
+            method: "POST", headers, body: JSON.stringify({ p_period: period }), cache: "no-store", credentials: "omit"
+          });
+          if (!chartResponse.ok) throw new Error("wallet_chart_unavailable");
+          const chartData = await chartResponse.json();
+          const points = Array.isArray(chartData.points) ? chartData.points : [];
+          const bars = Array.from(chart.querySelectorAll("i"));
+          const values = points.map(point => Math.abs(Number(point.amount) || 0));
+          const max = Math.max(0, ...values);
+          bars.forEach((bar, index) => {
+            const pointIndex = bars.length <= 1 ? 0 : Math.round(index * (points.length - 1) / (bars.length - 1));
+            const value = values[pointIndex] || 0;
+            bar.style.height = (max > 0 ? Math.max(5, value / max * 100) : 5) + "%";
+            bar.title = points[pointIndex] ? new Intl.NumberFormat(local.lang, { maximumFractionDigits: 2 }).format(Number(points[pointIndex].amount || 0)) + " USD" : "0 USD";
+          });
+          buttons.forEach((button, index) => button.classList.toggle("on", periods[index] === period));
+          chart.setAttribute("aria-label", "نشاط المحفظة بالدولار " + period);
+        };
+        buttons.forEach((button, index) => {
+          button.type = "button";
+          button.addEventListener("click", () => renderChart(periods[index]).catch(error => console.warn("AQX wallet chart:", error)));
+        });
+        renderChart("daily").catch(error => console.warn("AQX wallet chart:", error));
+      }
       const actionButton = card.querySelector('[data-a="money"]');
       if (actionButton) actionButton.textContent = "فتح واجهة المحفظة";
     } catch (error) {
