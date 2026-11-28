@@ -27,6 +27,8 @@ window.addEventListener("message",event=>{
   frame.contentWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:sessionData.access_token,aqx_session_token:sessionData.aqx_session_token,aqx_session_id:sessionData.aqx_session_id,nonce:crypto.randomUUID()},WALLET_ORIGIN);
  }else if(event.data?.type==="AQX_WALLET_HANDOFF_ACK"){
   loading.style.opacity="0";setTimeout(()=>{loading.remove();frame.hidden=false},220);
+ }else if(event.data?.type==="AQX_WALLET_SESSION_INVALID"){
+  goLogin();
  }
 });
 (async()=>{try{sessionData=await validateIdentity();if(!sessionData){goLogin();return}frame.src=WALLET_ORIGIN+"/wallet.html";}catch(e){console.error("AQX wallet entry:",e);goLogin()}})();
