@@ -6,7 +6,7 @@ const WALLET_ORIGIN="https://wallet.alqurmanix.com";
 const SESSION_KEY="aqx_session_token";
 const frame=document.getElementById("aqx-wallet-frame");
 const loading=document.getElementById("loading");
-let sessionData=null, sent=false;
+let sessionData=null, sent=false, handoffNonce="";
 const goLogin=()=>location.replace("login.html?return_to="+encodeURIComponent(location.href));
 async function validateIdentity(){
  if(!window.supabase?.createClient)throw new Error("supabase_sdk_unavailable");
@@ -24,8 +24,9 @@ window.addEventListener("message",event=>{
  if(event.origin!==WALLET_ORIGIN||event.source!==frame.contentWindow||!sessionData)return;
  if(event.data?.type==="AQX_WALLET_READY"&&!sent){
   sent=true;
-  frame.contentWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:sessionData.access_token,aqx_session_token:sessionData.aqx_session_token,aqx_session_id:sessionData.aqx_session_id,nonce:crypto.randomUUID()},WALLET_ORIGIN);
- }else if(event.data?.type==="AQX_WALLET_HANDOFF_ACK"){
+  handoffNonce=crypto.randomUUID();
+  frame.contentWindow.postMessage({type:"AQX_WALLET_IDENTITY_HANDOFF",access_token:sessionData.access_token,aqx_session_token:sessionData.aqx_session_token,aqx_session_id:sessionData.aqx_session_id,nonce:handoffNonce},WALLET_ORIGIN);
+ }else if(event.data?.type==="AQX_WALLET_HANDOFF_ACK"&&event.data.nonce===handoffNonce){
   loading.style.opacity="0";setTimeout(()=>{loading.remove();frame.hidden=false},220);
  }else if(event.data?.type==="AQX_WALLET_SESSION_INVALID"){
   goLogin();
