@@ -82,7 +82,7 @@ function searchPage(){
  input.addEventListener("input",()=>{const q=input.value.trim().toLocaleLowerCase("ar"),hits=PAGES.filter(x=>(x.label+" "+x.group).toLocaleLowerCase("ar").includes(q));box.innerHTML=hits.length?hits.map(x=>'<a class="result" href="'+esc(route(x))+'"><b>'+esc(x.icon+" "+x.label)+'</b><small>'+esc(x.group)+'</small></a>').join(""):'<div class="empty">لا توجد نتائج مطابقة.</div>'});
 }
 function homePage(){
- const groups=[...new Set(PAGES.filter(x=>x.group!=="لوحة التحكم").map(x=>x.group))];
+ const groups=[...new Set(PAGES.filter(x=>x.group!=="لوحة التحكم"&&x.group!=="منظومة AQX").map(x=>x.group))];
  const cards=groups.map(g=>{const first=byGroup(g)[0];return '<a class="linkcard" href="'+esc(route(first))+'"><span>'+esc(first.icon)+'</span><span><b>'+esc(g)+'</b><small>'+byGroup(g).length+' بندًا · افتح القسم</small></span></a>'}).join("");
  shell('<div class="crumb"><a href="dashboard-aqx.html">لوحة التحكم</a> ← نظرة عامة</div><section class="hero"><div class="eyebrow">AQX UNIFIED ECOSYSTEM</div><h1>🏠 نظرة عامة</h1><p>بوابة مختصرة للوصول إلى أقسام القائمة الجانبية وصفحاتها المستقلة. اختر القسم ثم افتح البند المطلوب.</p></section><section class="section"><h2>أقسام القائمة الجانبية</h2><div class="links">'+cards+'</div></section><section class="panel"><h2>ملاحظة حول البيانات</h2><p>هذه الصفحة تنظّم الوصول إلى الأقسام فقط. لا تعرض أرصدة أو طلبات أو إشعارات وهمية؛ كل خدمة تعرض بياناتها الفعلية عندما يكون محركها متصلًا.</p></section>');
 }
