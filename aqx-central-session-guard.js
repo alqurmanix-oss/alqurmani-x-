@@ -44,11 +44,10 @@
       if (!summaryResponse.ok) throw new Error("wallet_summary_unavailable");
       const summary = await summaryResponse.json();
       const accounts = (Array.isArray(summary.accounts) ? summary.accounts : [])
-        .filter(a => a.scope === "central" && a.status === "active");
-      const account = accounts.find(a => a.currency === "USD") || accounts.find(a => a.currency === "QCN") || accounts[0];
-      if (!account) throw new Error("wallet_account_not_found");
-      const currency = String(account.currency || "غير محدد");
-      const balance = Number(account.balance || 0);
+        .filter(a => a.scope === "central" && a.status === "active" && a.currency === "USD");
+      const account = accounts[0] || null;
+      const currency = "USD";
+      const balance = Number(account?.balance || 0);
       if (amountNode) amountNode.textContent = new Intl.NumberFormat(local.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance) + " " + currency;
       const subtitle = card.querySelector(".muted");
       if (subtitle) subtitle.firstChild.textContent = "الرصيد الفعلي المسجل بعملة " + currency + " · ";
@@ -65,7 +64,6 @@
           localNode.textContent = "العملة المحلية " + local.currency + " · " + local.country + " — لا يوجد سعر صرف معتمد لعملة " + currency;
         }
       }
-      card.querySelectorAll(".tabs,.chart,.row").forEach(node => node.remove());
       const muted = card.querySelectorAll(".muted");
       if (muted[1]) muted[1].remove();
       const oldHistory = card.querySelector(".wallet-live-history");
@@ -79,13 +77,14 @@
         method: "POST", headers, body: JSON.stringify({ p_limit: 5 }), cache: "no-store", credentials: "omit"
       });
       const history = historyResponse.ok ? await historyResponse.json() : [];
-      if (!Array.isArray(history) || !history.length) {
+      const usdHistory = Array.isArray(history) ? history.filter(item => item.currency === "USD") : [];
+      if (!usdHistory.length) {
         const empty = document.createElement("p");
         empty.textContent = "لا توجد معاملات مسجلة في السجل المتاح.";
         historyWrap.appendChild(empty);
       } else {
         const labels = { credit:"إيداع", debit:"خصم", transfer_in:"تحويل وارد", transfer_out:"تحويل صادر", hold:"مبلغ معلّق", release:"تحرير مبلغ" };
-        history.forEach(item => {
+        usdHistory.forEach(item => {
           const row = document.createElement("p");
           const amount = new Intl.NumberFormat(local.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.amount || 0));
           const date = item.created_at ? new Date(item.created_at).toLocaleString(local.lang) : "";
@@ -100,7 +99,6 @@
       console.warn("AQX dashboard wallet:", error);
       if (amountNode) amountNode.textContent = "غير متاح";
       if (localNode) localNode.textContent = "تعذر تحميل الرصيد الفعلي من المحفظة.";
-      card.querySelectorAll(".tabs,.chart,.row").forEach(node => node.remove());
       const actionButton = card.querySelector('[data-a="money"]');
       if (actionButton) actionButton.textContent = "فتح المحفظة";
     }
