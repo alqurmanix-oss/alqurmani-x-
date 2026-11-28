@@ -123,6 +123,36 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.valid !== true) { location.replace(login()); return; }
+      let lastCentralTouch = Date.now();
+      let centralTouchBusy = false;
+      async function touchCentralSession() {
+        if (centralTouchBusy || Date.now() - lastCentralTouch < 240000) return;
+        centralTouchBusy = true;
+        try {
+          const { data: { session: currentSession }, error: sessionError } = await client.auth.getSession();
+          if (sessionError || !currentSession?.access_token) { location.replace(login()); return; }
+          const currentToken = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "";
+          const touchResponse = await fetch(API + "/v1/session/check", {
+            method: "POST",
+            headers: { apikey: KEY, Authorization: "Bearer " + currentSession.access_token,
+              "Content-Type": "application/json", "x-aqx-session": currentToken },
+            body: "{}", cache: "no-store", credentials: "omit"
+          });
+          const touchResult = await touchResponse.json().catch(() => ({}));
+          if (!touchResponse.ok || touchResult.valid !== true) { location.replace(login()); return; }
+          lastCentralTouch = Date.now();
+        } catch (touchError) {
+          console.warn("AQX central session touch failed:", touchError);
+        } finally {
+          centralTouchBusy = false;
+        }
+      }
+      ["pointerdown", "keydown", "touchstart", "scroll"].forEach(name =>
+        document.addEventListener(name, touchCentralSession, { passive: true })
+      );
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") touchCentralSession();
+      });
       await loadWalletCard(session);
       document.addEventListener("click", event => {
         const button = event.target.closest('.wal.money [data-a="money"]');
