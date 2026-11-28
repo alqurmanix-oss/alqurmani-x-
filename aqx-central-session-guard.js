@@ -9,34 +9,132 @@
     document.documentElement.classList.remove("aqx-session-pending");
     document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#10172a;color:#fff;font:16px Cairo,Arial,sans-serif;text-align:center"><section><h2>تعذر التحقق من جلسة AQX</h2><p>' + message + '</p><a href="' + login() + '" style="color:#f3d47b">إعادة تسجيل الدخول</a></section></main>';
   };
+  const localCurrency = () => {
+    const lang = navigator.language || "ar";
+    const match = lang.match(/(?:-|_)([A-Za-z]{2})(?:$|-)/);
+    let zone = "UTC";
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (_) {}
+    const byZone = { "Africa/Cairo":"EG", "Asia/Riyadh":"SA", "Asia/Dubai":"AE", "Asia/Kuwait":"KW",
+      "Asia/Qatar":"QA", "Asia/Bahrain":"BH", "Asia/Muscat":"OM", "Europe/London":"GB",
+      "America/New_York":"US", "America/Chicago":"US", "America/Denver":"US", "America/Los_Angeles":"US",
+      "America/Toronto":"CA", "Australia/Sydney":"AU", "Europe/Berlin":"DE", "Europe/Paris":"FR",
+      "Europe/Rome":"IT", "Europe/Madrid":"ES", "Europe/Amsterdam":"NL", "Europe/Istanbul":"TR",
+      "Asia/Karachi":"PK", "Asia/Kolkata":"IN" };
+    const region = match ? match[1].toUpperCase() : (byZone[zone] || "");
+    const currencies = {EG:"EGP",US:"USD",GB:"GBP",SA:"SAR",AE:"AED",KW:"KWD",QA:"QAR",BH:"BHD",
+      OM:"OMR",JO:"JOD",MA:"MAD",DZ:"DZD",TN:"TND",TR:"TRY",DE:"EUR",FR:"EUR",IT:"EUR",
+      ES:"EUR",NL:"EUR",CA:"CAD",AU:"AUD",IN:"INR",PK:"PKR"};
+    const countries = {EG:"مصر",US:"الولايات المتحدة",GB:"المملكة المتحدة",SA:"السعودية",AE:"الإمارات",
+      KW:"الكويت",QA:"قطر",BH:"البحرين",OM:"عُمان",JO:"الأردن",MA:"المغرب",DZ:"الجزائر",
+      TN:"تونس",TR:"تركيا",DE:"ألمانيا",FR:"فرنسا",IT:"إيطاليا",ES:"إسبانيا",NL:"هولندا",
+      CA:"كندا",AU:"أستراليا",IN:"الهند",PK:"باكستان"};
+    return { currency: currencies[region] || "USD", country: countries[region] || region || "غير محدد", lang };
+  };
+  async function loadWalletCard(session) {
+    const card = document.querySelector(".wal.money");
+    if (!card) return;
+    const amountNode = card.querySelector(".num");
+    const localNode = card.querySelector("#local");
+    const local = localCurrency();
+    try {
+      const headers = { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" };
+      const summaryResponse = await fetch(URL + "/rest/v1/rpc/aqx_wallet_my_summary", {
+        method: "POST", headers, body: "{}", cache: "no-store", credentials: "omit"
+      });
+      if (!summaryResponse.ok) throw new Error("wallet_summary_unavailable");
+      const summary = await summaryResponse.json();
+      const accounts = (Array.isArray(summary.accounts) ? summary.accounts : [])
+        .filter(a => a.scope === "central" && a.status === "active");
+      const account = accounts.find(a => a.currency === "USD") || accounts.find(a => a.currency === "QCN") || accounts[0];
+      if (!account) throw new Error("wallet_account_not_found");
+      const currency = String(account.currency || "غير محدد");
+      const balance = Number(account.balance || 0);
+      if (amountNode) amountNode.textContent = new Intl.NumberFormat(local.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance) + " " + currency;
+      const subtitle = card.querySelector(".muted");
+      if (subtitle) subtitle.firstChild.textContent = "الرصيد الفعلي المسجل بعملة " + currency + " · ";
+      if (localNode) {
+        if (currency === "USD") {
+          const fxResponse = await fetch(URL + "/rest/v1/rpc/aqx_wallet_my_fx_quote", {
+            method: "POST", headers, body: JSON.stringify({ p_quote_currency: local.currency }), cache: "no-store", credentials: "omit"
+          });
+          const fx = fxResponse.ok ? await fxResponse.json() : null;
+          localNode.textContent = fx?.ok && Number(fx.rate) > 0
+            ? "يعادل " + new Intl.NumberFormat(local.lang, { style: "currency", currency: local.currency }).format(balance * Number(fx.rate)) + " · " + local.country
+            : "سعر التحويل إلى " + local.currency + " غير متاح حاليًا";
+        } else {
+          localNode.textContent = "العملة المحلية " + local.currency + " · " + local.country + " — لا يوجد سعر صرف معتمد لعملة " + currency;
+        }
+      }
+      card.querySelectorAll(".tabs,.chart,.row").forEach(node => node.remove());
+      const muted = card.querySelectorAll(".muted");
+      if (muted[1]) muted[1].remove();
+      const oldHistory = card.querySelector(".wallet-live-history");
+      if (oldHistory) oldHistory.remove();
+      const historyWrap = document.createElement("div");
+      historyWrap.className = "wallet-live-history";
+      const heading = document.createElement("h4");
+      heading.textContent = "آخر المعاملات الفعلية";
+      historyWrap.appendChild(heading);
+      const historyResponse = await fetch(URL + "/rest/v1/rpc/aqx_wallet_my_history", {
+        method: "POST", headers, body: JSON.stringify({ p_limit: 5 }), cache: "no-store", credentials: "omit"
+      });
+      const history = historyResponse.ok ? await historyResponse.json() : [];
+      if (!Array.isArray(history) || !history.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "لا توجد معاملات مسجلة في السجل المتاح.";
+        historyWrap.appendChild(empty);
+      } else {
+        const labels = { credit:"إيداع", debit:"خصم", transfer_in:"تحويل وارد", transfer_out:"تحويل صادر", hold:"مبلغ معلّق", release:"تحرير مبلغ" };
+        history.forEach(item => {
+          const row = document.createElement("p");
+          const amount = new Intl.NumberFormat(local.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.amount || 0));
+          const date = item.created_at ? new Date(item.created_at).toLocaleString(local.lang) : "";
+          row.textContent = (labels[item.direction] || item.direction || "عملية") + " · " + amount + " " + (item.currency || currency) + " · " + (item.status || "غير محدد") + " · " + date;
+          historyWrap.appendChild(row);
+        });
+      }
+      card.appendChild(historyWrap);
+      const actionButton = card.querySelector('[data-a="money"]');
+      if (actionButton) actionButton.textContent = "فتح واجهة المحفظة";
+    } catch (error) {
+      console.warn("AQX dashboard wallet:", error);
+      if (amountNode) amountNode.textContent = "غير متاح";
+      if (localNode) localNode.textContent = "تعذر تحميل الرصيد الفعلي من المحفظة.";
+      card.querySelectorAll(".tabs,.chart,.row").forEach(node => node.remove());
+      const actionButton = card.querySelector('[data-a="money"]');
+      if (actionButton) actionButton.textContent = "فتح المحفظة";
+    }
+  }
   (async () => {
     try {
       if (!window.supabase?.createClient) throw new Error("تعذر تحميل خدمة التحقق.");
       const client = window.supabase.createClient(URL, KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
       });
-      const [{ data: { session }, error }] = await Promise.all([client.auth.getSession()]);
+      const { data: { session }, error } = await client.auth.getSession();
       if (error || !session?.access_token) { location.replace(login()); return; }
       const aqxSession = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "";
       if (aqxSession.length < 20) { location.replace(login()); return; }
       const response = await fetch(API + "/v1/session/check", {
         method: "POST",
-        headers: {
-          apikey: KEY,
-          Authorization: "Bearer " + session.access_token,
-          "Content-Type": "application/json",
-          "x-aqx-session": aqxSession
-        },
-        body: "{}",
-        cache: "no-store",
-        credentials: "omit"
+        headers: { apikey: KEY, Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json", "x-aqx-session": aqxSession },
+        body: "{}", cache: "no-store", credentials: "omit"
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.valid !== true) { location.replace(login()); return; }
+      await loadWalletCard(session);
+      document.addEventListener("click", event => {
+        const button = event.target.closest('.wal.money [data-a="money"]');
+        if (!button) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.href = "wallet.html";
+      }, true);
       document.documentElement.classList.remove("aqx-session-pending");
     } catch (error) {
       console.error("AQX central session guard:", error);
-      fail("تعذر الاتصال بمحرك الهوية للتحقق من الجلسة. لم نعرض اللوحة دون تحقق.");
+      fail("تعذر الاتصال بمحرك الهوية أو المحفظة للتحقق من الجلسة والرصيد. لم نعرض أرقامًا تجريبية.");
     }
   })();
 })();
