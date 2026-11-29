@@ -40,16 +40,44 @@
       ? value : null;
   }
 
+  async function ensureSupabaseApi() {
+    if (window.supabase?.createClient) return window.supabase;
+    await new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-aqx-supabase-sdk="1"]');
+      if (existing) {
+        if (window.supabase?.createClient) return resolve();
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
+      script.async = true;
+      script.dataset.aqxSupabaseSdk = "1";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    return window.supabase?.createClient ? window.supabase : null;
+  }
+
   async function start() {
-    if (!window.supabase?.createClient) {
-      console.warn("AQX notification center: Supabase client unavailable.");
+    const supabaseApi = await ensureSupabaseApi().catch(() => null);
+    if (!supabaseApi?.createClient) {
+      console.warn("AQX notification center: Supabase SDK unavailable.");
       return;
     }
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
+    const client = window.__aqxNotificationClient || supabaseApi.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
+      realtime: { params: { eventsPerSecond: 10 } }
     });
+    window.__aqxNotificationClient = client;
     const { data: { session }, error: sessionError } = await client.auth.getSession();
-    if (sessionError || !session?.access_token) return;
+    if (sessionError || !session?.access_token || !session.user?.id) {
+      console.warn("AQX notification center: authenticated session unavailable.");
+      return;
+    }
+    const userId = session.user.id;
 
     const aqxSession = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "";
     if (aqxSession.length < 20) return;
@@ -183,9 +211,10 @@
     trigger.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
+      event.stopImmediatePropagation();
       if (panel.classList.contains("aqx-open")) closePanel();
       else openPanel();
-    });
+    }, true);
     trigger.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); trigger.click(); }
     });
@@ -200,7 +229,32 @@
       if (!panel.contains(event.target) && !trigger.contains(event.target)) closePanel();
     });
     await fetchRows().catch(error => console.warn("AQX notification initial load failed:", error.code || "unknown"));
-    window.setInterval(() => fetchRows().catch(() => {}), 45000);
+
+    // Live stream: only events belonging to the signed-in AQX user are observed.
+    try {
+      await client.realtime.setAuth(session.access_token);
+      const channelName = "aqx-notifications-" + userId;
+      const realtimeChannel = client.channel(channelName)
+        .on("postgres_changes", {
+          event: "*",
+          schema: "public",
+          table: "aqx_notifications",
+          filter: "user_id=eq." + userId
+        }, () => {
+          fetchRows().catch(error => console.warn("AQX realtime refresh failed:", error.code || "unknown"));
+        })
+        .subscribe(status => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            console.warn("AQX notification realtime status:", status);
+          }
+        });
+      window.__aqxNotificationRealtimeChannel = realtimeChannel;
+    } catch (error) {
+      console.warn("AQX notification realtime setup failed:", error?.message || "unknown");
+    }
+
+    // Fallback reconciliation in case a device temporarily loses its realtime socket.
+    window.setInterval(() => fetchRows().catch(() => {}), 20000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => start().catch(error => console.warn("AQX notification center:", error)));
