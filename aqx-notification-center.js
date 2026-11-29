@@ -105,6 +105,18 @@
       trigger.classList.add("aqx-notice-fallback");
       document.body.appendChild(trigger);
     }
+    // Remove the legacy dashboard's independent unread counter.
+    // The old dashboard styles its stale counter as ".bell b"; the database-backed
+    // AQX counter below is now the sole source of unread state.
+    const legacyBell = trigger.closest(".bell") || document.querySelector(".bell") || trigger;
+    const clearLegacyBadge = () => {
+      legacyBell.querySelectorAll("b").forEach(node => node.remove());
+    };
+    clearLegacyBadge();
+    const legacyBadgeObserver = new MutationObserver(clearLegacyBadge);
+    legacyBadgeObserver.observe(legacyBell, { childList: true, subtree: true });
+    window.__aqxLegacyBadgeObserver = legacyBadgeObserver;
+
     trigger.id = "aqx-notification-center-trigger";
     trigger.setAttribute("aria-label", "الإشعارات");
     trigger.setAttribute("aria-haspopup", "dialog");
