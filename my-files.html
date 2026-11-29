@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="واجهة لإدارة قائمة المستندات والملفات الشخصية. اختيار الملفات هنا محلي للمعاينة فقط ولا يرفع أي ملف إلى AQX.">
+<title>ملفاتي | AQX</title>
+<link rel="stylesheet" href="aqx-menu-pages.css">
+<style>
+:root{color-scheme:dark;--pbg:#071426;--ppanel:#10243b;--pline:#29415e;--ptxt:#edf4ff;--pmuted:#a9bad0;--pblue:#55a7ff;--pgold:#f4c66a}
+body{margin:0;background:radial-gradient(ellipse at top right,#102a49 0,transparent 38%),var(--pbg);color:var(--ptxt);font-family:Tahoma,Arial,sans-serif}
+.page{width:min(1060px,calc(100% - 28px));margin:24px auto 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#2d8fff,#1550a0);font-weight:900}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--pline);background:#142b45;color:var(--ptxt);padding:10px 14px;border-radius:11px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:#176bc0;border-color:#287ed0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero,.panel{background:linear-gradient(160deg,rgba(16,36,62,.97),rgba(10,26,46,.97));border:1px solid var(--pline);border-radius:18px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;color:var(--pblue);font-weight:800;letter-spacing:1px}.hero h1{font-size:clamp(24px,5vw,34px);margin:8px 0}.hero p,.panel p{color:var(--pmuted);line-height:1.9;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:13px;color:#d5e2f1}.field input,.field textarea,.field select{width:100%;box-sizing:border-box;border:1px solid var(--pline);background:#081a2d;color:var(--ptxt);border-radius:10px;padding:12px;font:inherit}.field textarea{min-height:100px;resize:vertical}.field small,.muted{font-size:12px;color:var(--pmuted)}.full{grid-column:1/-1}
+.notice{border:1px solid #8a6b2d;background:#3a2d16;color:#ffe4a3;padding:13px 15px;border-radius:12px;line-height:1.8;margin:14px 0}
+.status{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#102b42;color:#bfe1ff}.status.show{display:block}
+.pill{display:inline-block;border:1px solid var(--pline);border-radius:99px;padding:5px 10px;font-size:11px;color:#d5e2f1}
+.item{padding:14px;border:1px solid var(--pline);background:#0b1d31;border-radius:13px;margin:9px 0}.item h3{margin:0 0 7px;font-size:16px}.item p{font-size:13px;margin:4px 0}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preview{max-width:100%;max-height:230px;object-fit:contain;border-radius:12px;border:1px solid var(--pline);margin-top:10px}
+.checkrow{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--pline);border-radius:12px;margin:9px 0;background:#0b1d31}.checkrow input{margin-top:4px}
+footer{text-align:center;color:#8197b3;font-size:11px;padding:18px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.page{width:min(100% - 20px,1060px)}.hero,.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">صفحة مستقلة متاحة دون جلسة</div></div></div>
+ <div class="actions"><a class="btn" href="dashboard-aqx.html">لوحة التحكم</a><a class="btn" href="login.html">صفحة الدخول</a></div>
+</header>
+<section class="hero"><div class="eyebrow">AQX PERSONAL AREA · 🗂️</div><h1>🗂️ ملفاتي</h1><p>واجهة لإدارة قائمة المستندات والملفات الشخصية. اختيار الملفات هنا محلي للمعاينة فقط ولا يرفع أي ملف إلى AQX.</p></section>
+<section class="panel"><h2>اختيار ملفات للمعاينة</h2><div class="field"><label for="file-picker">اختر مستندات من جهازك</label><input id="file-picker" type="file" multiple><small>الملفات تبقى على جهازك ولا يتم رفعها أو إرسالها.</small></div><div id="file-list"><div class="empty">لم يتم اختيار ملفات بعد.</div></div><div id="file-status" class="status" role="status"></div></section>
+<section class="panel"><h2>تصنيفات الملفات</h2><div class="grid"><div class="item"><h3>مستندات شخصية</h3><p>وثائق وسجلات شخصية يختار صاحبها الاحتفاظ بها.</p></div><div class="item"><h3>مستندات مهنية</h3><p>سيرة ذاتية وشهادات وملفات أعمال.</p></div><div class="item"><h3>مستندات أخرى</h3><p>ملفات إضافية مع تحديد نوعها والغرض منها.</p></div><div class="item"><h3>إدارة الوصول</h3><p>تحديد من يمكنه الوصول إلى الملفات عند توفر محرك تخزين وصلاحيات.</p></div></div></section>
+<div class="notice">لا يوجد رفع سحابي أو تخزين أو مشاركة أو حذف من خادم. القائمة التي تظهر هنا مؤقتة وتنتهي بإغلاق الصفحة.</div>
+<footer>AQX · هذه الصفحة لا تنشئ جلسة ولا تقرأ بيانات حساب خاصة ولا ترسل بيانات إلى خادم.</footer>
+</div>
+<script>const picker=document.getElementById("file-picker"),list=document.getElementById("file-list");picker.addEventListener("change",()=>{list.innerHTML="";if(!picker.files.length){list.innerHTML='<div class="empty">لم يتم اختيار ملفات.</div>';return;}Array.from(picker.files).forEach(f=>{const item=document.createElement("div");item.className="item";const h=document.createElement("h3");h.textContent=f.name;const p=document.createElement("p");p.textContent=(f.type||"نوع غير محدد")+" · "+(f.size/1024).toFixed(1)+" KB";item.append(h,p);list.append(item);});const s=document.getElementById("file-status");s.textContent="تم عرض بيانات الملفات المختارة محليًا فقط؛ لم يتم رفعها.";s.className="status show";});</script>
+</body></html>
