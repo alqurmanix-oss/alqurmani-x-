@@ -61,7 +61,7 @@ function render(){
  const t=document.createElement("span");t.className="aqx-n-title";t.textContent=row.title||"إشعار من AQX";
  const body=document.createElement("span");body.className="aqx-n-body";body.textContent=row.body||"";
  const meta=document.createElement("span");meta.className="aqx-n-meta";const field=(label,value)=>{const x=document.createElement("span");x.className="aqx-n-field";x.textContent=label+" : "+value;return x};const d=row.created_at?new Date(row.created_at):null;meta.append(field("التصنيف",row.category||"عام"));if(d&&!Number.isNaN(d.getTime()))meta.append(field("التاريخ",d.toLocaleString("ar-EG")));meta.append(field("الحالة",row.read_at?"مقروء":"جديد"));b.append(t,body,meta);
- b.addEventListener("click",async()=>{if(!row.read_at){const {error}=await client.from("aqx_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("user_id",userId).is("read_at",null);if(error){console.warn("AQX notification read update failed",error.code);return}row.read_at=new Date().toISOString();unread=Math.max(0,unread-1);badge();render()}const dest=safeUrl(row.action_url);if(dest)location.assign(dest)});
+ b.setAttribute("aria-label","فتح تفاصيل الإشعار: "+(row.title||"إشعار من AQX"));b.addEventListener("click",()=>{location.assign("notification-detail.html?id="+encodeURIComponent(String(row.id)))});
  ui.list.appendChild(b)})
 }
 async function load(){
