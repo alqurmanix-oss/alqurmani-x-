@@ -24,7 +24,8 @@ function style(){
  "#aqx-notification-center-panel .aqx-n-item.aqx-unread{border-color:rgba(255,215,106,.48);background:rgba(255,215,106,.09)}"+
  "#aqx-notification-center-panel .aqx-n-title{display:block;font-weight:800;font-size:13px;margin-bottom:5px}"+
  "#aqx-notification-center-panel .aqx-n-body{display:block;color:#d9deef;font-size:12px;line-height:1.8;white-space:normal;overflow-wrap:anywhere}"+
- "#aqx-notification-center-panel .aqx-n-meta{display:block;margin-top:7px;color:#aeb8d2;font-size:10px}"+
+ "#aqx-notification-center-panel .aqx-n-meta{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:8px;color:#aeb8d2;font-size:10px}"+
+ "#aqx-notification-center-panel .aqx-n-field{display:block;width:100%;padding-top:4px;border-top:1px solid rgba(255,255,255,.08);line-height:1.7;overflow-wrap:anywhere}"+
  "#aqx-notification-center-panel .aqx-n-empty{padding:30px 18px;text-align:center;color:#c5cbe0;font-size:13px;line-height:1.9}"+
  "#aqx-notification-center-panel .aqx-n-empty strong{display:block;color:#fff;font-size:15px;margin-bottom:5px}"+
  "#aqx-notification-center-panel .aqx-n-empty span{display:block;color:#aeb8d2;font-size:12px}"+
@@ -59,7 +60,7 @@ function render(){
  rows.forEach(row=>{const b=document.createElement("button");b.type="button";b.className="aqx-n-item"+(row.read_at?"":" aqx-unread");
  const t=document.createElement("span");t.className="aqx-n-title";t.textContent=row.title||"إشعار من AQX";
  const body=document.createElement("span");body.className="aqx-n-body";body.textContent=row.body||"";
- const meta=document.createElement("span");meta.className="aqx-n-meta";const d=row.created_at?new Date(row.created_at):null;meta.textContent=(row.category||"عام")+(d&&!Number.isNaN(d.getTime())?" · "+d.toLocaleString("ar-EG"):"")+(row.read_at?" · مقروء":" · جديد");b.append(t,body,meta);
+ const meta=document.createElement("span");meta.className="aqx-n-meta";const field=(label,value)=>{const x=document.createElement("span");x.className="aqx-n-field";x.textContent=label+" : "+value;return x};const d=row.created_at?new Date(row.created_at):null;meta.append(field("التصنيف",row.category||"عام"));if(d&&!Number.isNaN(d.getTime()))meta.append(field("التاريخ",d.toLocaleString("ar-EG")));meta.append(field("الحالة",row.read_at?"مقروء":"جديد"));b.append(t,body,meta);
  b.addEventListener("click",async()=>{if(!row.read_at){const {error}=await client.from("aqx_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("user_id",userId).is("read_at",null);if(error){console.warn("AQX notification read update failed",error.code);return}row.read_at=new Date().toISOString();unread=Math.max(0,unread-1);badge();render()}const dest=safeUrl(row.action_url);if(dest)location.assign(dest)});
  ui.list.appendChild(b)})
 }
