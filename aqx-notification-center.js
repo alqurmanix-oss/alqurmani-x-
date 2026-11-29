@@ -28,7 +28,10 @@
       #aqx-notification-center-panel .aqx-n-title{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
       #aqx-notification-center-panel .aqx-n-body{display:block;color:#d9deef;font-size:12px;line-height:1.8;white-space:normal;overflow-wrap:anywhere}
       #aqx-notification-center-panel .aqx-n-meta{display:block;margin-top:7px;color:#aeb8d2;font-size:10px}
-      #aqx-notification-center-panel .aqx-n-empty{padding:28px 12px;text-align:center;color:#c5cbe0;font-size:13px}
+      #aqx-notification-center-panel .aqx-n-empty{padding:34px 18px;text-align:center;color:#c5cbe0;font-size:13px;line-height:1.9}
+      #aqx-notification-center-panel .aqx-n-empty-icon{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:rgba(255,215,106,.10);border:1px solid rgba(255,215,106,.28);font-size:25px}
+      #aqx-notification-center-panel .aqx-n-empty strong{display:block;color:#fff;font-size:15px;margin-bottom:5px}
+      #aqx-notification-center-panel .aqx-n-empty span{display:block;color:#aeb8d2;font-size:12px}
       @media(max-width:480px){#aqx-notification-center-panel{top:68px;right:8px;width:calc(100vw - 16px)}}
     `;
     document.head.appendChild(style);
@@ -170,10 +173,12 @@
       if (!rows.length) {
         const empty = document.createElement("div");
         empty.className = "aqx-n-empty";
-        empty.textContent = "لا توجد إشعارات حتى الآن.";
+        empty.innerHTML = '<div class="aqx-n-empty-icon" aria-hidden="true">🔔</div><strong>لا توجد إشعارات جديدة</strong><span>ستظهر هنا تنبيهات حسابك وتحديثات خدماتك فور وصولها.</span>';
+        panel.querySelector("[data-aqx-mark-all]").style.display = "none";
         list.appendChild(empty);
         return;
       }
+      panel.querySelector("[data-aqx-mark-all]").style.display = "inline-block";
       rows.forEach(row => {
         const item = document.createElement("button");
         item.type = "button";
