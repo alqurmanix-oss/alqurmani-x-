@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>تفاصيل الإشعار | AQX</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#ffd76a;--cyan:#5ef2ff;--line:rgba(255,255,255,.14);--muted:#b7c4df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 14px;background:radial-gradient(ellipse at 85% 0,#34318a 0,transparent 42%),linear-gradient(145deg,#111b45,#101a34 60%,#142b4c);color:#f5f7ff;font-family:Cairo,Tahoma,Arial,sans-serif}
+.wrap{width:min(850px,100%);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(145deg,#5545b8,#202c68);border:1px solid rgba(255,215,106,.45);direction:ltr}
+a,.btn{color:inherit;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.07);font:700 13px Cairo,Tahoma,sans-serif}
+.btn:hover{border-color:var(--gold)}
+.card{border:1px solid rgba(255,215,106,.3);border-radius:22px;background:linear-gradient(155deg,rgba(25,34,82,.96),rgba(13,29,57,.97));box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+.head{padding:24px 25px 18px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.6px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
+.body{padding:24px 25px}
+.message{font-size:15px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere;color:#e4e9f7;min-height:80px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.item{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.045);min-width:0}
+.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.item strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.primary{background:linear-gradient(120deg,#6c56d8,#2c73bd);border-color:rgba(94,242,255,.35)}
+.state{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.8}
+.error{padding:24px;text-align:center;color:#ffd2d7;line-height:2}
+@media(max-width:560px){body{padding:14px 10px}.head,.body{padding:19px 16px}.meta{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script defer src="aqx-notification-detail.js?v=20261129-1"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><span class="logo">AQX</span><span>مركز إشعارات AQX</span></div><a class="btn" href="dashboard-aqx.html">↩ العودة إلى لوحة التحكم</a></header>
+<section class="card" aria-live="polite"><div class="head"><div class="eyebrow">AQX NOTIFICATION DETAILS</div><h1 id="notification-title">جارٍ تحميل الإشعار…</h1></div><div class="body"><div id="notification-body" class="message">يتم التحقق من الحساب وتحميل تفاصيل الإشعار.</div><div id="notification-meta" class="meta" hidden></div><div id="notification-actions" class="actions"></div><div id="notification-state" class="state"></div></div></section>
+</main>
+</body>
+</html>
