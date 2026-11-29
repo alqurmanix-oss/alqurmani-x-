@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="واجهة منظمة لمراجعة وتجهيز بيانات الاتصال والمعلومات الأساسية. الحقول لا تُرسل ولا تُحفظ ولا تُقرأ من حساب AQX.">
+<title>بياناتي الشخصية | AQX</title>
+<link rel="stylesheet" href="aqx-menu-pages.css">
+<style>
+:root{color-scheme:dark;--pbg:#071426;--ppanel:#10243b;--pline:#29415e;--ptxt:#edf4ff;--pmuted:#a9bad0;--pblue:#55a7ff;--pgold:#f4c66a}
+body{margin:0;background:radial-gradient(ellipse at top right,#102a49 0,transparent 38%),var(--pbg);color:var(--ptxt);font-family:Tahoma,Arial,sans-serif}
+.page{width:min(1060px,calc(100% - 28px));margin:24px auto 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#2d8fff,#1550a0);font-weight:900}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--pline);background:#142b45;color:var(--ptxt);padding:10px 14px;border-radius:11px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:#176bc0;border-color:#287ed0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero,.panel{background:linear-gradient(160deg,rgba(16,36,62,.97),rgba(10,26,46,.97));border:1px solid var(--pline);border-radius:18px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;color:var(--pblue);font-weight:800;letter-spacing:1px}.hero h1{font-size:clamp(24px,5vw,34px);margin:8px 0}.hero p,.panel p{color:var(--pmuted);line-height:1.9;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:13px;color:#d5e2f1}.field input,.field textarea,.field select{width:100%;box-sizing:border-box;border:1px solid var(--pline);background:#081a2d;color:var(--ptxt);border-radius:10px;padding:12px;font:inherit}.field textarea{min-height:100px;resize:vertical}.field small,.muted{font-size:12px;color:var(--pmuted)}.full{grid-column:1/-1}
+.notice{border:1px solid #8a6b2d;background:#3a2d16;color:#ffe4a3;padding:13px 15px;border-radius:12px;line-height:1.8;margin:14px 0}
+.status{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#102b42;color:#bfe1ff}.status.show{display:block}
+.pill{display:inline-block;border:1px solid var(--pline);border-radius:99px;padding:5px 10px;font-size:11px;color:#d5e2f1}
+.item{padding:14px;border:1px solid var(--pline);background:#0b1d31;border-radius:13px;margin:9px 0}.item h3{margin:0 0 7px;font-size:16px}.item p{font-size:13px;margin:4px 0}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preview{max-width:100%;max-height:230px;object-fit:contain;border-radius:12px;border:1px solid var(--pline);margin-top:10px}
+.checkrow{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--pline);border-radius:12px;margin:9px 0;background:#0b1d31}.checkrow input{margin-top:4px}
+footer{text-align:center;color:#8197b3;font-size:11px;padding:18px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.page{width:min(100% - 20px,1060px)}.hero,.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">صفحة مستقلة متاحة دون جلسة</div></div></div>
+ <div class="actions"><a class="btn" href="dashboard-aqx.html">لوحة التحكم</a><a class="btn" href="login.html">صفحة الدخول</a></div>
+</header>
+<section class="hero"><div class="eyebrow">AQX PERSONAL AREA · 👤</div><h1>👤 بياناتي الشخصية</h1><p>واجهة منظمة لمراجعة وتجهيز بيانات الاتصال والمعلومات الأساسية. الحقول لا تُرسل ولا تُحفظ ولا تُقرأ من حساب AQX.</p></section>
+<div class="grid">
+<section class="panel"><h2>بيانات أساسية</h2><div class="field"><label for="name">الاسم الكامل</label><input id="name" autocomplete="off" maxlength="120"></div><div class="field"><label for="birth">تاريخ الميلاد</label><input id="birth" type="date"></div><div class="field"><label for="country">الدولة</label><input id="country" maxlength="80"></div><div class="field"><label for="city">المدينة أو المحافظة</label><input id="city" maxlength="100"></div></section>
+<section class="panel"><h2>بيانات الاتصال</h2><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="off" maxlength="254"></div><div class="field"><label for="phone">الهاتف</label><input id="phone" type="tel" autocomplete="off" maxlength="30"></div><div class="field"><label for="address">العنوان (اختياري)</label><textarea id="address" maxlength="500"></textarea></div><div class="field"><label for="language">اللغة المفضلة</label><select id="language"><option>العربية</option><option>English</option><option>أخرى</option></select></div></section>
+</div><section class="panel"><h2>مراجعة قبل الاستخدام</h2><p>هذه الحقول نموذج توضيحي فقط. لا يوجد تحقق من ملكية البريد أو الهاتف، ولا يتم تعديل بيانات الحساب الموحد من هذه الصفحة.</p><button class="btn primary" id="review-data" type="button">مراجعة الحقول</button><div id="data-status" class="status" role="status"></div></section>
+<div class="notice">لا تكتب كلمات مرور أو رموز تحقق أو بيانات مالية. لا تدخل بيانات حقيقية في هذه النسخة التجريبية غير المتصلة.</div>
+<footer>AQX · هذه الصفحة لا تنشئ جلسة ولا تقرأ بيانات حساب خاصة ولا ترسل بيانات إلى خادم.</footer>
+</div>
+<script>document.getElementById("review-data").addEventListener("click",()=>{const ids=["name","birth","country","city","email","phone","address"];const filled=ids.filter(id=>document.getElementById(id).value.trim()).length;const s=document.getElementById("data-status");s.textContent="تمت مراجعة النموذج محليًا: "+filled+" من "+ids.length+" حقول تحتوي على إدخال. لم يتم حفظ البيانات أو إرسالها.";s.className="status show";});</script>
+</body></html>
