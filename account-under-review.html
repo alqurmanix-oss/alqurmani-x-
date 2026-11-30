@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<meta name="robots" content="noindex,nofollow">
+<title>الحساب تحت المراجعة الأمنية | AQX Identity</title>
+<style>
+:root{--ink:#20233d;--muted:#68708a;--line:#e7e8f0;--purple:#705bd0;--sky:#66b9df;--gold:#b68b45}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px 14px;background:radial-gradient(circle at 15% 5%,#e7f5ff 0,transparent 34%),radial-gradient(circle at 90% 95%,#f0eaff 0,transparent 36%),#f7f8fc;color:var(--ink);font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center}
+main{width:min(100%,620px);padding:clamp(22px,5vw,38px);background:#ffffffed;border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 70px #28345a14}
+.brand{text-align:center;color:var(--purple);font-size:15px;font-weight:900;letter-spacing:3px}
+.mark{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--sky));color:white;font-size:22px;font-weight:900;box-shadow:0 10px 28px #705bd02b}
+h1{text-align:center;font-size:clamp(21px,4vw,27px);margin:12px 0;color:var(--ink)}
+.intro{text-align:center;color:var(--muted);line-height:1.9;font-size:14px;margin:0 auto 22px;max-width:470px}
+.notice{padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:#f8f9fd;color:var(--muted);font-size:13px;line-height:1.9;text-align:center}
+.notice.success{border-color:#cde9dc;background:#f0faf5;color:#167653}
+.notice.error{border-color:#f1d3d5;background:#fff6f6;color:#a63e4a}
+#stateDetails{margin-top:17px}
+#stateDetails[hidden]{display:none}
+.state-card{border:1px solid var(--line);border-radius:16px;padding:17px;background:#fff}
+.state-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+.state-value{font-size:18px;font-weight:800;line-height:1.7}
+.reason{margin-top:15px;padding:13px;border-radius:12px;background:#f6f7fc;color:#505873;font-size:14px;line-height:1.9}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.item strong{display:block;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:17px}
+button,a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px;border:0;border-radius:12px;text-decoration:none;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer}
+button{background:linear-gradient(110deg,var(--purple),var(--sky));color:white}
+a{background:#f0f1f8;color:#424965}
+footer{text-align:center;color:#8790a5;font-size:11px;margin-top:20px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.actions{flex-direction:column}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+</head>
+<body data-expected-status="account_under_review">
+<main>
+  <div class="mark">AQX</div>
+  <div class="brand">AQX IDENTITY</div>
+  <h1>الحساب تحت المراجعة الأمنية</h1>
+  <p class="intro">الحساب قيد المراجعة الأمنية لدى AQX.</p>
+  <div id="stateLoading" class="notice">جارٍ التحقق من الجلسة المؤقتة وحالة الحساب...</div>
+  <div id="stateStatus" class="notice" role="status" aria-live="polite">يتم الاتصال بمحرك الهوية.</div>
+  <section id="stateDetails" hidden>
+    <div class="state-card">
+      <div class="state-label">الحالة المسجلة</div>
+      <div class="state-value" id="stateLabel">—</div>
+      <div class="reason" id="stateReason">—</div>
+    </div>
+    <div class="grid">
+      <div class="item"><small>بداية الحالة</small><strong id="stateStarted">—</strong></div>
+      <div class="item"><small>تاريخ الانتهاء</small><strong id="stateExpires">—</strong></div>
+      <div class="item"><small>طبيعة الحالة</small><strong id="statePermanence">—</strong></div>
+      <div class="item"><small>الالتماس</small><strong id="stateAppeal">—</strong></div>
+      <div class="item" style="grid-column:1/-1"><small>إعادة التنشيط</small><strong id="stateReactivation">—</strong></div>
+    </div>
+  </section>
+  <div class="actions">
+    <button id="refreshState" type="button">تحديث الحالة</button>
+    <a href="https://id.alqurmanix.com/login.html">بوابة تسجيل الدخول</a>
+  </div>
+  <footer>تُعرض هذه الصفحة بصلاحية مؤقتة محدودة، ولا تمنح وصولًا إلى لوحة التحكم أو خدمات الحساب.</footer>
+</main>
+<script src="aqx-account-state-page.js" defer></script>
+</body>
+</html>
