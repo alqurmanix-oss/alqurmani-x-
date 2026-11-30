@@ -59,8 +59,8 @@ html.aqx-session-pending body{visibility:hidden}
    <div class="field"><label for="locale">لغة الحساب</label><input id="locale" maxlength="20"></div>
    <div class="field"><label for="timezone">المنطقة الزمنية</label><input id="timezone" maxlength="64"></div>
    <div class="field"><label for="website">الموقع الشخصي</label><input id="website" type="url" maxlength="300" placeholder="https://"></div>
-   <div class="field"><label for="avatar_path">مسار الصورة الشخصية المسجل</label><input id="avatar_path" maxlength="500"></div>
-   <div class="field"><label for="cover_path">مسار صورة الغلاف المسجل</label><input id="cover_path" maxlength="500"></div>
+   <div class="field"><label for="avatar_path">مسار الصورة الشخصية المسجل</label><input id="avatar_path" maxlength="500" readonly></div>
+   <div class="field"><label for="cover_path">مسار صورة الغلاف المسجل</label><input id="cover_path" maxlength="500" readonly></div>
    <div class="field full"><label for="bio">نبذة تعريفية</label><textarea id="bio" maxlength="500"></textarea></div>
   </div>
   <div class="muted" id="personal-updated"></div>
@@ -74,7 +74,7 @@ html.aqx-session-pending body{visibility:hidden}
   <div class="rowline"><h2>الملف الشخصي العام</h2><span class="muted">aqx_public_profiles</span></div>
   <div class="grid">
    <div class="field"><label for="pub_slug">رابط الملف (slug)</label><input id="pub_slug" maxlength="40" pattern="[a-z0-9][a-z0-9-]{2,39}"></div>
-   <div class="field"><label for="pub_display_name">اسم العرض العام</label><input id="pub_display_name" maxlength="120"></div>
+   <div class="field"><label for="pub_display_name">اسم العرض العام</label><input id="pub_display_name" maxlength="80"></div>
    <div class="field"><label for="headline">العنوان التعريفي</label><input id="headline" maxlength="160"></div>
    <div class="field"><label for="organization_name">المؤسسة أو جهة العمل</label><input id="organization_name" maxlength="120"></div>
    <div class="field"><label for="location_label">وصف الموقع</label><input id="location_label" maxlength="120"></div>
@@ -83,8 +83,8 @@ html.aqx-session-pending body{visibility:hidden}
    <div class="field"><label for="pub_website">الموقع الإلكتروني</label><input id="pub_website" type="url" maxlength="300"></div>
    <div class="field"><label for="pub_locale">لغة الملف</label><input id="pub_locale" maxlength="20"></div>
    <div class="field"><label for="visibility">مستوى الظهور</label><select id="visibility"><option value="private">خاص</option><option value="unlisted">غير مدرج</option><option value="public">عام</option></select></div>
-   <div class="field"><label for="avatar_public">مسار الصورة الشخصية</label><input id="avatar_public" maxlength="500"></div>
-   <div class="field"><label for="cover_public">مسار صورة الغلاف</label><input id="cover_public" maxlength="500"></div>
+   <div class="field"><label for="avatar_public">مسار الصورة الشخصية</label><input id="avatar_public" maxlength="500" readonly></div>
+   <div class="field"><label for="cover_public">مسار صورة الغلاف</label><input id="cover_public" maxlength="500" readonly></div>
    <div class="field full"><label for="pub_bio">النبذة العامة</label><textarea id="pub_bio" maxlength="500"></textarea></div>
    <div class="field"><label for="interests">الاهتمامات (افصل بينها بفاصلة)</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
    <div class="field"><label for="languages">اللغات (افصل بينها بفاصلة)</label><textarea id="languages" placeholder="ar, en"></textarea></div>
