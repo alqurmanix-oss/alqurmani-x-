@@ -109,6 +109,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .message.success{display:block;background:#1c594432;color:#8ce2bd}
 .message.error{display:block;background:#8d303432;color:#ffabad}
 .message.info{display:block;background:#27547c42;color:#9ecaff}
+.modal-backdrop{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;background:#020914c9;backdrop-filter:blur(5px);
+}
+.modal-backdrop.hidden{display:none!important}
+.modal-card{
+  width:min(100%,440px);padding:24px;border-radius:18px;
+  background:linear-gradient(145deg,#152943,#0b192c);
+  border:1px solid #526783;box-shadow:0 24px 70px #0009;
+}
+.modal-card h2{margin:0 0 12px;font-size:20px}
+.modal-card p{color:#c4d1e1;line-height:2;font-size:14px}
 .footer{
   text-align:center;color:#71849d;
   font-size:11px;margin:20px 0;
@@ -172,10 +185,27 @@ a{color:#9fc8fa}
         <div class="info-value" id="userId"></div>
       </div>
 
+      <div id="deletionGraceInfo" class="info hidden">
+        <div class="info-title">فترة السماح لإعادة تنشيط الحساب</div>
+        <div class="info-value" id="graceRemainingText"></div>
+        <div class="info-value" id="graceDeadlineText"></div>
+      </div>
+
       <div id="selfAction" class="actions hidden">
         <button id="reactivateButton">
-          طلب إعادة التنشيط عبر البريد
+          تنشيط الحساب
         </button>
+      </div>
+
+      <div id="deletionPaidAction" class="actions hidden">
+        <div class="info">
+          <div class="info-title">انتهت فترة السماح</div>
+          <div class="info-value" id="paidWaitText"></div>
+          <div class="info-value">يمكن طلب استعادة الحساب قبل انتهاء مدة الانتظار مقابل 2 دولار أمريكي.</div>
+        </div>
+        <a class="link-button" id="paidReactivateLink" href="/account-reactivation-payment.html">
+          تفعيل الحساب مقابل 2 دولار
+        </a>
       </div>
 
       <div id="adminAction" class="actions hidden">
@@ -208,6 +238,16 @@ a{color:#9fc8fa}
         <div class="info-value">
           يمكنك مراجعة تفاصيل القيد أو التواصل مع إدارة AQX
           وفق الإجراءات المتاحة لحالة حسابك.
+        </div>
+      </div>
+
+      <div id="reactivateConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reactivateModalTitle">
+        <div class="modal-card">
+          <h2 id="reactivateModalTitle">إعادة تنشيط الحساب</h2>
+          <p>هل تريد إعادة تنشيط حسابك؟ سنرسل رسالة تأكيد إلى بريدك الإلكتروني المسجل، ولن يتم التنشيط إلا بعد فتح رابط التأكيد.</p>
+          <button id="confirmReactivateButton">تأكيد وإرسال رسالة التفعيل</button>
+          <button id="cancelReactivateButton" class="secondary">إلغاء</button>
+          <div id="reactivateModalFeedback" class="message"></div>
         </div>
       </div>
 
@@ -299,6 +339,7 @@ const supabase = window.supabase.createClient(
 let currentUser = null;
 let currentRestriction = null;
 let restrictedToken = null;
+let deletionLifecycle = null;
 
 /* =========================================
    Helpers
@@ -631,7 +672,7 @@ async function startIdentitySession(){
    Render account status
 ========================================= */
 
-function renderRestriction(restriction){
+async function renderRestriction(restriction){
 
   currentRestriction=restriction||{};
 
@@ -661,11 +702,66 @@ function renderRestriction(restriction){
   hide("adminAction");
   hide("detailsAction");
   hide("generalAction");
+  hide("deletionGraceInfo");
+  hide("deletionPaidAction");
 
-  if(type==="self_disabled" &&
-     restriction.reactivation_allowed===true){
-
-    show("selfAction");
+  if(type==="self_disabled"){
+    try{
+      const lifecycle=await api("/v1/account/deletion/status",{});
+      if(lifecycle?.status==="pending"){
+        deletionLifecycle=lifecycle;
+        if(lifecycle.phase==="grace"){
+          const days=Number(lifecycle.grace_remaining_days||0);
+          $("graceRemainingText").textContent=
+            days>0 ? "متبقي "+days+" يومًا على انتهاء فترة السماح." :
+            "متبقي أقل من 24 ساعة على انتهاء فترة السماح.";
+          $("graceDeadlineText").textContent=
+            "تنتهي فترة السماح في: "+formatDate(lifecycle.grace_ends_at);
+          $("statusTitle").textContent="حسابك في فترة السماح";
+          $("statusBadge").textContent="إعادة التنشيط متاحة";
+          $("statusDescription").textContent=
+            "تم تسجيل طلب حذف الحساب، وما زال بإمكانك إلغاء الطلب وإعادة تنشيط حسابك خلال فترة السماح.";
+          $("statusReason").textContent=
+            "يمكنك إعادة تنشيط الحساب مجانًا خلال فترة السماح البالغة 30 يومًا.";
+          show("deletionGraceInfo");
+          show("selfAction");
+        }else if(lifecycle.phase==="paid_reactivation"){
+          const days=Number(lifecycle.wait_remaining_days||0);
+          $("statusTitle").textContent="انتهت فترة السماح";
+          $("statusBadge").textContent="استعادة الحساب متاحة مقابل رسوم";
+          $("statusDescription").textContent=
+            "انتهت مهلة السماح المجانية البالغة 30 يومًا. دخل الحساب الآن فترة الانتظار السابقة للحذف النهائي.";
+          $("statusReason").textContent=
+            "يمكنك استعادة الحساب قبل انتهاء فترة الانتظار مقابل 2 دولار أمريكي.";
+          $("paidWaitText").textContent=
+            days>0 ? "الوقت المتبقي قبل الحذف النهائي: "+days+" يومًا." :
+            "موعد الحذف النهائي أصبح قريبًا جدًا.";
+          $("expiryValue").textContent=formatDate(lifecycle.permanent_deletion_due_at);
+          $("expiryBox").querySelector(".info-title").textContent="موعد الحذف النهائي";
+          show("expiryBox");
+          show("deletionPaidAction");
+        }else{
+          $("statusTitle").textContent="انتهت مهلة استعادة الحساب";
+          $("statusBadge").textContent="الحذف النهائي مستحق";
+          $("statusDescription").textContent=
+            "انتهت فترة السماح وفترة الانتظار المحددتان في سياسة AQX.";
+          $("statusReason").textContent=
+            "لم تعد الاستعادة الذاتية متاحة من هذه الصفحة.";
+          show("generalAction");
+        }
+      }else if(restriction.reactivation_allowed===true){
+        show("selfAction");
+      }else{
+        show("generalAction");
+      }
+    }catch(error){
+      console.error("AQX deletion lifecycle lookup failed:",error);
+      $("statusTitle").textContent="تعذر تحميل حالة فترة السماح";
+      $("statusDescription").textContent=
+        "لم نتمكن من تحميل المواعيد الفعلية لدورة حياة الحساب. أعد المحاولة بعد قليل.";
+      $("statusReason").textContent="لم يتم تغيير حالة الحساب.";
+      show("generalAction");
+    }
   }
   else if(type==="admin_disabled" &&
           restriction.appeal_allowed===true){
@@ -693,40 +789,36 @@ function renderRestriction(restriction){
    Self reactivation request
 ========================================= */
 
-$("reactivateButton").addEventListener("click",async()=>{
+$("reactivateButton").addEventListener("click",()=>{
+  $("reactivateModalFeedback").className="message";
+  $("reactivateModalFeedback").textContent="";
+  show("reactivateConfirmModal");
+});
 
-  const button=$("reactivateButton");
+$("cancelReactivateButton").addEventListener("click",()=>{
+  hide("reactivateConfirmModal");
+});
 
+$("confirmReactivateButton").addEventListener("click",async()=>{
+  const button=$("confirmReactivateButton");
   button.disabled=true;
-  button.textContent="جارٍ إرسال الطلب...";
-
+  button.textContent="جارٍ إرسال رسالة التفعيل...";
   try{
-
-    const result=await api(
-      "/v1/account/reactivation/request",
-      {}
-    );
-
-    feedback(
-      result.message ||
-      "إذا كان الحساب مؤهلًا لإعادة التنشيط فستصلك رسالة على بريدك المسجل.",
-      "success"
-    );
-
+    const result=await api("/v1/account/reactivation/request",{});
+    if(result?.success!==true) throw new Error(result?.error||"REACTIVATION_REQUEST_FAILED");
+    $("reactivateModalFeedback").textContent=
+      "تم إرسال رسالة إعادة التنشيط إلى بريدك الإلكتروني المسجل. افتح الرسالة واضغط رابط التأكيد لإعادة تنشيط الحساب.";
+    $("reactivateModalFeedback").className="message success";
   }catch(error){
-
-    feedback(
+    $("reactivateModalFeedback").textContent=
       error.message==="AUTH_REQUIRED"
-        ?"انتهت جلسة الدخول. سجّل الدخول مجددًا."
-        :"تعذر إرسال طلب إعادة التنشيط. حاول لاحقًا.",
-      "error"
-    );
-
+        ?"انتهت جلسة التحقق. سجّل الدخول مجددًا."
+        :"تعذر إرسال رسالة التفعيل. حاول مرة أخرى لاحقًا.";
+    $("reactivateModalFeedback").className="message error";
   }finally{
     button.disabled=false;
-    button.textContent="طلب إعادة التنشيط عبر البريد";
+    button.textContent="تأكيد وإرسال رسالة التفعيل";
   }
-
 });
 
 /* =========================================
@@ -893,7 +985,7 @@ async function initialize(){
     }
 
     if(result.restricted===true){
-      renderRestriction(result.restriction);
+      await renderRestriction(result.restriction);
       return;
     }
 
