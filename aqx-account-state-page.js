@@ -96,7 +96,12 @@
 
       const state = statusResult.data;
       const expected = document.body.dataset.expectedStatus;
-      if (state.status !== expected) {
+      const currentPage = location.pathname.split("/").pop() || "";
+      if (
+        state.status !== expected ||
+        typeof state.details_path !== "string" ||
+        state.details_path !== currentPage
+      ) {
         if (goToStatusPage(state.details_path)) return;
         throw new Error("ACCOUNT_STATUS_CHANGED");
       }
