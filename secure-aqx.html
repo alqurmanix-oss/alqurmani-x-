@@ -272,7 +272,7 @@ function redirectToLogin() {
 }
 
 function redirectToAccountStatus() {
-  window.location.replace("https://id.alqurmanix.com/reactivate-account.html");
+  window.location.replace(CONFIG.STATUS_URL);
 }
 
 function normalizeError(error) {
@@ -520,14 +520,6 @@ async function checkRestrictedSession() {
         "aqx_restriction_details",
         JSON.stringify(result.data)
       );
-
-      if (
-        result.data.restriction?.type === "self_disabled" &&
-        result.data.restriction?.reactivation_allowed === true
-      ) {
-        window.location.replace(CONFIG.STATUS_URL);
-        return true;
-      }
 
       redirectToAccountStatus();
       return true;
