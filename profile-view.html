@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="aqx-session-pending">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f7f5fb"><title>عرض بياناتي الشخصية | AQX</title>
 <style>
 :root{color-scheme:light;--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--gold:#c99c53;--bg:#f7f5fb}
@@ -16,13 +16,48 @@
 .status{padding:14px;border-radius:13px;background:#edf5fb;color:#315e83;line-height:1.8;font-size:13px}.status.error{background:#fff0ef;color:#9a3333}.status.warn{background:#fff8e9;color:#856124}
 footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-session-pending body{visibility:hidden}[hidden]{display:none!important}
 @media(max-width:680px){.profile-head{grid-template-columns:92px minmax(0,1fr);gap:14px}.avatar{width:92px;height:112px;border-radius:18px}.hero{padding:17px}.identity h1{font-size:23px}.data-grid,.media-grid{grid-template-columns:1fr}.data-item.wide{grid-column:auto}.page{width:calc(100% - 16px)}.hero,.panel{padding:14px}.top{align-items:flex-start}}
+
+html,body{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important}
+img{-webkit-user-drag:none!important;user-drag:none!important}
+@media print{html,body,body *{visibility:hidden!important;display:none!important}}
+body.aqx-screen-shield main,body.aqx-screen-shield .page{filter:blur(26px)!important;opacity:.08!important;pointer-events:none!important}
 </style></head>
 <body><main class="page">
-<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">عرض بيانات الملف الشخصي الخاص</div></div></div><div class="actions"><a class="btn" href="profile.html">العودة لإدارة بياناتي</a><button class="btn primary" id="refresh" type="button">تحديث البيانات</button></div></header>
+<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">عرض بيانات الملف الشخصي الخاص</div></div></div><div class="actions"><a class="btn" href="profile.html">العودة لإدارة بياناتي</a></div></header>
 <section class="hero"><div class="eyebrow">AQX PRIVATE PROFILE · READ ONLY</div><div class="profile-head"><img id="avatar" class="avatar" alt="الصورة الشخصية" hidden><div class="identity"><h1>عرض بياناتي الشخصية</h1><span class="account-chip" id="aqx-id">جارٍ تحميل رقم الحساب…</span></div></div></section>
 <div id="content"><section class="panel status">جارٍ التحقق من جلسة AQX وتحميل بياناتك الخاصة…</section></div>
 <footer>AQX · الملف الشخصي</footer>
 </main>
+<script>
+(()=>{"use strict";
+const login="https://id.alqurmanix.com/login.html";
+function deny(){
+ try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch(_){}
+ document.documentElement.classList.remove("aqx-session-pending");
+ document.body.innerHTML='<main class="aqx-security-deny"><div class="aqx-security-orb"></div><div class="aqx-security-brand">AQX</div><h1>دخول غير صالح</h1><p>إدارة AQX للأمن السيبراني</p><div class="aqx-security-note">تم رفض الوصول — جارٍ تحويلك لتسجيل الدخول</div></main>';
+ const s=document.createElement("style");
+ s.textContent='html,body{margin:0!important;min-height:100%;background:#080208!important;overflow:hidden!important}.aqx-security-deny{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#410012 0,#100008 52%,#050005 100%);animation:aqxSecurityPulse .42s steps(2,end) infinite}.aqx-security-orb{width:82px;height:82px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 34px #ff1744,inset 0 0 22px #ff1744;animation:aqxSecurityRing .65s ease-in-out infinite alternate}.aqx-security-brand{font-size:34px;font-weight:900;letter-spacing:5px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-security-deny h1{font-size:24px;margin:5px 0;color:#fff}.aqx-security-deny p{font-size:14px;margin:0;color:#ffb5c2}.aqx-security-note{font-size:12px;color:#ffdce2}@keyframes aqxSecurityPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxSecurityRing{from{transform:scale(.88);opacity:.65}to{transform:scale(1.08);opacity:1}}';
+ document.head.append(s);
+ setTimeout(()=>location.replace(login+"?reason=invalid_access"),700);
+}
+let sameOrigin=false;
+try{sameOrigin=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(_){}
+if(!sameOrigin){deny();return}
+const stop=e=>{e.preventDefault();e.stopPropagation();return false};
+["copy","cut","contextmenu","dragstart"].forEach(name=>document.addEventListener(name,stop,true));
+document.addEventListener("keydown",e=>{
+ const k=String(e.key||"").toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&["c","x","s","p","u","a"].includes(k))stop(e);
+ if(k==="printscreen"){stop(e);document.body.classList.add("aqx-screen-shield");setTimeout(()=>document.body.classList.remove("aqx-screen-shield"),1800)}
+},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)document.body.classList.add("aqx-screen-shield");else document.body.classList.remove("aqx-screen-shield")});
+window.addEventListener("blur",()=>document.body.classList.add("aqx-screen-shield"));
+window.addEventListener("focus",()=>document.body.classList.remove("aqx-screen-shield"));
+window.addEventListener("beforeprint",()=>document.body.classList.add("aqx-screen-shield"));
+window.addEventListener("afterprint",()=>document.body.classList.remove("aqx-screen-shield"));
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (()=>{"use strict";
@@ -83,22 +118,18 @@ async function init(){
  account=Array.isArray(core.data)?core.data[0]||{}:core.data||{};details=personal.data||{};
  await render();
 }
-$("refresh").addEventListener("click",async()=>{const btn=$("refresh");btn.disabled=true;btn.textContent="جارٍ التحديث…";try{await init()}catch(err){showError(err)}finally{btn.disabled=false;btn.textContent="تحديث البيانات"}});
+
 function kickToLogin(reason){
  document.documentElement.classList.remove("aqx-session-pending");
- document.body.innerHTML='<div class="aqx-kick-screen" role="alert"><div class="aqx-kick-ring"></div><div class="aqx-kick-title">AQX SECURITY</div><div class="aqx-kick-message">انتهت الجلسة — جارٍ تحويلك لتسجيل الدخول</div></div>';
+ document.body.innerHTML='<div class="aqx-kick-screen" role="alert"><div class="aqx-kick-ring"></div><div class="aqx-kick-title">دخول غير صالح</div><div class="aqx-kick-message">إدارة AQX للأمن السيبراني — جارٍ تحويلك لتسجيل الدخول</div></div>';
  const style=document.createElement("style");
  style.textContent='html,body{margin:0!important;min-height:100%;background:#090006!important;overflow:hidden!important}.aqx-kick-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;text-align:center;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#3d0010 0,#100008 48%,#050005 100%);animation:aqxRedPulse .42s steps(2,end) infinite}.aqx-kick-ring{width:90px;height:90px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 35px #ff1744,inset 0 0 22px #ff1744;animation:aqxRing .7s ease-in-out infinite alternate}.aqx-kick-title{font-size:22px;font-weight:900;letter-spacing:4px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-kick-message{font-size:14px;padding:0 18px;text-shadow:0 0 10px #ff1744}@keyframes aqxRedPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxRing{from{transform:scale(.86);opacity:.65}to{transform:scale(1.08);opacity:1}}';
  document.head.append(style);
- const target=new URL("login.html",location.href);
- target.searchParams.set("reason","session");
+ const target=new URL("https://id.alqurmanix.com/login.html");
+ target.searchParams.set("reason","invalid_access");
  setTimeout(()=>location.replace(target.href),650);
 }
-function showError(err){
- const message=clean(err?.message||"");
- if(/جلسة|تسجيل الدخول|رمز جلسة|صلاحية/i.test(message)){kickToLogin(message);return}
- const box=document.createElement("section");box.className="panel status error";box.textContent=message||"تعذر تحميل بياناتك.";$("content").replaceChildren(box);document.documentElement.classList.remove("aqx-session-pending");
-}
+function showError(err){kickToLogin(clean(err?.message||"دخول غير صالح"))}
 init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(showError);
 })();
 </script></body></html>
