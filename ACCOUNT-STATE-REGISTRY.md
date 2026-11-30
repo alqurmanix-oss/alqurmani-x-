@@ -108,3 +108,4 @@ activated: false
 
 - 2026-11-30: Initial registry created from the current database status function and existing status-page mappings.
 - 2026-11-30: Shared renderer hardened to require both the expected status code and the exact server-approved page path.
+- 2026-11-30: Pending account-deletion requests are now included in the central server access check and restricted-session creation; the state is routed to `account-deleted-retention.html` with a temporary display session.
