@@ -271,8 +271,37 @@ function redirectToLogin() {
   window.location.replace(url.toString());
 }
 
-function redirectToAccountStatus() {
-  window.location.replace(CONFIG.STATUS_URL);
+async function redirectToAccountStatus() {
+  const allowedStatusPages = new Set([
+    "account-deleted-retention.html",
+    "account-closed.html",
+    "account-inactive.html",
+    "account-paused.html",
+    "account-under-review.html",
+    "account-permanently-banned.html",
+    "account-suspended.html",
+    "account-restricted.html",
+    "email-abuse-blocked.html",
+    "email-registration-blocked.html",
+    "account-status.html"
+  ]);
+
+  let destination = CONFIG.STATUS_URL;
+  try {
+    const status = await identityRequest("/v1/me/status");
+    const path = status.data?.details_path;
+    if (
+      status.response.ok &&
+      status.data?.success === true &&
+      typeof path === "string" &&
+      allowedStatusPages.has(path)
+    ) {
+      destination = new URL(path, CONFIG.STATUS_URL).toString();
+    }
+  } catch {
+    // Fail closed to the existing status page if status lookup is unavailable.
+  }
+  window.location.replace(destination);
 }
 
 function normalizeError(error) {
@@ -521,11 +550,11 @@ async function checkRestrictedSession() {
         JSON.stringify(result.data)
       );
 
-      redirectToAccountStatus();
+      await redirectToAccountStatus();
       return true;
     }
 
-    redirectToAccountStatus();
+    await redirectToAccountStatus();
     return true;
   }
 
@@ -726,7 +755,7 @@ async function runSOCCheck() {
       "ACCOUNT_ADMIN_DISABLED"
     ].includes(result.data.error)
   ) {
-    redirectToAccountStatus();
+    await redirectToAccountStatus();
     return false;
   }
 
