@@ -521,6 +521,14 @@ async function checkRestrictedSession() {
         JSON.stringify(result.data)
       );
 
+      if (
+        result.data.restriction?.type === "self_disabled" &&
+        result.data.restriction?.reactivation_allowed === true
+      ) {
+        window.location.replace("https://id.alqurmanix.com/reactivate-account.html");
+        return true;
+      }
+
       redirectToAccountStatus();
       return true;
     }
