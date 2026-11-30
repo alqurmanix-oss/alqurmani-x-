@@ -595,10 +595,7 @@ function waitForTurnstile() {
         return;
       }
 
-      if (
-        Date.now() - started >
-        CONFIG.CAPTCHA_TIMEOUT
-      ) {
+      if (Date.now() - started > CONFIG.CAPTCHA_TIMEOUT) {
         clearInterval(timer);
         reject(new Error("CAPTCHA_LOAD_FAILED"));
       }
@@ -607,9 +604,14 @@ function waitForTurnstile() {
 }
 
 async function initializeCaptcha() {
+  // أظهر مساحة الاختبار فورًا، ولا تنتظر تحميل سكربت Cloudflare.
+  showCaptcha();
+  captchaBox.setAttribute("aria-label", "اختبار التحقق من البوتات");
+  setStatus("جارٍ تحميل اختبار التحقق من البوتات...");
+
   await waitForTurnstile();
 
-  showCaptcha();
+  captchaBox.replaceChildren();
 
   captchaWidgetId = window.turnstile.render(
     captchaBox,
@@ -617,6 +619,8 @@ async function initializeCaptcha() {
       sitekey: CONFIG.TURNSTILE_SITE_KEY,
       theme: "dark",
       language: "ar",
+      size: "normal",
+      appearance: "always",
 
       callback: token => {
         captchaToken = token;
