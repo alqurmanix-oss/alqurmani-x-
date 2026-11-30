@@ -355,9 +355,19 @@ const allowed = (last, interval) => Date.now() - last >= interval;
  * تهدئة محلية لمحاولات كلمة المرور الخاطئة.
  * هذه طبقة واجهة مساعدة فقط؛ لا تستبدل rate limiting الذي يجب فرضه على الخادم.
  */
-function readFailedLoginState() {
+function failedLoginStorageKey(email) {
+  // مفتاح منفصل لكل بريد لتجنب أن تؤثر محاولات حساب على حساب آخر في المتصفح نفسه.
+  let hash = 2166136261;
+  for (let i = 0; i < email.length; i++) {
+    hash ^= email.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return CONFIG.FAILED_LOGIN_STORAGE_KEY + "_" + (hash >>> 0).toString(16);
+}
+
+function readFailedLoginState(email) {
   try {
-    const value = JSON.parse(localStorage.getItem(CONFIG.FAILED_LOGIN_STORAGE_KEY) || "{}");
+    const value = JSON.parse(localStorage.getItem(failedLoginStorageKey(email)) || "{}");
     if (!value || typeof value !== "object") return { count: 0, windowStartedAt: 0, lockedUntil: 0 };
     const count = Number.isSafeInteger(value.count) && value.count >= 0 ? value.count : 0;
     const windowStartedAt = Number.isFinite(value.windowStartedAt) ? value.windowStartedAt : 0;
@@ -371,20 +381,20 @@ function readFailedLoginState() {
   }
 }
 
-function writeFailedLoginState(state) {
+function writeFailedLoginState(email, state) {
   try {
-    localStorage.setItem(CONFIG.FAILED_LOGIN_STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(failedLoginStorageKey(email), JSON.stringify(state));
   } catch (_) {}
 }
 
-function getFailedLoginWait() {
-  const state = readFailedLoginState();
+function getFailedLoginWait(email) {
+  const state = readFailedLoginState(email);
   return Math.max(0, state.lockedUntil - Date.now());
 }
 
-function recordFailedPasswordAttempt() {
+function recordFailedPasswordAttempt(email) {
   const now = Date.now();
-  const state = readFailedLoginState();
+  const state = readFailedLoginState(email);
   const windowStartedAt = state.windowStartedAt || now;
   const count = state.count + 1;
   let lockedUntil = state.lockedUntil;
@@ -398,11 +408,11 @@ function recordFailedPasswordAttempt() {
     lockedUntil = Math.max(lockedUntil, now + duration);
   }
 
-  writeFailedLoginState({ count, windowStartedAt, lockedUntil });
+  writeFailedLoginState(email, { count, windowStartedAt, lockedUntil });
 }
 
-function clearFailedPasswordAttempts() {
-  try { localStorage.removeItem(CONFIG.FAILED_LOGIN_STORAGE_KEY); } catch (_) {}
+function clearFailedPasswordAttempts(email) {
+  try { localStorage.removeItem(failedLoginStorageKey(email)); } catch (_) {}
 }
 
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
@@ -605,7 +615,7 @@ $("loginForm").addEventListener("submit", async event => {
     return;
   }
 
-  const failedWait = getFailedLoginWait();
+  const failedWait = getFailedLoginWait(emailValue());
   if (failedWait > 0) {
     showMessage("message", "تم إيقاف المحاولة مؤقتًا بعد تكرار كلمة المرور الخاطئة. حاول بعد " +
       Math.ceil(failedWait / 1000) + " ثانية.", "error");
@@ -640,7 +650,7 @@ $("loginForm").addEventListener("submit", async event => {
     if (error) throw error;
     if (!data.session?.access_token) throw new Error("AUTH_SESSION_NOT_CREATED");
 
-    clearFailedPasswordAttempts();
+    clearFailedPasswordAttempts(email);
     $("password").value = "";
     showMessage("message", "جارٍ إنشاء جلسة AQX...", "info");
 
@@ -651,7 +661,7 @@ $("loginForm").addEventListener("submit", async event => {
     console.error("AQX login:", error);
 
     if (/invalid login credentials/i.test(String(error?.message || error?.code || ""))) {
-      recordFailedPasswordAttempt();
+      recordFailedPasswordAttempt(emailValue());
     }
 
     clearNormal();
