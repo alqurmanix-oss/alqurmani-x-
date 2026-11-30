@@ -20,6 +20,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#f0effa;col
 .note{font-size:12px;color:#8a90a5;text-align:center;line-height:1.8;margin-top:20px}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 </head>
 <body>
 <main>
@@ -29,6 +30,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#f0effa;col
 <div id="loading"><div class="spinner"></div><div class="status">جارٍ تجهيز التحقق الأمني...</div></div>
 <div id="captchaWrap" class="hidden"><div class="status">أكمل اختبار التحقق الأمني للمتابعة.</div><div id="captcha"></div></div>
 <div id="status" class="status hidden" role="status" aria-live="polite"></div>
+<button id="requestBtn" class="hidden" type="button">إرسال رابط إعادة التنشيط إلى بريدي</button>
 <button id="confirmBtn" class="hidden" type="button">تأكيد إعادة تنشيط الحساب</button>
 <a id="loginLink" class="secondary hidden" href="https://id.alqurmanix.com/login.html">العودة إلى تسجيل الدخول</a>
 <p class="note">الجلسة المؤقتة صالحة لمدة 15 دقيقة، ولا تمنح دخولًا عاديًا إلى حساب AQX.</p>
@@ -38,16 +40,19 @@ button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#f0effa;col
 const API="https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-identity";
 const SITE_KEY="0x4AAAAAAF3T0LhduY-AjZNc";
 const SESSION_KEY="aqx_reactivation_session_token";
+const RESTRICTED_KEY="aqx_restricted_session_token";
+const supabase=window.supabase.createClient("https://fkiokwwztbyztleeuwks.supabase.co","sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const statusBox=document.getElementById("status");
 const loading=document.getElementById("loading");
 const captchaWrap=document.getElementById("captchaWrap");
 const confirmBtn=document.getElementById("confirmBtn");
+const requestBtn=document.getElementById("requestBtn");
 const loginLink=document.getElementById("loginLink");
 let emailToken="";
 let captchaWidget=null;
 let busy=false;
 function showStatus(message,type=""){statusBox.textContent=message;statusBox.className="status "+type;statusBox.classList.remove("hidden");}
-function finish(message,ok){loading.classList.add("hidden");captchaWrap.classList.add("hidden");confirmBtn.classList.add("hidden");showStatus(message,ok?"success":"error");loginLink.classList.remove("hidden");}
+function finish(message,ok){loading.classList.add("hidden");captchaWrap.classList.add("hidden");confirmBtn.classList.add("hidden");requestBtn.classList.add("hidden");showStatus(message,ok?"success":"error");loginLink.classList.remove("hidden");}
 function hashToken(){const p=new URLSearchParams(location.hash.slice(1));const t=p.get("token")||"";history.replaceState(null,"",location.pathname+location.search);return t;}
 async function post(path,body,session){
  const headers={"Content-Type":"application/json","apikey":"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_","Accept":"application/json"};
@@ -81,16 +86,49 @@ function renderCaptcha(){
 }
 (async()=>{
  try{
+  emailToken=hashToken();
+  if(/^[a-f0-9]{64}$/i.test(emailToken)){
+   loading.classList.add("hidden");captchaWrap.classList.remove("hidden");renderCaptcha();return;
+  }
   const stored=sessionStorage.getItem(SESSION_KEY)||"";
   if(stored){await showConfirm(stored);return;}
-  emailToken=hashToken();
-  if(!/^[a-f0-9]{64}$/i.test(emailToken)){finish("رابط إعادة التنشيط غير موجود أو غير صالح. افتح الصفحة من رسالة AQX المرسلة إلى بريدك.",false);return;}
-  loading.classList.add("hidden");captchaWrap.classList.remove("hidden");renderCaptcha();
+  const restricted=sessionStorage.getItem(RESTRICTED_KEY)||"";
+  if(restricted){
+   const auth=await supabase.auth.getSession();
+   const access=auth.data?.session?.access_token||"";
+   if(!access)throw new Error("AUTH_SESSION_REQUIRED");
+   const state=await post("/v1/restricted-session/check",{},null,access,restricted);
+   if(state.valid===true&&state.restriction?.type==="self_disabled"&&state.restriction?.reactivation_allowed===true){
+    loading.classList.add("hidden");
+    showStatus("تم التحقق من جلسة الوصول المؤقتة بعد الفحص الأمني. يمكنك طلب إرسال رابط إعادة التنشيط إلى بريدك المسجل.");
+    requestBtn.classList.remove("hidden");loginLink.classList.remove("hidden");return;
+   }
+   throw new Error("RESTRICTED_SESSION_INVALID");
+  }
+  finish("لا توجد جلسة مؤقتة صالحة أو رسالة إعادة تنشيط. ابدأ تسجيل الدخول وأكمل الفحص الأمني، أو افتح رابط البريد المرسل إليك.",false);
  }catch(e){
   sessionStorage.removeItem(SESSION_KEY);
-  finish("انتهت صلاحية الجلسة المؤقتة أو تعذر التحقق منها. افتح رابط رسالة البريد مرة أخرى أو اطلب رسالة جديدة.",false);
+  finish("انتهت صلاحية الجلسة المؤقتة أو تعذر التحقق منها. ابدأ تسجيل الدخول وأكمل الفحص الأمني مرة أخرى.",false);
  }
 })();
+requestBtn.addEventListener("click",async()=>{
+ if(busy)return;busy=true;requestBtn.disabled=true;requestBtn.textContent="جارٍ إرسال الطلب...";
+ try{
+  const auth=await supabase.auth.getSession();
+  const access=auth.data?.session?.access_token||"";
+  const restricted=sessionStorage.getItem(RESTRICTED_KEY)||"";
+  if(!access||!restricted)throw new Error("RESTRICTED_SESSION_REQUIRED");
+  const checked=await post("/v1/restricted-session/check",{},null,access,restricted);
+  if(checked.valid!==true||checked.restriction?.type!=="self_disabled")throw new Error("RESTRICTED_SESSION_INVALID");
+  const result=await post("/v1/account/reactivation/request",{},null,access);
+  if(result.success!==true)throw new Error(result.error||"REQUEST_FAILED");
+  requestBtn.classList.add("hidden");
+  showStatus("تم إرسال طلب إعادة التنشيط. إذا كان الحساب مؤهلًا، ستصلك رسالة على بريدك المسجل تحتوي على رابط آمن صالح لمدة 30 دقيقة.", "success");
+ }catch(e){
+  requestBtn.disabled=false;requestBtn.textContent="إرسال رابط إعادة التنشيط إلى بريدي";
+  showStatus("تعذر إرسال رسالة إعادة التنشيط. تحقق من صلاحية الجلسة المؤقتة وحاول مرة أخرى.","error");
+ }finally{busy=false;}
+});
 confirmBtn.addEventListener("click",async()=>{
  if(busy)return;busy=true;confirmBtn.disabled=true;
  try{
