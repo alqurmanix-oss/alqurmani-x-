@@ -956,7 +956,38 @@ async function initialize(){
 
     if(!data.session){
       setLoading(false);
-      show("loginRequired");
+      const paidView=new URLSearchParams(location.search).get("view")==="paid";
+      $("statusIcon").textContent=paidView?"$":"↻";
+      $("statusTitle").textContent=paidView?"انتهت فترة السماح":"حسابك في فترة السماح";
+      $("statusBadge").textContent=paidView?"استعادة الحساب متاحة مقابل رسوم":"إعادة التنشيط متاحة";
+      $("statusDescription").textContent="معاينة عامة للصفحة بدون جلسة دخول. لا تعرض هذه المعاينة بيانات حساب شخصي أو تنفذ أي إجراء على الحساب.";
+      $("statusReason").textContent=paidView
+        ?"بعد انتهاء مهلة السماح المجانية، يمكن طلب استعادة الحساب خلال فترة الانتظار مقابل 2 دولار أمريكي."
+        :"يمكن إعادة تنشيط الحساب مجانًا خلال فترة السماح البالغة 30 يومًا.";
+      $("userId").textContent="لا يُعرض في المعاينة العامة";
+      hide("expiryBox");
+      hide("selfAction");
+      hide("deletionGraceInfo");
+      hide("deletionPaidAction");
+      hide("adminAction");
+      hide("detailsAction");
+      hide("generalAction");
+      if(paidView){
+        $("paidWaitText").textContent="تُحسب المدة المتبقية من بيانات دورة حذف الحساب بعد التحقق الآمن.";
+        show("deletionPaidAction");
+      }else{
+        $("graceRemainingText").textContent="يُحسب عدد الأيام المتبقية من تاريخ بدء فترة السماح الفعلي.";
+        $("graceDeadlineText").textContent="يظهر موعد انتهاء فترة السماح بعد التحقق من الحساب.";
+        show("deletionGraceInfo");
+        $("reactivateButton").disabled=true;
+        $("reactivateButton").textContent="تنشيط الحساب — يتطلب تحقق الحساب";
+        show("selfAction");
+      }
+      hide("loading");
+      show("notice");
+      hide("loginRequired");
+      hide("fatalError");
+      $("logoutButton").classList.add("hidden");
       return;
     }
 
