@@ -133,11 +133,6 @@ const CONFIG = Object.freeze({
   RESTRICTION_DATA_KEY: "aqx_restriction_data",
   REDIRECT_TICKET_KEY: "aqx_redirect_ticket",
   LOGIN_COOLDOWN: 3000,
-  FAILED_LOGIN_STORAGE_KEY: "aqx_login_throttle_v1",
-  FAILED_LOGIN_LIMIT: 5,
-  FAILED_LOGIN_WINDOW: 900000,
-  FAILED_LOGIN_BASE_LOCK: 30000,
-  FAILED_LOGIN_MAX_LOCK: 900000,
   ACTION_COOLDOWN: 5000
 });
 
@@ -351,69 +346,6 @@ const validEmail = email => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.
 const emailValue = () => $("email").value.trim().toLowerCase();
 const allowed = (last, interval) => Date.now() - last >= interval;
 
-/*
- * تهدئة محلية لمحاولات كلمة المرور الخاطئة.
- * هذه طبقة واجهة مساعدة فقط؛ لا تستبدل rate limiting الذي يجب فرضه على الخادم.
- */
-function failedLoginStorageKey(email) {
-  // مفتاح منفصل لكل بريد لتجنب أن تؤثر محاولات حساب على حساب آخر في المتصفح نفسه.
-  let hash = 2166136261;
-  for (let i = 0; i < email.length; i++) {
-    hash ^= email.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return CONFIG.FAILED_LOGIN_STORAGE_KEY + "_" + (hash >>> 0).toString(16);
-}
-
-function readFailedLoginState(email) {
-  try {
-    const value = JSON.parse(localStorage.getItem(failedLoginStorageKey(email)) || "{}");
-    if (!value || typeof value !== "object") return { count: 0, windowStartedAt: 0, lockedUntil: 0 };
-    const count = Number.isSafeInteger(value.count) && value.count >= 0 ? value.count : 0;
-    const windowStartedAt = Number.isFinite(value.windowStartedAt) ? value.windowStartedAt : 0;
-    const lockedUntil = Number.isFinite(value.lockedUntil) ? value.lockedUntil : 0;
-    if (Date.now() - windowStartedAt > CONFIG.FAILED_LOGIN_WINDOW) {
-      return { count: 0, windowStartedAt: 0, lockedUntil: 0 };
-    }
-    return { count, windowStartedAt, lockedUntil };
-  } catch (_) {
-    return { count: 0, windowStartedAt: 0, lockedUntil: 0 };
-  }
-}
-
-function writeFailedLoginState(email, state) {
-  try {
-    localStorage.setItem(failedLoginStorageKey(email), JSON.stringify(state));
-  } catch (_) {}
-}
-
-function getFailedLoginWait(email) {
-  const state = readFailedLoginState(email);
-  return Math.max(0, state.lockedUntil - Date.now());
-}
-
-function recordFailedPasswordAttempt(email) {
-  const now = Date.now();
-  const state = readFailedLoginState(email);
-  const windowStartedAt = state.windowStartedAt || now;
-  const count = state.count + 1;
-  let lockedUntil = state.lockedUntil;
-
-  if (count >= CONFIG.FAILED_LOGIN_LIMIT) {
-    const lockLevel = Math.max(0, count - CONFIG.FAILED_LOGIN_LIMIT);
-    const duration = Math.min(
-      CONFIG.FAILED_LOGIN_BASE_LOCK * Math.pow(2, lockLevel),
-      CONFIG.FAILED_LOGIN_MAX_LOCK
-    );
-    lockedUntil = Math.max(lockedUntil, now + duration);
-  }
-
-  writeFailedLoginState(email, { count, windowStartedAt, lockedUntil });
-}
-
-function clearFailedPasswordAttempts(email) {
-  try { localStorage.removeItem(failedLoginStorageKey(email)); } catch (_) {}
-}
 
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
   showMessage("message", "تعذر تحميل مكتبة المصادقة. حدّث الصفحة أو تحقق من الاتصال.", "error");
@@ -467,9 +399,13 @@ function clearRestricted() {
 }
 
 function friendlyError(error) {
-  const raw = String(error?.message || error?.code || error || "");
+  const raw = String(error?.code || error?.message || error || "");
 
-  if (/invalid login credentials/i.test(raw)) return "بيانات الدخول غير صحيحة. راجع البريد وكلمة المرور.";
+  if (/login_password_locked/i.test(raw)) {
+    const seconds = Math.max(0, Number(error?.retryAfterSeconds || error?.data?.retry_after_seconds) || 0);
+    return "تم إيقاف تسجيل الدخول مؤقتًا بعد تكرار كلمات مرور غير صحيحة." + (seconds ? " حاول بعد " + seconds + " ثانية." : " حاول لاحقًا.");
+  }
+  if (/invalid_login_credentials|invalid login credentials/i.test(raw)) return "بيانات الدخول غير صحيحة. راجع البريد وكلمة المرور.";
   if (/email not confirmed|email_not_verified/i.test(raw)) return "البريد الإلكتروني غير مؤكد. أعد إرسال رسالة التفعيل.";
   if (/login_provider_disabled/i.test(raw)) return "طريقة تسجيل الدخول غير متاحة حاليًا.";
   if (/login_rate_limited|too many requests|rate limit/i.test(raw)) return "تجاوزت عدد المحاولات المسموح بها. انتظر قليلًا.";
@@ -498,6 +434,37 @@ async function loadPolicy() {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success !== true) throw new Error("REGISTRATION_POLICY_UNAVAILABLE");
   return data;
+}
+
+async function passwordLogin(email, password) {
+  const response = await fetch(CONFIG.API + "/v1/login/password", {
+    method: "POST",
+    headers: {
+      "apikey": CONFIG.SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({ email, password }),
+    cache: "no-store",
+    credentials: "omit"
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || typeof payload.access_token !== "string" || typeof payload.refresh_token !== "string") {
+    const error = new Error(payload.message || payload.error || "LOGIN_PROVIDER_ERROR");
+    error.code = payload.error || "";
+    error.data = payload;
+    error.retryAfterSeconds = payload.retry_after_seconds;
+    throw error;
+  }
+
+  const { data, error } = await supabase.auth.setSession({
+    access_token: payload.access_token,
+    refresh_token: payload.refresh_token
+  });
+  if (error) throw error;
+  if (!data.session?.access_token) throw new Error("AUTH_SESSION_NOT_CREATED");
+  return data.session;
 }
 
 async function startAqxSession(session) {
@@ -615,13 +582,6 @@ $("loginForm").addEventListener("submit", async event => {
     return;
   }
 
-  const failedWait = getFailedLoginWait(emailValue());
-  if (failedWait > 0) {
-    showMessage("message", "تم إيقاف المحاولة مؤقتًا بعد تكرار كلمة المرور الخاطئة. حاول بعد " +
-      Math.ceil(failedWait / 1000) + " ثانية.", "error");
-    return;
-  }
-
   const email = emailValue(), password = $("password").value;
 
   if (!validEmail(email)) {
@@ -645,24 +605,16 @@ $("loginForm").addEventListener("submit", async event => {
   try {
     showMessage("message", "جارٍ التحقق من بيانات الحساب...", "info");
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const session = await passwordLogin(email, password);
 
-    if (error) throw error;
-    if (!data.session?.access_token) throw new Error("AUTH_SESSION_NOT_CREATED");
-
-    clearFailedPasswordAttempts(email);
     $("password").value = "";
     showMessage("message", "جارٍ إنشاء جلسة AQX...", "info");
 
-    const mode = await startAqxSession(data.session);
+    const mode = await startAqxSession(session);
     showSuccess(mode);
 
   } catch (error) {
     console.error("AQX login:", error);
-
-    if (/invalid login credentials/i.test(String(error?.message || error?.code || ""))) {
-      recordFailedPasswordAttempt(emailValue());
-    }
 
     clearNormal();
     clearRestricted();
