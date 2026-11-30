@@ -124,19 +124,15 @@ async function initialize(){
 }
 async function loadAll(session,aqxToken){
  const results=await Promise.all([
+  client.rpc("aqx_my_profile"),
   client.from("aqx_user_profile_details").select("*").eq("user_id",user.id).maybeSingle(),
   client.from("aqx_public_profiles").select("*").eq("user_id",user.id).maybeSingle()
  ]);
- const [rPersonal,rPublic]=results;
- for(const [name,result] of [["البيانات الشخصية",rPersonal],["الملف العام",rPublic]])if(result.error)throw new Error("تعذر تحميل "+name+": "+result.error.message);
+ const [rCore,rPersonal,rPublic]=results;
+ for(const [name,result] of [["بيانات الحساب",rCore],["البيانات الشخصية",rPersonal],["الملف العام",rPublic]])if(result.error)throw new Error("تعذر تحميل "+name+": "+result.error.message);
+ core=Array.isArray(rCore.data)?(rCore.data[0]||{}):(rCore.data||{});
  personal=rPersonal.data||{};pub=rPublic.data||{};
  fillPersonal();fillPublic();
-}
-function renderAccount(social){
- const c=$("account-data");c.replaceChildren();
- [["معرّف AQX",core.aqx_id],["البريد الأساسي",core.primary_email],["تاريخ إنشاء الحساب",core.created_at?new Date(core.created_at).toLocaleString("ar-EG"):""],["بريد الاسترداد",core.recovery_email],["تأكيد بريد الاسترداد",core.recovery_email_verified_at?"مؤكد":"غير مؤكد / غير مسجل"],["إنشاء السجل الاجتماعي",social?.created_at?new Date(social.created_at).toLocaleString("ar-EG"):""],["آخر تحديث للسجل الاجتماعي",social?.updated_at?new Date(social.updated_at).toLocaleString("ar-EG"):""]].forEach(([k,v])=>addKV(c,k,v));
- const m=$("module-data");m.replaceChildren();
- [["تفاصيل الملف الشخصي",personal.user_id?"مسجل":"لا يوجد سجل"],["الملف العام",pub.user_id?"مسجل":"لا يوجد سجل"],["الملف الاجتماعي",social?.user_id?"مسجل":"لا يوجد سجل"],["عدد المعالين",dependents.length],["عدد الشخصيات",document.querySelectorAll("#personas-list .record").length]].forEach(([k,v])=>addKV(m,k,v));
 }
 function fillPersonal(){
  const fields=["first_name","last_name","display_name","bio","website","locale","timezone","avatar_path","cover_path","marital_status","date_of_birth","gender"];
@@ -153,21 +149,6 @@ function fillPublic(){
  $("allow_followers").checked=pub.allow_followers!==false;$("allow_messages").checked=pub.allow_messages===true;
  $("public-updated").textContent=[pub.created_at?"تاريخ الإنشاء: "+new Date(pub.created_at).toLocaleString("ar-EG"):"",pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"",pub.profile_completed_at?"اكتمال الملف: "+new Date(pub.profile_completed_at).toLocaleString("ar-EG"):""].filter(Boolean).join(" · ");
 }
-function renderDependents(){
- const root=$("dependents-list");root.replaceChildren();
- if(!dependents.length){addEmpty(root,"لا توجد سجلات معالين محفوظة لهذا الحساب.");return;}
- dependents.forEach(d=>{const card=document.createElement("article");card.className="record";const title=document.createElement("h3");title.textContent=display(d.relationship);card.appendChild(title);const grid=document.createElement("div");grid.className="record-grid";
- [["النوع",display(d.sex)],["العمر",d.age_years],["مرض مزمن",d.has_chronic_illness===null?"غير محدد":d.has_chronic_illness?"نعم":"لا"],["تاريخ الإضافة",d.created_at?new Date(d.created_at).toLocaleString("ar-EG"):""],["آخر تحديث",d.updated_at?new Date(d.updated_at).toLocaleString("ar-EG"):""]].forEach(([k,v])=>{const x=document.createElement("div");x.textContent=k+": "+text(v);grid.appendChild(x);});
- card.appendChild(grid);const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="حذف السجل";btn.addEventListener("click",()=>deleteDependent(d.id));card.appendChild(btn);root.appendChild(card);});
-}
-async function renderPersonas(rows){
- const root=$("personas-list");root.replaceChildren();if(!rows.length){addEmpty(root,"لا توجد شخصيات مهنية أو كتابية مسجلة لهذا الحساب.");return;}
- rows.forEach(p=>{const entries=[["الفئة",p.category_key],["الرابط",p.slug],["الاسم الظاهر",p.display_name],["الاسم المستعار",p.pen_name],["المسمى المهني",p.professional_title],["العنوان",p.headline],["النبذة",p.bio],["الدولة",p.country_code],["المدينة",p.city],["لغة الشخصية",p.locale],["الظهور",display(p.visibility)],["الحالة",display(p.status)],["التخصصات",Array.isArray(p.writing_specialties)?p.writing_specialties.join("، "):""],["موضوعات الكتابة",Array.isArray(p.writing_topics)?p.writing_topics.join("، "):""],["لغات الكتابة",Array.isArray(p.writing_languages)?p.writing_languages.join("، "):""],["البريد العام",p.public_contact_email],["روابط التواصل",JSON.stringify(p.social_links||{})],["السماح بالتواصل",p.contact_enabled?"نعم":"لا"],["السماح بالتعليقات",p.comments_enabled?"نعم":"لا"],["سنوات الخبرة",p.years_experience],["ترتيب العرض",p.sort_order],["البيانات الإضافية",JSON.stringify(p.metadata||{})],["تاريخ الإنشاء",p.created_at?new Date(p.created_at).toLocaleString("ar-EG"):""],["آخر تحديث",p.updated_at?new Date(p.updated_at).toLocaleString("ar-EG"):""]];
- addRecord(root,p.display_name||p.category_key,entries);});
-}
-function renderDocuments(rows){
- const root=$("documents-list");root.replaceChildren();if(!rows.length){addEmpty(root,"لا توجد مستندات مسجلة في سجل المستندات.");return;}
- rows.forEach(d=>addRecord(root,d.document_type,[["الحالة",display(d.verification_status)],["تاريخ الإضافة",d.created_at?new Date(d.created_at).toLocaleString("ar-EG"):""],["تاريخ الإصدار",d.issued_at],["تاريخ الانتهاء",d.expires_at],["تاريخ التحقق",d.verified_at],["المرفق","لا يتم عرض المرفق من صفحة الملف الشخصي"]]));}
 $("personal-form").addEventListener("submit",async e=>{
  e.preventDefault();clearStatus("personal-status");const btn=$("save-personal");btn.disabled=true;
  try{
@@ -186,14 +167,6 @@ $("public-form").addEventListener("submit",async e=>{
   pub={...pub,...payload};$("public-updated").textContent="تم الحفظ الآن.";setStatus("public-status","تم حفظ إعدادات الملف العام. مستوى الظهور يطبق وفق سياسات AQX.","ok");
  }catch(err){setStatus("public-status","تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err");}finally{btn.disabled=false;}
 });
-$("dependent-form").addEventListener("submit",async e=>{
- e.preventDefault();clearStatus("family-status");
- try{const age=value("dep_age");const payload={social_user_id:user.id,relationship:value("dep_relationship"),sex:value("dep_sex")||null,age_years:age===""?null:Number(age),has_chronic_illness:$("dep_chronic").checked};
- const {data,error}=await client.from("aqx_social_dependents").insert(payload).select("*").single();if(error)throw error;dependents.push(data);renderDependents();$("dependent-form").reset();setStatus("family-status","تمت إضافة سجل المعال إلى قاعدة البيانات.","ok");
- }catch(err){setStatus("family-status","تعذر الإضافة: "+(err.message||"خطأ غير معروف"),"err");}
-});
-async function deleteDependent(id){if(!confirm("تأكيد حذف سجل المعال؟"))return;try{const {error}=await client.from("aqx_social_dependents").delete().eq("id",id).eq("social_user_id",user.id);if(error)throw error;dependents=dependents.filter(x=>x.id!==id);renderDependents();setStatus("family-status","تم حذف السجل.","ok");}catch(err){setStatus("family-status","تعذر الحذف: "+(err.message||"خطأ غير معروف"),"err");}}
-document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="section-"+btn.dataset.tab));}));
 initialize().then(()=>{document.documentElement.classList.remove("aqx-session-pending");}).catch(err=>{console.error("AQX profile:",err);document.documentElement.classList.remove("aqx-session-pending");document.querySelector(".page").innerHTML="<section class='panel'><h1>تعذر تحميل الملف الشخصي</h1><p>"+String(err.message||err).replace(/[&<>]/g,"")+"</p><a class='btn' href='login.html'>تسجيل الدخول</a></section>";});
 })();
 </script>
