@@ -331,6 +331,15 @@ function normalizeError(error) {
     ACCOUNT_SECURITY_RESTRICTED:
       "الحساب مقيّد أمنيًا.",
 
+    CENTRAL_ACCESS_BLOCKED:
+      "تم تغيير حالة الحساب أو تقييد الوصول. سجّل الدخول مجددًا لعرض صفحة الحالة.",
+
+    ACCOUNT_SELF_DISABLED:
+      "الحساب معطّل بناءً على طلب صاحبه. سجّل الدخول لعرض تفاصيل الحالة.",
+
+    ACCOUNT_ADMIN_DISABLED:
+      "الحساب معطّل إداريًا. سجّل الدخول لعرض تفاصيل الحالة.",
+
     ACCOUNT_SELF_DISABLED:
       "الحساب معطّل بناءً على طلب صاحبه.",
 
@@ -1005,7 +1014,11 @@ async function initialize() {
         "SESSION_REQUIRED",
         "INVALID_SESSION",
         "AUTH_SESSION_READ_FAILED",
-        "LOGIN_PROOF_REQUIRED"
+        "LOGIN_PROOF_REQUIRED",
+        "CENTRAL_ACCESS_BLOCKED",
+        "ACCOUNT_SELF_DISABLED",
+        "ACCOUNT_ADMIN_DISABLED",
+        "ACCOUNT_SECURITY_RESTRICTED"
       ].includes(code)
     ) {
       clearNormalSession();
