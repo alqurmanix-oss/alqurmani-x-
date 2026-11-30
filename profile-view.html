@@ -120,6 +120,7 @@ async function init(){
 }
 
 function kickToLogin(reason){
+ try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch(_){}
  document.documentElement.classList.remove("aqx-session-pending");
  document.body.innerHTML='<div class="aqx-kick-screen" role="alert"><div class="aqx-kick-ring"></div><div class="aqx-kick-title">دخول غير صالح</div><div class="aqx-kick-message">إدارة AQX للأمن السيبراني — جارٍ تحويلك لتسجيل الدخول</div></div>';
  const style=document.createElement("style");
