@@ -50,6 +50,7 @@ A restricted temporary session is not a normal session and must not be accepted 
 Shared renderer and server validation:
 - `aqx-account-state-page.js`
 - `secure-aqx.html` (entry gateway; restricted-session check is performed before the normal CAPTCHA/SOC path)
+- `dashboard-entry-guard.js` (central dashboard verifies the existing normal AQX session and receives an SOC allow decision before revealing the dashboard; it creates no session)
 
 ## Future-state intake template
 
@@ -112,4 +113,5 @@ activated: false
 - 2026-11-30: Active Supabase Auth bans are now included in the central access check and routed through the restricted temporary session to `account-suspended.html`.
 - 2026-11-30: Active domain entries in `private.aqx_signup_blocklist` are now mapped by `aqx_identity_my_status()` to the matching abuse or registration-blocked page, keeping the status response aligned with the restricted-session classification.
 - 2026-11-30: Normal AQX session creation and refresh now call a private server-side access guard. Pending deletion, self/admin disablement, active account/email/domain blocks, signup blocklists, disposable domains, active Auth bans, and active security restrictions prevent normal-session issuance or revoke active normal sessions on the next server validation. The guard is private and not executable by client roles.
+- 2026-11-30: The central dashboard now remains hidden until `dashboard-entry-guard.js` validates the existing Supabase Auth session, AQX session token, and SOC dashboard-access decision. The guard does not create a parallel session.
 - 2026-11-30: AQX-SOC dashboard checks now use HMAC-derived IP/user rate-limit buckets (40/IP and 12/user per 15 minutes), matching the existing AQX login thresholds.
