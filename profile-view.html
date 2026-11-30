@@ -26,7 +26,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (()=>{"use strict";
-const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",PRIVATE_API=URL+"/functions/v1/aqx-profile-private",SESSION_KEY="aqx_session_token";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id),clean=v=>v==null?"":String(v),has=v=>v!==null&&v!==undefined&&String(v).trim()!=="";
 let client,session,user,account={},details={};
 const labels={
@@ -51,10 +51,6 @@ function formatValue(key,value){
 function item(label,value,wide=false){if(!has(value))return null;const box=document.createElement("div");box.className="data-item"+(wide?" wide":"");const l=document.createElement("label"),v=document.createElement("strong");l.textContent=label;v.textContent=value;box.append(l,v);return box}
 function addSection(root,title,keys,data){const card=document.createElement("section");card.className="panel";const head=document.createElement("div");head.className="section-title";const h=document.createElement("h2"),hint=document.createElement("span");h.textContent=title;hint.textContent="";head.append(h,hint);const grid=document.createElement("div");grid.className="data-grid";let count=0;for(const key of keys){const raw=data[key];if(raw===null||raw===undefined||raw==="")continue;const node=item(labels[key]||key,formatValue(key,raw),["detailed_address","shipping_detailed_address","experience_summary"].includes(key));if(node){grid.append(node);count++}}if(count)card.append(head,grid);else{const empty=document.createElement("div");empty.className="empty";empty.textContent="لا توجد بيانات مسجلة في هذا القسم حتى الآن.";card.append(head,empty)}root.append(card)}
 async function showImage(path,title){if(!has(path))return null;const signed=await client.storage.from("aqx-profile-avatars").createSignedUrl(path,900);if(signed.error)throw signed.error;if(!signed.data?.signedUrl)return null;const card=document.createElement("div");card.className="media-card";const h=document.createElement("b");h.textContent=title;const img=document.createElement("img");img.src=signed.data.signedUrl;img.alt=title;card.append(h,img);return card}
-async function loadDocuments(){
- const card=document.createElement("section");card.className="panel";const head=document.createElement("div");head.className="section-title";const h=document.createElement("h2"),hint=document.createElement("span");h.textContent="مستندات التوثيق";hint.textContent="حالة المستندات المسجلة";head.append(h,hint);card.append(head);
- try{const response=await fetch(PRIVATE_API+"/documents",{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store"});if(!response.ok)throw new Error("تعذر جلب حالة مستندات التوثيق ("+response.status+")");const result=await response.json();const docs=Array.isArray(result.documents)?result.documents:[];if(!docs.length){const e=document.createElement("div");e.className="empty";e.textContent="لا توجد مستندات توثيق مسجلة.";card.append(e);return card}for(const doc of docs){const row=document.createElement("div");row.className="doc-row";const left=document.createElement("div"),name=document.createElement("div"),meta=document.createElement("div"),state=document.createElement("span");name.className="doc-name";meta.className="doc-meta";name.textContent=({identity_front:"الوجه الأمامي للهوية",identity_back:"الوجه الخلفي للهوية",passport:"جواز السفر"})[doc.document_type]||doc.document_type||"مستند";const date=doc.created_at||doc.uploaded_at||doc.submitted_at;meta.textContent=date?"تاريخ الإرسال: "+new Date(date).toLocaleDateString("ar-EG"):"";state.className="pill";state.textContent=({approved:"تم التحقق",verified:"تم التحقق",rejected:"مرفوض",pending:"قيد المراجعة",under_review:"قيد المراجعة"})[doc.verification_status||doc.status]||doc.verification_status||doc.status||"غير محدد";left.append(name,meta);row.append(left,state);card.append(row)}return card}catch(err){const e=document.createElement("div");e.className="empty";e.textContent=err.message||"تعذر تحميل حالة مستندات التوثيق حاليًا.";card.append(e);return card}
-}
 async function render(){
  $("content").replaceChildren();const root=document.createElement("div");
  $("aqx-id").textContent=account.aqx_id?"رقم حساب AQX: "+account.aqx_id:"حساب AQX";
@@ -71,7 +67,7 @@ async function render(){
  const media=document.createElement("section");media.className="panel";const mh=document.createElement("div");mh.className="section-title";const mt=document.createElement("h2");mt.textContent="الصور الشخصية";const ms=document.createElement("span");ms.textContent="";mh.append(mt,ms);media.append(mh);const mg=document.createElement("div");mg.className="media-grid";let mediaCount=0;
  for(const [path,title] of [[details.photo_path||details.avatar_path,"الصورة الشخصية"],[details.cover_path,"غلاف الملف الشخصي"]]){if(path){try{const node=await showImage(path,title);if(node){mg.append(node);mediaCount++}}catch(e){console.warn("private profile media:",e.message)}}}
  if(mediaCount)media.append(mg);else{const e=document.createElement("div");e.className="empty";e.textContent="لم تُضف صورة شخصية أو غلافًا بعد.";media.append(e)}root.append(media);
- root.append(await loadDocuments());
+
  const updated=document.createElement("div");updated.className="muted";updated.style.textAlign="left";updated.textContent=details.updated_at?"آخر تحديث للبيانات: "+new Date(details.updated_at).toLocaleString("ar-EG"):"";root.append(updated);
  $("content").replaceChildren(root);
 }
@@ -88,7 +84,21 @@ async function init(){
  await render();
 }
 $("refresh").addEventListener("click",async()=>{const btn=$("refresh");btn.disabled=true;btn.textContent="جارٍ التحديث…";try{await init()}catch(err){showError(err)}finally{btn.disabled=false;btn.textContent="تحديث البيانات"}});
-function showError(err){const msg=clean(err?.message||"تعذر تحميل بياناتك.");const box=document.createElement("section");box.className="panel status error";box.textContent=msg;$("content").replaceChildren(box);document.documentElement.classList.remove("aqx-session-pending");}
+function kickToLogin(reason){
+ document.documentElement.classList.remove("aqx-session-pending");
+ document.body.innerHTML='<div class="aqx-kick-screen" role="alert"><div class="aqx-kick-ring"></div><div class="aqx-kick-title">AQX SECURITY</div><div class="aqx-kick-message">انتهت الجلسة — جارٍ تحويلك لتسجيل الدخول</div></div>';
+ const style=document.createElement("style");
+ style.textContent='html,body{margin:0!important;min-height:100%;background:#090006!important;overflow:hidden!important}.aqx-kick-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;text-align:center;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#3d0010 0,#100008 48%,#050005 100%);animation:aqxRedPulse .42s steps(2,end) infinite}.aqx-kick-ring{width:90px;height:90px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 35px #ff1744,inset 0 0 22px #ff1744;animation:aqxRing .7s ease-in-out infinite alternate}.aqx-kick-title{font-size:22px;font-weight:900;letter-spacing:4px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-kick-message{font-size:14px;padding:0 18px;text-shadow:0 0 10px #ff1744}@keyframes aqxRedPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxRing{from{transform:scale(.86);opacity:.65}to{transform:scale(1.08);opacity:1}}';
+ document.head.append(style);
+ const target=new URL("login.html",location.href);
+ target.searchParams.set("reason","session");
+ setTimeout(()=>location.replace(target.href),650);
+}
+function showError(err){
+ const message=clean(err?.message||"");
+ if(/جلسة|تسجيل الدخول|رمز جلسة|صلاحية/i.test(message)){kickToLogin(message);return}
+ const box=document.createElement("section");box.className="panel status error";box.textContent=message||"تعذر تحميل بياناتك.";$("content").replaceChildren(box);document.documentElement.classList.remove("aqx-session-pending");
+}
 init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(showError);
 })();
 </script></body></html>
