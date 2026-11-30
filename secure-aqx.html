@@ -525,7 +525,7 @@ async function checkRestrictedSession() {
         result.data.restriction?.type === "self_disabled" &&
         result.data.restriction?.reactivation_allowed === true
       ) {
-        window.location.replace("https://id.alqurmanix.com/reactivate-account.html");
+        window.location.replace(CONFIG.STATUS_URL);
         return true;
       }
 
