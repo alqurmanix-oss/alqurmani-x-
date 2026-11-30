@@ -21,12 +21,12 @@ button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.s
 <main>
 <header class="header"><div class="logo">AQX</div><h1>استعادة الحساب مقابل الدفع</h1><p class="muted">استعادة حسابك بعد انتهاء فترة السماح المجانية وقبل اكتمال مدة الانتظار.</p></header>
 <section class="card">
-<div id="loading"><div class="spinner"></div><p class="muted" style="text-align:center">جارٍ التحقق من حالة الحساب...</p></div>
-<div id="content" class="hidden">
+<div id="loading" class="hidden"></div>
+<div id="content">
 <div class="amount">$2.00</div><div class="amount-label">رسوم استعادة الحساب · USD</div>
 <div class="row"><span>فترة السماح المجانية</span><strong>30 يومًا — انتهت</strong></div>
-<div class="row"><span>الوقت المتبقي قبل الحذف النهائي</span><strong id="remaining">جارٍ الحساب...</strong></div>
-<div class="row"><span>موعد الحذف النهائي</span><strong id="deadline">—</strong></div>
+<div class="row"><span>الوقت المتبقي قبل الحذف النهائي</span><strong id="remaining">يظهر بعد التحقق الآمن من الحساب</strong></div>
+<div class="row"><span>موعد الحذف النهائي</span><strong id="deadline">يظهر بعد التحقق الآمن من الحساب</strong></div>
 <div class="notice" id="paymentNotice">لم يتم خصم أي مبلغ. لا توجد حاليًا وسيلة تحصيل مفعّلة لهذا الطلب في إعدادات الدفع الحية لدى AQX. لن يتم استعادة الحساب إلا بعد إتمام دفع موثّق.</div>
 <div class="status" id="status">حالة الطلب: بانتظار إتاحة وسيلة دفع معتمدة.</div>
 <button id="payButton" disabled>الدفع وتفعيل الحساب — غير متاح حاليًا</button>
@@ -34,29 +34,15 @@ button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.s
 </div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-const URL="https://fkiokwwztbyztleeuwks.supabase.co";
-const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
-const API=URL+"/functions/v1/aqx-identity/v1/account/deletion/status";
-const sb=window.supabase?.createClient?.(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"غير متاح":new Intl.DateTimeFormat("ar-EG",{dateStyle:"long",timeZone:"Africa/Cairo"}).format(d)}
-(async()=>{
- try{
-  if(!sb)throw new Error("AUTH_LIBRARY_UNAVAILABLE");
-  const {data,error}=await sb.auth.getSession();if(error||!data.session)throw new Error("AUTH_REQUIRED");
-  const response=await fetch(API,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.status!=="pending"||result.phase!=="paid_reactivation"){location.replace("https://id.alqurmanix.com/account-status.html");return;}
-  document.getElementById("remaining").textContent=(result.wait_remaining_days||0)+" يوم";
-  document.getElementById("deadline").textContent=date(result.permanent_deletion_due_at);
-  document.getElementById("loading").classList.add("hidden");
-  document.getElementById("content").classList.remove("hidden");
- }catch(e){
-  document.getElementById("loading").innerHTML='<p class="muted" style="text-align:center">تعذر التحقق من حالة الحساب. سجّل الدخول مجددًا ثم افتح الصفحة من مركز حالة الحساب.</p><a href="https://id.alqurmanix.com/">تسجيل الدخول</a>';
- }
-})();
+// Public page preview: no AQX session is created or required.
+// Personal deletion dates and remaining time are intentionally not exposed here.
+document.getElementById("paymentNotice").textContent=
+ "هذه معاينة عامة لصفحة استعادة الحساب دون جلسة دخول. رسوم الاستعادة المعروضة 2 دولار أمريكي. لا يتم تحصيل أي مبلغ من هذه الصفحة حاليًا، ولن يتم تنفيذ الاستعادة إلا عبر مسار دفع موثّق.";
+document.getElementById("status").textContent=
+ "حالة الصفحة: جاهزة للعرض العام. بيانات الحساب وموعد الحذف لا يظهران دون تحقق آمن.";
+document.getElementById("payButton").disabled=true;
 </script>
 </body>
 </html>
