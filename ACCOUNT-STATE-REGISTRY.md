@@ -110,4 +110,5 @@ activated: false
 - 2026-11-30: Shared renderer hardened to require both the expected status code and the exact server-approved page path.
 - 2026-11-30: Pending account-deletion requests are now included in the central server access check and restricted-session creation; the state is routed to `account-deleted-retention.html` with a temporary display session.
 - 2026-11-30: Active Supabase Auth bans are now included in the central access check and routed through the restricted temporary session to `account-suspended.html`.
+- 2026-11-30: Active domain entries in `private.aqx_signup_blocklist` are now mapped by `aqx_identity_my_status()` to the matching abuse or registration-blocked page, keeping the status response aligned with the restricted-session classification.
 - 2026-11-30: AQX-SOC dashboard checks now use HMAC-derived IP/user rate-limit buckets (40/IP and 12/user per 15 minutes), matching the existing AQX login thresholds.
