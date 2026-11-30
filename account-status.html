@@ -676,7 +676,7 @@ async function renderRestriction(restriction){
 
   currentRestriction=restriction||{};
 
-  const type=String(restriction?.type||"access_restricted");
+  const type=String(restriction?.type||restriction?.target_type||"access_restricted");
   const info=getStatusInfo(type);
 
   $("statusIcon").textContent=info.icon;
