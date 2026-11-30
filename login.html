@@ -68,12 +68,13 @@ a{color:var(--gold2)}@media(max-width:390px){.card{padding:20px}.inline-actions{
   </form>
 
   <div class="inline-actions">
-    <button id="forgotButton" class="small-action" type="button">نسيت كلمة المرور؟</button>
-    <button id="reactivateButton" class="small-action" type="button">إعادة تفعيل الحساب</button>
-  </div>
-  <div class="inline-actions">
+    <button id="forgotButton" class="small-action" type="button">نسيت كلمة السر؟</button>
     <button id="resendButton" class="small-action" type="button">إعادة إرسال رسالة التفعيل</button>
-    <a href="https://id.alqurmanix.com/confirmed.html" style="font-size:12px">تأكيد البريد الإلكتروني</a>
+  </div>
+  <div class="inline-actions" style="justify-content:center">
+    <span style="font-size:12px;color:var(--muted)">ليس لديك حساب؟
+      <a href="https://id.alqurmanix.com/signup.html" style="font-weight:bold">إنشاء حساب</a>
+    </span>
   </div>
   <div id="providerLoading" class="message info show" style="margin-top:18px">جارٍ الاتصال بمحرك الهوية...</div>
 </section>
@@ -355,7 +356,7 @@ const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABA
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
 });
 
-let busy = false, policyReady = false, lastLogin = 0, lastRecovery = 0, lastResend = 0, lastReactivate = 0;
+let busy = false, policyReady = false, lastLogin = 0, lastRecovery = 0, lastResend = 0;
 let challengeId = "", resetToken = "", redirectTarget = "", redirectTimer = null;
 
 // الوجهة تأتي من الخدمة التي بدأت تسجيل الدخول، والخادم وحده يقرر إن كانت مسجلة ومسموحًا بها.
@@ -374,7 +375,6 @@ function setBusy(value) {
   $("loginButton").disabled = value || !policyReady;
   $("forgotButton").disabled = value;
   $("resendButton").disabled = value;
-  $("reactivateButton").disabled = value;
   $("loginButton").textContent = value ? "جارٍ التحقق..." : "تسجيل الدخول";
 }
 
@@ -404,9 +404,9 @@ function friendlyError(error) {
   if (/login_provider_disabled/i.test(raw)) return "طريقة تسجيل الدخول غير متاحة حاليًا.";
   if (/login_rate_limited|too many requests|rate limit/i.test(raw)) return "تجاوزت عدد المحاولات المسموح بها. انتظر قليلًا.";
   if (/captcha/i.test(raw)) return "تعذر إتمام فحص الحماية. راجع إعدادات محرك الهوية.";
-  if (/account_self_disabled/i.test(raw)) return "الحساب معطل بناءً على طلب صاحبه. استخدم إعادة تفعيل الحساب.";
-  if (/account_admin_disabled/i.test(raw)) return "الحساب معطل إداريًا. تواصل مع إدارة AQX.";
-  if (/central_access_blocked|blocked/i.test(raw)) return "الحساب مقيّد أمنيًا. راجع مركز حالة الحساب.";
+  if (/account_self_disabled/i.test(raw)) return "الحساب معطل بناءً على طلب صاحبه. راجع صفحة حالة الحساب بعد الفحص الأمني.";
+  if (/account_admin_disabled/i.test(raw)) return "الحساب عليه إجراء إداري. راجع صفحة حالة الحساب بعد الفحص الأمني.";
+  if (/central_access_blocked|blocked/i.test(raw)) return "الحساب عليه إجراء مسجل. سيتم توجيهك إلى مسار حالة الحساب بعد التحقق الأمني.";
   if (/restricted_token_invalid/i.test(raw)) return "تعذر إنشاء جلسة الحساب المقيّد. حاول مجددًا أو راجع حالة الحساب.";
   if (/normal_session_token_invalid/i.test(raw)) return "تعذر إنشاء جلسة الحساب. حاول مجددًا.";
   if (/login_proof_invalid/i.test(raw)) return "تعذر تأكيد جلسة الدخول. حاول تسجيل الدخول مجددًا.";
@@ -416,38 +416,6 @@ function friendlyError(error) {
   return "تعذر إكمال العملية. حاول مجددًا.";
 }
 
-/*
- * الاستعلام عن حالة الحساب بعد نجاح مصادقة Supabase
- * إذا فشل إنشاء جلسة AQX، دون تغيير آلية إنشاء الجلسات الحالية.
- */
-async function fetchAuthenticatedStatus(session) {
-  if (!session?.access_token) return null;
-
-  try {
-    const response = await fetch(CONFIG.API + "/v1/me/status", {
-      method: "POST",
-      headers: {
-        "apikey": CONFIG.SUPABASE_KEY,
-        "Authorization": "Bearer " + session.access_token,
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({}),
-      cache: "no-store",
-      credentials: "omit"
-    });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) return null;
-
-    return data.data && typeof data.data === "object"
-      ? { ...data, ...data.data }
-      : data;
-  } catch (error) {
-    console.warn("AQX account status lookup:", error);
-    return null;
-  }
-}
 
 async function loadPolicy() {
   const response = await fetch(CONFIG.API + "/v1/registration/status", {
@@ -598,7 +566,6 @@ $("loginForm").addEventListener("submit", async event => {
   clearProof();
   clearMessage("message");
 
-  let authenticatedSession = null;
 
   try {
     showMessage("message", "جارٍ التحقق من بيانات الحساب...", "info");
@@ -607,8 +574,6 @@ $("loginForm").addEventListener("submit", async event => {
 
     if (error) throw error;
     if (!data.session?.access_token) throw new Error("AUTH_SESSION_NOT_CREATED");
-
-    authenticatedSession = data.session;
 
     showMessage("message", "جارٍ إنشاء جلسة AQX...", "info");
 
@@ -620,32 +585,9 @@ $("loginForm").addEventListener("submit", async event => {
 
     clearProof();
 
-    /*
-     * إذا نجحت مصادقة Supabase وفشل إنشاء جلسة AQX،
-     * نطلب حالة الحساب من endpoint المخصص للحالة.
-     */
-    let statusData = null;
-
-    if (authenticatedSession) {
-      statusData = await fetchAuthenticatedStatus(authenticatedSession);
-    }
-
-    const detailsFile =
-      getDetailsFile(error?.data) ||
-      getDetailsFile(statusData);
-
-    const serverMessage =
-      getServerMessage(error?.data) ||
-      getServerMessage(statusData);
-
-    const message = serverMessage || friendlyError(error);
-
-    if (detailsFile) {
-      showCaseMessage("message", message, "error", detailsFile);
-    } else {
-      showMessage("message", message, "error");
-    }
-
+    // لا نعرض صفحة الحالة من بوابة الدخول؛ الحسابات ذات الإجراءات
+    // لا تنتقل إلا بعد أن يصدر محرك الهوية الجلسة المؤقتة ثم تمر عبر الفحص الأمني.
+    showMessage("message", friendlyError(error), "error");
     setBusy(false);
   }
 });
@@ -847,77 +789,6 @@ $("completeRecovery").addEventListener("click", async () => {
   }
 });
 
-$("reactivateButton").addEventListener("click", async () => {
-  if (busy) return;
-
-  if (!allowed(lastReactivate, CONFIG.ACTION_COOLDOWN)) {
-    showMessage("message", "انتظر قليلًا قبل إعادة المحاولة.", "info");
-    return;
-  }
-
-  const email = emailValue();
-  const password = $("password").value;
-
-  if (!validEmail(email) || password.length < 8) {
-    showMessage("message", "أدخل بريد الحساب وكلمة المرور أولًا لإثبات ملكية الحساب.", "info");
-    return;
-  }
-
-  lastReactivate = Date.now();
-  setBusy(true);
-
-  try {
-    showMessage("message", "جارٍ التحقق من ملكية الحساب...", "info");
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error) throw error;
-    if (!data.session?.access_token) throw new Error("AUTH_SESSION_NOT_CREATED");
-
-    const response = await fetch(CONFIG.API + "/v1/account/reactivation/request", {
-      method: "POST",
-      headers: {
-        "apikey": CONFIG.SUPABASE_KEY,
-        "Authorization": "Bearer " + data.session.access_token,
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({}),
-      cache: "no-store",
-      credentials: "omit"
-    });
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok || result.success !== true) {
-      const error = new Error(result.message || result.error || "REACTIVATION_FAILED");
-      error.data = result;
-      throw error;
-    }
-
-    await supabase.auth.signOut({ scope: "local" });
-
-    showMessage(
-      "message",
-      "إذا كان حسابك مؤهلًا لإعادة التنشيط، فستصلك رسالة على بريدك المسجل تحتوي على رابط آمن صالح للاستخدام مرة واحدة.",
-      "success"
-    );
-
-  } catch (error) {
-    console.error("AQX reactivation:", error);
-
-    const detailsFile = getDetailsFile(error?.data);
-
-    if (detailsFile) {
-      showCaseMessage("message", getServerMessage(error?.data) || friendlyError(error), "error", detailsFile);
-    } else {
-      showMessage("message", friendlyError(error), "error");
-    }
-
-  } finally {
-    setBusy(false);
-  }
-});
 
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
