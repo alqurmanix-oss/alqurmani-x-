@@ -119,7 +119,7 @@
       جارٍ تهيئة نظام الحماية...
     </div>
 
-    <div id="captcha" class="hidden"></div>
+    <div id="captcha"></div>
 
     <button id="continueBtn" class="hidden" disabled>
       متابعة الفحص الأمني
@@ -923,6 +923,10 @@ async function initialize() {
   try {
     currentStage = "initialization";
 
+    setStatus("جارٍ تحميل اختبار الحماية...");
+
+    await initializeCaptcha();
+
     setStatus("جارٍ الاتصال بخدمة الهوية...");
 
     await getAuthenticatedSession();
@@ -942,9 +946,7 @@ async function initialize() {
 
     await checkNormalSession();
 
-    setStatus("الجلسة صالحة. جارٍ تحميل اختبار الحماية...");
-
-    await initializeCaptcha();
+    setStatus("تم التحقق من الجلسة. أكمل اختبار الحماية للمتابعة.");
 
     showButton();
 
