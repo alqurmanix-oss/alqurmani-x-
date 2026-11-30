@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="aqx-session-pending">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7f5fb"><title>عرض بياناتي الشخصية | AQX</title>
+<style>
+:root{color-scheme:light;--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--gold:#c99c53}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e9e1f7,transparent 38%),radial-gradient(ellipse at 0 30%,#e5f2fa,transparent 36%),#f7f5fb;font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+.page{width:min(1080px,calc(100% - 24px));margin:24px auto 50px}.top,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(140deg,#8b65cb,#4e9ed4);display:grid;place-items:center;color:#fff;font-weight:900}.muted,small{color:var(--muted)}.muted{font-size:12px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700}
+.hero,.panel{background:#ffffffed;border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}.hero{background:linear-gradient(115deg,#fff,#f3effb 58%,#edf7fc)}.eyebrow{font-size:11px;color:var(--purple);font-weight:800;letter-spacing:.5px}.hero h1{margin:8px 0;font-size:clamp(24px,4vw,34px)}.hero p{line-height:1.9;color:var(--muted);margin:6px 0}
+.profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;background:#eee8f6;border:4px solid #fff;box-shadow:0 4px 18px #46345b20}.identity h2{margin:0 0 7px;font-size:22px}.identity p{margin:4px 0;color:var(--muted);font-size:13px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.section-title h2{margin:0;font-size:18px}.section-title span{font-size:12px;color:var(--muted)}
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.data-item{padding:13px;border:1px solid #eee9f4;background:#fff;border-radius:14px;min-width:0}.data-item.wide{grid-column:1/-1}.data-item label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.data-item strong{display:block;font-size:14px;line-height:1.8;overflow-wrap:anywhere;font-weight:700;white-space:pre-wrap}.empty{color:var(--muted);font-size:13px}.status{padding:14px;border-radius:13px;background:#edf5fb;color:#315e83;line-height:1.8}.status.error{background:#fff0ef;color:#9a3333}
+footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-session-pending body{visibility:hidden}
+@media(max-width:640px){.data-grid{grid-template-columns:1fr}.data-item.wide{grid-column:auto}.page{width:calc(100% - 16px)}.hero,.panel{padding:15px}}
+</style></head>
+<body><main class="page">
+<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">عرض بيانات الملف الشخصي الخاص</div></div></div><a class="btn" href="profile.html">العودة لإدارة بياناتي</a></header>
+<section class="hero"><div class="eyebrow">AQX PRIVATE PROFILE · READ ONLY</div><div class="profile-head"><img id="avatar" class="avatar" alt="الصورة الشخصية" hidden><div class="identity"><h1>عرض بياناتي الشخصية</h1><p>عرض خاص بصاحب الحساب — لا يوجد تعديل من هذه الصفحة</p><p id="aqx-id"></p></div></div></section>
+<div id="content"><section class="panel status">جارٍ التحقق من جلسة AQX وتحميل بياناتك الخاصة…</section></div>
+<footer>بياناتك الشخصية خاصة بحسابك، وهذه الصفحة مخصصة للعرض فقط.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script>
+(()=>{"use strict";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",PRIVATE_API=URL+"/functions/v1/aqx-profile-private",SESSION_KEY="aqx_session_token";
+const $=id=>document.getElementById(id),clean=v=>v==null?"":String(v);
+const labels={first_name:"الاسم",father_name:"اسم الأب",last_name:"اسم العائلة",gender:"النوع",date_of_birth:"تاريخ الميلاد",marital_status:"الحالة الاجتماعية",country_name:"الدولة",governorate:"المحافظة / الولاية",district:"المنطقة / الحي",detailed_address:"العنوان بالتفصيل",phone_number:"رقم الهاتف",emergency_phone:"رقم الطوارئ",whatsapp_number:"رقم واتساب",shipping_same_as_home:"عنوان الشحن هو نفس عنوان المنزل",shipping_country_name:"دولة الشحن",shipping_governorate:"محافظة الشحن",shipping_district:"منطقة الشحن",shipping_detailed_address:"عنوان الشحن والمراسلات",shipping_nearest_landmark:"أقرب معلم لعنوان الشحن",shipping_address_confirmed:"تأكيد عنوان الشحن",occupation:"المهنة",education_level:"المؤهل الدراسي",education_specialization:"التخصص الدراسي",experience_years:"سنوات الخبرة",experience_summary:"تفاصيل الخبرة والمهارات",document_type:"نوع مستند الهوية",document_expiry_date:"انتهاء مستند الهوية"};
+const translate=(k,v)=>{const maps={gender:{male:"ذكر",female:"أنثى",other:"آخر"},marital_status:{single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"},document_type:{national_id:"بطاقة هوية / رقم قومي",passport:"جواز سفر",residence_permit:"إقامة"}};if(k==="shipping_same_as_home"||k==="shipping_address_confirmed")return v===true?"نعم":v===false?"لا":"";return maps[k]?.[v]||clean(v)};
+function item(label,value,wide=false){if(!value)return null;const box=document.createElement("div");box.className="data-item"+(wide?" wide":"");const l=document.createElement("label"),v=document.createElement("strong");l.textContent=label;v.textContent=value;box.append(l,v);return box}
+function section(title,keys,data){const card=document.createElement("section");card.className="panel";const head=document.createElement("div");head.className="section-title";const h=document.createElement("h2"),hint=document.createElement("span");h.textContent=title;hint.textContent="بيانات خاصة";head.append(h,hint);const grid=document.createElement("div");grid.className="data-grid";let count=0;for(const k of keys){const value=translate(k,data[k]);const node=item(labels[k],value,["detailed_address","shipping_detailed_address","experience_summary"].includes(k));if(node){grid.append(node);count++}}if(count)card.append(head,grid);return count?card:null}
+async function init(){
+ if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
+ const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+ const {data:{session},error}=await client.auth.getSession();if(error||!session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+ const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<20)throw new Error("رمز جلسة AQX المركزية غير موجود.");
+ const check=await fetch(API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
+ const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
+ const user=session.user;
+ const [core,details]=await Promise.all([client.rpc("aqx_my_profile"),client.from("aqx_user_profile_details").select("*").eq("user_id",user.id).maybeSingle()]);
+ if(core.error)throw core.error;if(details.error)throw details.error;
+ const account=Array.isArray(core.data)?core.data[0]||{}:core.data||{},data=details.data||{};
+ $("aqx-id").textContent=account.aqx_id?"رقم حساب AQX: "+account.aqx_id:"";
+ if(data.photo_path||data.avatar_path){const path=data.photo_path||data.avatar_path;const signed=await client.storage.from("aqx-profile-avatars").createSignedUrl(path,900);if(signed.data?.signedUrl){$("avatar").src=signed.data.signedUrl;$("avatar").hidden=false}}
+ const root=document.createElement("div");let added=0;
+ const groups=[
+ ["البيانات الأساسية",["first_name","father_name","last_name","gender","date_of_birth","marital_status"]],
+ ["الاتصال والعنوان",["country_name","governorate","district","detailed_address","phone_number","emergency_phone","whatsapp_number"]],
+ ["عنوان الشحن والمراسلات",["shipping_same_as_home","shipping_country_name","shipping_governorate","shipping_district","shipping_detailed_address","shipping_nearest_landmark","shipping_address_confirmed"]],
+ ["التعليم والعمل",["occupation","education_level","education_specialization","experience_years","experience_summary"]],
+ ["الهوية والتوثيق",["document_type","document_expiry_date"]]
+ ];
+ for(const [title,keys] of groups){const node=section(title,keys,data);if(node){root.append(node);added++}}
+ const docs=await fetch(PRIVATE_API+"/documents",{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+ if(Array.isArray(docs?.documents)&&docs.documents.length){const card=document.createElement("section");card.className="panel";const h=document.createElement("h2");h.textContent="حالة مستندات التوثيق";const p=document.createElement("p");p.className="muted";p.textContent=docs.documents.map(x=>(x.document_type||"مستند")+" — "+(x.verification_status||x.status||"قيد المراجعة")).join(" · ");card.append(h,p);root.append(card);added++}
+ if(!added){const e=document.createElement("section");e.className="panel empty";e.textContent="لا توجد بيانات شخصية مسجلة للعرض حتى الآن.";root.append(e)}
+ $("content").replaceChildren(root);
+}
+init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
+ const msg=clean(err?.message||"تعذر تحميل بياناتك.");$("content").replaceChildren();const box=document.createElement("section");box.className="panel status error";box.textContent=msg;$("content").append(box);
+ if(["رمز جلسة AQX المركزية غير موجود.","رمز جلسة AQX المركزية غير موجود.","جلسة AQX غير متاحة. أعد تسجيل الدخول.","انتهت صلاحية جلسة AQX."].includes(msg)){try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch{}setTimeout(()=>location.replace("https://id.alqurmanix.com/login.html"),900)}
+ document.documentElement.classList.remove("aqx-session-pending");
+});
+})();
+</script></body></html>
