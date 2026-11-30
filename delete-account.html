@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<meta name="robots" content="noindex,nofollow">
+<title>حذف حساب AQX</title>
+<style>
+:root{--ink:#202541;--muted:#6e7590;--line:#e6e8f1;--purple:#6c56c8;--sky:#6bb9e5;--red:#b94756;--green:#18785c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;background:radial-gradient(ellipse at 50% -20%,#e7e9ff,transparent 58%),#f7f8fc;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.wrap{width:min(100%,650px);margin:24px auto}.brand{text-align:center;margin-bottom:22px}.logo{width:60px;height:60px;margin:auto;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#8a77dc,#60b8df);color:white;font-size:23px;font-weight:bold}.brand h1{font-size:22px;margin:12px 0 6px}.brand p{font-size:13px;color:var(--muted);margin:0}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 60px #29305a12}.warning{padding:15px;border-radius:13px;background:#fff7f3;border:1px solid #f2d8ce;color:#855044;line-height:1.9;font-size:14px}.field{margin-top:18px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit}button,a{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#b94c5a,#8f3447);color:white;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer;font-size:15px;margin-top:18px}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#f0effa;color:#51449a}.status{padding:14px;border-radius:12px;background:#f7f8fc;border:1px solid var(--line);font-size:14px;line-height:1.9;margin-top:16px;color:var(--muted)}.status.error{background:#fff2f3;border-color:#f0c4ca;color:var(--red)}.status.success{background:#effaf5;border-color:#bde8d5;color:var(--green)}.hidden{display:none!important}.small{font-size:12px;line-height:1.8;text-align:center;color:#8a90a5;margin-top:18px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="logo">AQX</div><h1>حذف حساب AQX</h1><p>إدارة حسابك وطلب الحذف</p></header>
+<main class="card">
+<div class="warning">سيؤدي تأكيد الطلب إلى تعطيل حسابك وإلغاء جلساتك النشطة. تبدأ فترة سماح مدتها 30 يومًا، ويمكنك خلالها إعادة تنشيط الحساب من رابط التأكيد المرسل إلى بريدك الإلكتروني.</div>
+<div id="loading" class="status">جارٍ التحقق من جلسة AQX العادية...</div>
+<section id="form" class="hidden">
+<div class="field"><label for="reason">سبب طلب الحذف</label>
+<select id="reason">
+<option value="طلب حذف الحساب من المستخدم">لا أرغب في استخدام AQX حاليًا</option>
+<option value="إنشاء حساب آخر">أريد استخدام حساب آخر</option>
+<option value="مشكلة في الخدمة">واجهت مشكلة في الخدمة</option>
+<option value="أسباب تتعلق بالخصوصية">أسباب تتعلق بالخصوصية</option>
+<option value="سبب آخر">سبب آخر</option>
+</select></div>
+<button id="deleteBtn" type="button">تأكيد طلب حذف الحساب</button>
+</section>
+<div id="status" class="status hidden" role="status" aria-live="polite"></div>
+<a id="login" class="secondary hidden" href="https://id.alqurmanix.com/login.html">الانتقال إلى تسجيل الدخول</a>
+<p class="small">لا يتم تنفيذ الحذف النهائي فورًا. يسجل النظام وقت الطلب وبيانات الجهاز والمتصفح، ويبدأ احتساب فترة السماح من وقت تأكيد الطلب.</p>
+</main>
+</div>
+<script>
+"use strict";
+const API="https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-identity";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const loading=document.getElementById("loading"),form=document.getElementById("form"),statusBox=document.getElementById("status"),login=document.getElementById("login"),button=document.getElementById("deleteBtn");
+const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let accessToken="",aqxSession="";
+function show(message,type=""){statusBox.textContent=message;statusBox.className="status "+type;statusBox.classList.remove("hidden");}
+async function call(path,body){
+ const response=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken,"x-aqx-session":aqxSession,"Accept":"application/json"},body:JSON.stringify(body||{}),cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Object.assign(new Error(data.error||"REQUEST_FAILED"),{data});
+ return data;
+}
+(async()=>{
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(error||!data.session?.access_token)throw new Error("AUTH_REQUIRED");
+  accessToken=data.session.access_token;
+  aqxSession=sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<30)throw new Error("AQX_SESSION_REQUIRED");
+  const checked=await call("/v1/session/check",{});
+  if(checked.valid!==true)throw new Error("SESSION_INVALID");
+  loading.classList.add("hidden");form.classList.remove("hidden");
+ }catch(e){
+  loading.classList.add("hidden");
+  show(e.message==="AUTH_REQUIRED"||e.message==="AQX_SESSION_REQUIRED"||e.message==="SESSION_INVALID"?"يلزم تسجيل الدخول إلى AQX بجلسة عادية سارية قبل طلب حذف الحساب.":"تعذر التحقق من جلسة الحساب. أعد تسجيل الدخول وحاول مرة أخرى.","error");
+  login.classList.remove("hidden");
+ }
+})();
+button.addEventListener("click",async()=>{
+ if(button.disabled)return;
+ const ok=confirm("هل أنت متأكد من طلب حذف حساب AQX؟ سيتم تعطيل الحساب وإلغاء جلسات الدخول وبدء فترة السماح لمدة 30 يومًا.");
+ if(!ok)return;
+ button.disabled=true;button.textContent="جارٍ تسجيل طلب الحذف...";
+ try{
+  const ua=navigator.userAgent||"";
+  const platform=navigator.userAgentData?.platform||navigator.platform||"غير محدد";
+  const deviceLabel=(/Android|iPhone|iPad|Mobile/i.test(ua)?"هاتف/جهاز محمول":"كمبيوتر")+" · "+platform;
+  const result=await call("/v1/account/deletion/request",{
+   device_label:deviceLabel,
+   device_platform:platform,
+   device_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",
+   browser_language:navigator.language||"ar",
+   deletion_reason:document.getElementById("reason").value
+  });
+  if(result.success!==true)throw new Error(result.error||"ACCOUNT_DELETION_REQUEST_FAILED");
+  form.classList.add("hidden");
+  show("تم تسجيل طلب حذف حسابك بنجاح. تبدأ فترة السماح من "+new Date(result.requested_at).toLocaleString("ar-EG")+" وتنتهي في "+new Date(result.grace_ends_at).toLocaleString("ar-EG")+". تم إلغاء جلسات الدخول. لإعادة التنشيط خلال 30 يومًا، استخدم رابط البريد الإلكتروني المرسل إليك.","success");
+  login.classList.remove("hidden");
+ }catch(e){
+  button.disabled=false;button.textContent="تأكيد طلب حذف الحساب";
+  show(e.message==="ADMIN_ACCOUNT_DELETION_REQUIRES_MANUAL_REVIEW"?"حساب الإدارة يتطلب مراجعة يدوية ولا يمكن حذفه من هذه الصفحة.":e.message==="DELETION_DEVICE_DETAILS_REQUIRED"?"تعذر قراءة بيانات الجهاز المطلوبة. حدّث الصفحة وحاول مرة أخرى.":"تعذر تسجيل طلب الحذف. لم يتم تأكيد أي تغيير على حسابك.","error");
+ }
+});
+</script>
+</body>
+</html>
