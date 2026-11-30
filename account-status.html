@@ -944,106 +944,40 @@ $("logoutButton").addEventListener("click",async()=>{
    Main initialization
 ========================================= */
 
-async function initialize(){
-
-  setLoading(true);
-
-  try{
-
-    const {data,error}=await supabase.auth.getSession();
-
-    if(error) throw error;
-
-    if(!data.session){
-      setLoading(false);
-      const paidView=new URLSearchParams(location.search).get("view")==="paid";
-      $("statusIcon").textContent=paidView?"$":"↻";
-      $("statusTitle").textContent=paidView?"انتهت فترة السماح":"حسابك في فترة السماح";
-      $("statusBadge").textContent=paidView?"استعادة الحساب متاحة مقابل رسوم":"إعادة التنشيط متاحة";
-      $("statusDescription").textContent="معاينة عامة للصفحة بدون جلسة دخول. لا تعرض هذه المعاينة بيانات حساب شخصي أو تنفذ أي إجراء على الحساب.";
-      $("statusReason").textContent=paidView
-        ?"بعد انتهاء مهلة السماح المجانية، يمكن طلب استعادة الحساب خلال فترة الانتظار مقابل 2 دولار أمريكي."
-        :"يمكن إعادة تنشيط الحساب مجانًا خلال فترة السماح البالغة 30 يومًا.";
-      $("userId").textContent="لا يُعرض في المعاينة العامة";
-      hide("expiryBox");
-      hide("selfAction");
-      hide("deletionGraceInfo");
-      hide("deletionPaidAction");
-      hide("adminAction");
-      hide("detailsAction");
-      hide("generalAction");
-      if(paidView){
-        $("paidWaitText").textContent="تُحسب المدة المتبقية من بيانات دورة حذف الحساب بعد التحقق الآمن.";
-        show("deletionPaidAction");
-      }else{
-        $("graceRemainingText").textContent="يُحسب عدد الأيام المتبقية من تاريخ بدء فترة السماح الفعلي.";
-        $("graceDeadlineText").textContent="يظهر موعد انتهاء فترة السماح بعد التحقق من الحساب.";
-        show("deletionGraceInfo");
-        $("reactivateButton").disabled=true;
-        $("reactivateButton").textContent="تنشيط الحساب — يتطلب تحقق الحساب";
-        show("selfAction");
-      }
-      hide("loading");
-      show("notice");
-      hide("loginRequired");
-      hide("fatalError");
-      $("logoutButton").classList.add("hidden");
-      return;
-    }
-
-    const verified=await supabase.auth.getUser();
-
-    if(verified.error || !verified.data.user){
-      await supabase.auth.signOut({scope:"local"});
-      setLoading(false);
-      show("loginRequired");
-      return;
-    }
-
-    currentUser=verified.data.user;
-
-    if(!currentUser.email_confirmed_at){
-      throw new Error("EMAIL_NOT_VERIFIED");
-    }
-
-    const result=await startIdentitySession();
-
-    if(result.active===true){
-
-      // Active accounts go back to the main AQX Identity page.
-      location.replace(CONFIG.LOGIN_URL);
-      return;
-    }
-
-    if(result.restricted===true){
-      await renderRestriction(result.restriction);
-      return;
-    }
-
-    throw new Error("UNKNOWN_SESSION_STATE");
-
-  }catch(error){
-
-    console.error("AQX Account Status:",error);
-
-    setLoading(false);
-
-    if(error.message==="AUTH_REQUIRED" ||
-       error.message==="INVALID_SESSION"){
-
-      show("loginRequired");
-      return;
-    }
-
-    $("fatalText").textContent=
-      error.message==="EMAIL_NOT_VERIFIED"
-        ?"يجب تأكيد البريد الإلكتروني قبل بدء جلسة AQX."
-        :"تعذر التحقق من حالة الحساب. حاول مرة أخرى.";
-
-    show("fatalError");
+function initialize(){
+  // Public preview mode: this page must render without creating,
+  // reading, refreshing, or requiring any authentication session.
+  const paidView=new URLSearchParams(location.search).get("view")==="paid";
+  $("statusIcon").textContent=paidView?"$":"↻";
+  $("statusTitle").textContent=paidView?"انتهت فترة السماح":"حسابك في فترة السماح";
+  $("statusBadge").textContent=paidView?"استعادة الحساب متاحة مقابل رسوم":"إعادة التنشيط متاحة";
+  $("statusDescription").textContent="عرض حالة الحساب بدون جلسة دخول. هذه معاينة عامة ولا تعرض بيانات حساب شخصي.";
+  $("statusReason").textContent=paidView
+    ?"بعد انتهاء مهلة السماح المجانية، يمكن طلب استعادة الحساب خلال فترة الانتظار مقابل 2 دولار أمريكي."
+    :"يمكن إعادة تنشيط الحساب مجانًا خلال فترة السماح البالغة 30 يومًا.";
+  $("userId").textContent="لا يُعرض في العرض العام";
+  hide("loading");
+  hide("expiryBox");
+  hide("adminAction");
+  hide("detailsAction");
+  hide("generalAction");
+  hide("loginRequired");
+  hide("fatalError");
+  $("logoutButton").classList.add("hidden");
+  if(paidView){
+    $("paidWaitText").textContent="تُعرض المدة الفعلية بعد التحقق الآمن من الحساب.";
+    show("deletionPaidAction");
+    hide("deletionGraceInfo");
+    hide("selfAction");
+  }else{
+    $("graceRemainingText").textContent="تُعرض الأيام الفعلية بعد التحقق الآمن من الحساب.";
+    $("graceDeadlineText").textContent="يُحدد موعد انتهاء فترة السماح من سجل الحساب.";
+    show("deletionGraceInfo");
+    hide("deletionPaidAction");
+    hide("selfAction");
   }
+  show("notice");
 }
-
 initialize();
 
 </script>
