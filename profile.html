@@ -44,7 +44,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
    <div class="field"><label for="last_name">اسم العائلة</label><input id="last_name" maxlength="100"></div>
    <div class="field"><label for="gender">النوع</label><select id="gender"><option value="">اختر</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="other">آخر</option></select></div>
    <div class="field"><label for="date_of_birth">تاريخ الميلاد</label><input id="date_of_birth" type="date"></div>
-   <div class="field"><label for="age">العمر — يُحسب تلقائيًا</label><input id="age" readonly placeholder="يُحسب من تاريخ الميلاد"></div>
+   <div class="field"><label for="age">العمر</label><input id="age" readonly placeholder="يُحسب من تاريخ الميلاد"></div>
    <div class="field"><label for="marital_status">الحالة الاجتماعية</label><select id="marital_status"><option value="">اختر</option><option value="single">أعزب / عزباء</option><option value="married">متزوج / متزوجة</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option><option value="separated">منفصل / منفصلة</option></select></div>
   </div></section>
   <section class="subpanel" data-panel="contact"><div class="grid">
@@ -116,7 +116,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
   <div id="public-status" class="status" role="status"></div><div class="hint" id="public-updated"></div>
  </form>
 </section>
-<footer>AQX · الملف الشخصي والملف العام · كل ملف له نسبة اكتمال مستقلة</footer>
+<footer>خصوصيتك أولوية لدى AQX؛ نحافظ على بياناتك الشخصية ولا نعرضها للعامة أو نشاركها، حتى بموافقتك.</footer>
 </main>
 <div class="modal" id="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-title"><div class="modal-card"><div style="font-size:42px">🎉</div><h2 id="reward-title">أحسنت! اكتمل ملفك الشخصي</h2><p id="reward-message">شكرًا لك على استكمال بياناتك. تمت إضافة مكافأتك إلى رصيدك.</p><div class="coin" id="reward-coin">0.00000000 قرماني كوين</div><div class="hint" id="reward-points"></div><button class="btn primary" type="button" id="close-reward">متابعة</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
