@@ -1,58 +1,250 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="aqx-session-pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071426">
+<meta name="theme-color" content="#f7f5fb">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="واجهة الملف الشخصي لعرض وتجهيز معلومات التعريف والاسم الظاهر والنبذة والصورة العامة. لا يتم تحميل أو حفظ بيانات حساب حقيقية في هذه النسخة المستقلة.">
+<meta name="description" content="الملف الشخصي الموحد لحساب AQX وبياناته المحفوظة في قاعدة البيانات.">
 <title>الملف الشخصي | AQX</title>
 <link rel="stylesheet" href="aqx-menu-pages.css">
 <style>
-:root{color-scheme:dark;--pbg:#071426;--ppanel:#10243b;--pline:#29415e;--ptxt:#edf4ff;--pmuted:#a9bad0;--pblue:#55a7ff;--pgold:#f4c66a}
-body{margin:0;background:radial-gradient(ellipse at top right,#102a49 0,transparent 38%),var(--pbg);color:var(--ptxt);font-family:Tahoma,Arial,sans-serif}
-.page{width:min(1060px,calc(100% - 28px));margin:24px auto 50px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#2d8fff,#1550a0);font-weight:900}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--pline);background:#142b45;color:var(--ptxt);padding:10px 14px;border-radius:11px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:#176bc0;border-color:#287ed0}.btn:disabled{opacity:.5;cursor:not-allowed}
-.hero,.panel{background:linear-gradient(160deg,rgba(16,36,62,.97),rgba(10,26,46,.97));border:1px solid var(--pline);border-radius:18px;padding:20px;margin-bottom:14px}
-.eyebrow{font-size:11px;color:var(--pblue);font-weight:800;letter-spacing:1px}.hero h1{font-size:clamp(24px,5vw,34px);margin:8px 0}.hero p,.panel p{color:var(--pmuted);line-height:1.9;margin:6px 0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:13px;color:#d5e2f1}.field input,.field textarea,.field select{width:100%;box-sizing:border-box;border:1px solid var(--pline);background:#081a2d;color:var(--ptxt);border-radius:10px;padding:12px;font:inherit}.field textarea{min-height:100px;resize:vertical}.field small,.muted{font-size:12px;color:var(--pmuted)}.full{grid-column:1/-1}
-.notice{border:1px solid #8a6b2d;background:#3a2d16;color:#ffe4a3;padding:13px 15px;border-radius:12px;line-height:1.8;margin:14px 0}
-.status{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#102b42;color:#bfe1ff}.status.show{display:block}
-.pill{display:inline-block;border:1px solid var(--pline);border-radius:99px;padding:5px 10px;font-size:11px;color:#d5e2f1}
-.item{padding:14px;border:1px solid var(--pline);background:#0b1d31;border-radius:13px;margin:9px 0}.item h3{margin:0 0 7px;font-size:16px}.item p{font-size:13px;margin:4px 0}
-.rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.preview{max-width:100%;max-height:230px;object-fit:contain;border-radius:12px;border:1px solid var(--pline);margin-top:10px}
-.checkrow{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--pline);border-radius:12px;margin:9px 0;background:#0b1d31}.checkrow input{margin-top:4px}
-footer{text-align:center;color:#8197b3;font-size:11px;padding:18px}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.page{width:min(100% - 20px,1060px)}.hero,.panel{padding:16px}}
+:root{color-scheme:light;--ink:#20223a;--muted:#74758d;--line:#e7e2ef;--panel:#fff;--purple:#7250b7;--blue:#5a9bd8;--gold:#c69a50;--bg:#f7f5fb;--good:#18794e;--bad:#b54747}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e8e0f7 0,transparent 38%),radial-gradient(ellipse at 0 25%,#e4f1fb 0,transparent 35%),var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.page{width:min(1180px,calc(100% - 28px));margin:24px auto 55px}.topbar,.brand,.actions,.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,#8b65cb,#4f9ed3);color:white;font-weight:900;box-shadow:0 8px 22px #7557aa30}.muted,small{color:var(--muted)}.muted{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}
+.hero,.panel{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 12px 34px #43335b0b}.hero{background:linear-gradient(115deg,#fff,#f3effb 58%,#edf7fc)}.eyebrow{font-size:11px;color:var(--purple);font-weight:800;letter-spacing:.7px}.hero h1{margin:8px 0;font-size:clamp(24px,4vw,34px)}.hero p,.panel p{line-height:1.85;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#5d5870;border-radius:999px;padding:10px 15px;cursor:pointer;font-weight:700}.tab.active{background:#eee7f8;border-color:#cdbce6;color:#583b91}
+.section{display:none}.section.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:13px;font-weight:700;color:#55536b}.field input,.field textarea,.field select{width:100%;min-width:0;border:1px solid #ded8e9;background:#fff;color:var(--ink);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9878ca;box-shadow:0 0 0 3px #8a6bc51a}.field textarea{min-height:94px;resize:vertical}.full{grid-column:1/-1}.check{display:flex;align-items:center;gap:9px;margin:10px 0;color:#55536b;font-size:13px}.check input{width:18px;height:18px;accent-color:var(--purple)}
+.actions{justify-content:flex-start;margin-top:15px}.notice{background:#f7f2e7;border:1px solid #ead9b7;color:#735b2c;border-radius:12px;padding:12px 14px;line-height:1.8;font-size:13px;margin:12px 0}.status{display:none;padding:12px;border-radius:11px;margin-top:12px;line-height:1.7;font-size:13px}.status.show{display:block}.status.ok{background:#eaf7ef;color:#17663f}.status.err{background:#fff0ef;color:#9a3333}.status.info{background:#edf5fb;color:#315e83}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kv-item,.record{background:#fbfaff;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.kv-item span{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.kv-item strong{display:block;font-size:14px;overflow-wrap:anywhere}.record{margin:10px 0}.record h3{font-size:15px;margin:0 0 9px}.record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.record-grid div{font-size:12px;line-height:1.65;overflow-wrap:anywhere}.record-grid b{color:#66617b}.empty{padding:18px;text-align:center;border:1px dashed #d8d0e5;border-radius:13px;color:var(--muted);background:#fcfbfe}
+footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}
+html.aqx-session-pending body{visibility:hidden}
+@media(max-width:700px){.grid,.kv,.record-grid{grid-template-columns:1fr}.page{width:calc(100% - 18px)}.hero,.panel{padding:15px}.topbar{align-items:flex-start}}
 </style>
 </head>
 <body>
-<div class="page">
+<main class="page">
 <header class="topbar">
- <div class="brand"><div class="brand-mark">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">صفحة مستقلة متاحة دون جلسة</div></div></div>
- <div class="actions"><a class="btn" href="dashboard-aqx.html">لوحة التحكم</a><a class="btn" href="login.html">صفحة الدخول</a></div>
+ <div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">بياناتك المحفوظة في قاعدة البيانات</div></div></div>
+ <div class="actions"><a class="btn" href="dashboard-aqx.html">العودة إلى لوحة التحكم</a></div>
 </header>
-<section class="hero"><div class="eyebrow">AQX PERSONAL AREA · 🪪</div><h1>🪪 الملف الشخصي</h1><p>واجهة الملف الشخصي لعرض وتجهيز معلومات التعريف والاسم الظاهر والنبذة والصورة العامة. لا يتم تحميل أو حفظ بيانات حساب حقيقية في هذه النسخة المستقلة.</p></section>
-<div class="grid">
-<section class="panel"><h2>معلومات التعريف</h2>
-<div class="field"><label for="full-name">الاسم</label><input id="full-name" maxlength="120" placeholder="اكتب الاسم المراد عرضه"></div>
-<div class="field"><label for="display-name">اسم العرض</label><input id="display-name" maxlength="60" placeholder="الاسم الذي يظهر للآخرين"></div>
-<div class="field"><label for="profile-title">العنوان أو الصفة</label><input id="profile-title" maxlength="100" placeholder="مثال: مصمم، مطور، صاحب مشروع"></div>
-<div class="field"><label for="bio">نبذة تعريفية</label><textarea id="bio" maxlength="1000" placeholder="اكتب نبذة مختصرة عنك"></textarea><small>حتى 1000 حرف.</small></div>
+<section class="hero"><div class="eyebrow">AQX ACCOUNT · PERSONAL PROFILE</div><h1>🪪 الملف الشخصي</h1><p>يعرض هذا الملف بيانات حسابك وبياناتك الشخصية والعامة والاجتماعية والشخصيات المسجلة، ويحمّلها مباشرة من قاعدة بيانات AQX. لا يتم إنشاء جلسة جديدة؛ الصفحة تستخدم جلسة AQX المركزية القائمة.</p></section>
+
+<nav class="tabs" aria-label="أقسام الملف الشخصي">
+ <button class="tab active" data-tab="account">الحساب</button>
+ <button class="tab" data-tab="personal">البيانات الشخصية</button>
+ <button class="tab" data-tab="public">الملف العام</button>
+ <button class="tab" data-tab="family">الأسرة والمعالون</button>
+ <button class="tab" data-tab="personas">شخصياتي</button>
+ <button class="tab" data-tab="documents">المستندات</button>
+</nav>
+
+<section class="section active" id="section-account">
+ <div class="panel"><div class="rowline"><h2>بيانات حساب AQX</h2><span class="muted">قراءة من aqx_my_profile</span></div><div id="account-data" class="kv"><div class="empty">جارٍ تحميل بيانات الحساب…</div></div></div>
+ <div class="panel"><h2>حالة المكونات المرتبطة</h2><div id="module-data" class="kv"><div class="empty">جارٍ الفحص…</div></div></div>
+ <div class="notice">معرّف AQX والبريد الأساسي وبيانات إنشاء الحساب تأتي من سجل الهوية. تعديل البريد أو معرّف الحساب لا يتم من هذه الصفحة حتى لا يتجاوز مسار الهوية المركزي.</div>
 </section>
-<section class="panel"><h2>معلومات العرض</h2>
-<div class="field"><label for="country">الدولة</label><input id="country" maxlength="80" placeholder="الدولة"></div>
-<div class="field"><label for="city">المدينة</label><input id="city" maxlength="80" placeholder="المدينة"></div>
-<div class="field"><label for="website">الموقع أو رابط الأعمال</label><input id="website" type="url" maxlength="300" placeholder="https://"></div>
-<div class="field"><label for="visibility">ظهور الملف الشخصي</label><select id="visibility"><option value="private">خاص</option><option value="limited">محدود</option><option value="public">عام</option></select></div>
-<div class="notice">اختيار مستوى الظهور هنا للمعاينة فقط؛ لن يتم تطبيق إعداد خصوصية أو نشر ملف فعلي.</div>
+
+<section class="section" id="section-personal">
+ <form class="panel" id="personal-form">
+  <div class="rowline"><h2>البيانات الشخصية</h2><span class="muted">aqx_user_profile_details</span></div>
+  <div class="grid">
+   <div class="field"><label for="first_name">الاسم الأول</label><input id="first_name" maxlength="100"></div>
+   <div class="field"><label for="last_name">اسم العائلة</label><input id="last_name" maxlength="100"></div>
+   <div class="field"><label for="display_name">اسم العرض</label><input id="display_name" maxlength="120"></div>
+   <div class="field"><label for="date_of_birth">تاريخ الميلاد</label><input id="date_of_birth" type="date"></div>
+   <div class="field"><label for="gender">النوع</label><select id="gender"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="other">آخر</option></select></div>
+   <div class="field"><label for="marital_status">الحالة الاجتماعية</label><select id="marital_status"><option value="">غير محدد</option><option value="single">أعزب / عزباء</option><option value="married">متزوج / متزوجة</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option></select></div>
+   <div class="field"><label for="locale">لغة الحساب</label><input id="locale" maxlength="20"></div>
+   <div class="field"><label for="timezone">المنطقة الزمنية</label><input id="timezone" maxlength="80"></div>
+   <div class="field"><label for="website">الموقع الشخصي</label><input id="website" type="url" maxlength="300" placeholder="https://"></div>
+   <div class="field"><label for="avatar_path">مسار الصورة الشخصية المسجل</label><input id="avatar_path" maxlength="500"></div>
+   <div class="field"><label for="cover_path">مسار صورة الغلاف المسجل</label><input id="cover_path" maxlength="500"></div>
+   <div class="field full"><label for="bio">نبذة تعريفية</label><textarea id="bio" maxlength="2000"></textarea></div>
+  </div>
+  <div class="muted" id="personal-updated"></div>
+  <div class="actions"><button class="btn primary" type="submit" id="save-personal">حفظ البيانات الشخصية</button></div>
+  <div class="status" id="personal-status" role="status" aria-live="polite"></div>
+ </form>
 </section>
-</div>
-<section class="panel"><div class="rowline"><h2>معاينة بيانات الملف</h2><button class="btn primary" id="preview-profile" type="button">تحديث المعاينة</button></div><div id="profile-preview" class="item"><p>أدخل المعلومات ثم اختر تحديث المعاينة.</p></div><div id="profile-status" class="status" role="status" aria-live="polite"></div></section>
-<footer>AQX · هذه الصفحة لا تنشئ جلسة ولا تقرأ بيانات حساب خاصة ولا ترسل بيانات إلى خادم.</footer>
-</div>
-<script>document.getElementById("preview-profile").addEventListener("click",()=>{const val=id=>document.getElementById(id).value.trim();const safe=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const data=[["الاسم",val("full-name")],["اسم العرض",val("display-name")],["الصفة",val("profile-title")],["النبذة",val("bio")],["الدولة",val("country")],["المدينة",val("city")],["الرابط",val("website")],["الظهور",document.getElementById("visibility").selectedOptions[0].textContent]];document.getElementById("profile-preview").innerHTML=data.map(([k,v])=>"<p><b>"+k+":</b> "+(safe(v)||"—")+"</p>").join("");const s=document.getElementById("profile-status");s.textContent="تم تحديث المعاينة داخل هذه الصفحة فقط. لم يتم حفظ أي بيانات أو إرسالها.";s.className="status show";});</script>
-</body></html>
+
+<section class="section" id="section-public">
+ <form class="panel" id="public-form">
+  <div class="rowline"><h2>الملف الشخصي العام</h2><span class="muted">aqx_public_profiles</span></div>
+  <div class="grid">
+   <div class="field"><label for="pub_slug">رابط الملف (slug)</label><input id="pub_slug" maxlength="120"></div>
+   <div class="field"><label for="pub_display_name">اسم العرض العام</label><input id="pub_display_name" maxlength="120"></div>
+   <div class="field"><label for="headline">العنوان التعريفي</label><input id="headline" maxlength="180"></div>
+   <div class="field"><label for="organization_name">المؤسسة أو جهة العمل</label><input id="organization_name" maxlength="180"></div>
+   <div class="field"><label for="location_label">وصف الموقع</label><input id="location_label" maxlength="180"></div>
+   <div class="field"><label for="country_code">رمز الدولة</label><input id="country_code" maxlength="2" placeholder="EG"></div>
+   <div class="field"><label for="pub_city">المدينة</label><input id="pub_city" maxlength="100"></div>
+   <div class="field"><label for="pub_website">الموقع الإلكتروني</label><input id="pub_website" type="url" maxlength="300"></div>
+   <div class="field"><label for="pub_locale">لغة الملف</label><input id="pub_locale" maxlength="20"></div>
+   <div class="field"><label for="visibility">مستوى الظهور</label><select id="visibility"><option value="private">خاص</option><option value="unlisted">غير مدرج</option><option value="public">عام</option></select></div>
+   <div class="field"><label for="avatar_public">مسار الصورة الشخصية</label><input id="avatar_public" maxlength="500"></div>
+   <div class="field"><label for="cover_public">مسار صورة الغلاف</label><input id="cover_public" maxlength="500"></div>
+   <div class="field full"><label for="pub_bio">النبذة العامة</label><textarea id="pub_bio" maxlength="3000"></textarea></div>
+   <div class="field"><label for="interests">الاهتمامات (افصل بينها بفاصلة)</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
+   <div class="field"><label for="languages">اللغات (افصل بينها بفاصلة)</label><textarea id="languages" placeholder="ar, en"></textarea></div>
+   <div class="field"><label for="social_links">روابط التواصل الاجتماعي (JSON)</label><textarea id="social_links" spellcheck="false">{}</textarea></div>
+   <div class="field"><label for="featured_links">الروابط المميزة (JSON)</label><textarea id="featured_links" spellcheck="false">[]</textarea></div>
+  </div>
+  <label class="check"><input id="allow_followers" type="checkbox"> السماح بالمتابعة</label>
+  <label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
+  <div class="muted" id="public-updated"></div>
+  <div class="actions"><button class="btn primary" type="submit" id="save-public">حفظ الملف العام</button></div>
+  <div class="status" id="public-status" role="status" aria-live="polite"></div>
+ </form>
+</section>
+
+<section class="section" id="section-family">
+ <div class="panel"><div class="rowline"><h2>الأسرة والمعالون</h2><span class="muted">aqx_social_dependents</span></div><div id="dependents-list"><div class="empty">جارٍ التحميل…</div></div></div>
+ <form class="panel" id="dependent-form">
+  <h3>إضافة فرد إلى سجل المعالين</h3>
+  <div class="grid">
+   <div class="field"><label for="dep_relationship">صلة القرابة</label><select id="dep_relationship" required><option value="">اختر</option><option value="spouse">زوج / زوجة</option><option value="son">ابن</option><option value="daughter">ابنة</option><option value="father">أب</option><option value="mother">أم</option><option value="brother">أخ</option><option value="sister">أخت</option><option value="other">أخرى</option></select></div>
+   <div class="field"><label for="dep_sex">النوع</label><select id="dep_sex"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+   <div class="field"><label for="dep_age">العمر بالسنوات</label><input id="dep_age" type="number" min="0" max="125"></div>
+   <div class="field"><label>الحالة الصحية</label><label class="check"><input id="dep_chronic" type="checkbox"> توجد حالة مرض مزمن</label></div>
+  </div>
+  <div class="actions"><button class="btn primary" type="submit">إضافة المعال</button></div>
+  <div class="status" id="family-status" role="status" aria-live="polite"></div>
+ </form>
+ <div class="notice">هذا السجل يعرض فقط بيانات المعالين المسجلة في الجدول الاجتماعي. الملف الصحي التفصيلي منفصل ولا يتم دمجه هنا.</div>
+</section>
+
+<section class="section" id="section-personas">
+ <div class="panel"><div class="rowline"><h2>شخصياتي المهنية والكتابية</h2><span class="muted">aqx_personas</span></div><div id="personas-list"><div class="empty">جارٍ التحميل…</div></div></div>
+</section>
+
+<section class="section" id="section-documents">
+ <div class="panel"><div class="rowline"><h2>المستندات المسجلة</h2><span class="muted">عرض آمن للبيانات الوصفية فقط</span></div><div id="documents-list"><div class="empty">جارٍ التحميل…</div></div></div>
+ <div class="notice">لا تعرض الصفحة صور المستندات أو أرقام الهوية أو البيانات القانونية المشفرة. هذه المعلومات تخضع لمسار تحقق آمن مستقل. لا يتم تجاوز حماية محرك الملف الخاص.</div>
+</section>
+
+<footer>AQX · الملف الشخصي الموحد · البيانات تُحمّل من قاعدة البيانات وفق صلاحيات الحساب الحالي</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="aqx-central-session-guard.js"></script>
+<script>
+(() => {
+"use strict";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const API=URL+"/functions/v1/aqx-identity";
+const PRIVATE_API=URL+"/functions/v1/aqx-profile-private";
+const SESSION_KEY="aqx_session_token";
+const $=id=>document.getElementById(id);
+const value=id=>$(id).value.trim();
+const setStatus=(id,message,type)=>{const el=$(id);el.textContent=message;el.className="status show "+type;};
+const clearStatus=id=>{$(id).textContent="";$(id).className="status";};
+const text=(v)=>v===null||v===undefined||v===""?"—":String(v);
+const labelMap={male:"ذكر",female:"أنثى",other:"آخر",single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",private:"خاص",unlisted:"غير مدرج",public:"عام",spouse:"زوج / زوجة",son:"ابن",daughter:"ابنة",father:"أب",mother:"أم",brother:"أخ",sister:"أخت",other:"أخرى",active:"نشط",pending:"قيد المراجعة",verified:"تم التحقق",rejected:"مرفوض"};
+const display=v=>labelMap[v]||text(v);
+function addKV(container,key,val){const box=document.createElement("div");box.className="kv-item";const k=document.createElement("span");k.textContent=key;const v=document.createElement("strong");v.textContent=text(val);box.append(k,v);container.appendChild(box);}
+function addEmpty(container,message){const el=document.createElement("div");el.className="empty";el.textContent=message;container.replaceChildren(el);}
+function addRecord(container,title,entries){const card=document.createElement("article");card.className="record";const h=document.createElement("h3");h.textContent=title;card.appendChild(h);const grid=document.createElement("div");grid.className="record-grid";entries.forEach(([k,v])=>{const d=document.createElement("div");const b=document.createElement("b");b.textContent=k+": ";const s=document.createElement("span");s.textContent=text(v);d.append(b,s);grid.appendChild(d);});card.appendChild(grid);container.appendChild(card);}
+function parseJSON(id,fallback){try{return JSON.parse(value(id)||fallback);}catch(_){throw new Error("راجع تنسيق JSON في الحقل: "+id);}}
+function splitList(id){return value(id).split(",").map(x=>x.trim()).filter(Boolean);}
+let client,user,core={},personal={},pub={},dependents=[];
+async function initialize(){
+ if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الاتصال بقاعدة البيانات.");
+ client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+ const {data:{session},error}=await client.auth.getSession();
+ if(error||!session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+ const aqxToken=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+ if(aqxToken.length<20)throw new Error("رمز جلسة AQX المركزية غير موجود.");
+ const check=await fetch(API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":aqxToken},body:"{}",cache:"no-store",credentials:"omit"});
+ const checked=await check.json().catch(()=>({}));
+ if(!check.ok||checked.valid!==true)throw new Error("انتهت صلاحية جلسة AQX. سجّل الدخول مرة أخرى.");
+ user=session.user;
+ await loadAll(session,aqxToken);
+}
+async function loadAll(session,aqxToken){
+ const results=await Promise.all([
+  client.rpc("aqx_my_profile"),
+  client.from("aqx_user_profile_details").select("*").eq("user_id",user.id).maybeSingle(),
+  client.from("aqx_public_profiles").select("*").eq("user_id",user.id).maybeSingle(),
+  client.from("aqx_social_profiles").select("user_id,aqx_id,created_at,updated_at").eq("user_id",user.id).maybeSingle(),
+  client.from("aqx_social_dependents").select("*").eq("social_user_id",user.id).order("created_at",{ascending:true}),
+  client.from("aqx_personas").select("*").eq("user_id",user.id).order("sort_order",{ascending:true}),
+  fetch(PRIVATE_API+"/documents",{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store",credentials:"omit"})
+ ]);
+ const [rCore,rPersonal,rPublic,rSocial,rDeps,rPersonas,docsResponse]=results;
+ for(const [name,result] of [["بيانات الحساب",rCore],["البيانات الشخصية",rPersonal],["الملف العام",rPublic],["السجل الاجتماعي",rSocial],["المعالون",rDeps],["الشخصيات",rPersonas]])if(result.error)throw new Error("تعذر تحميل "+name+": "+result.error.message);
+ core=Array.isArray(rCore.data)?(rCore.data[0]||{}):(rCore.data||{});
+ personal=rPersonal.data||{};pub=rPublic.data||{};dependents=rDeps.data||[];
+ renderAccount(rSocial.data);
+ fillPersonal();fillPublic();renderDependents();renderPersonas(rPersonas.data||[]);
+ let docs={};if(docsResponse.ok)docs=await docsResponse.json().catch(()=>({}));renderDocuments(docs.documents||[]);
+}
+function renderAccount(social){
+ const c=$("account-data");c.replaceChildren();
+ [["معرّف AQX",core.aqx_id],["البريد الأساسي",core.primary_email],["تاريخ إنشاء الحساب",core.created_at?new Date(core.created_at).toLocaleString("ar-EG"):""],["بريد الاسترداد",core.recovery_email],["تأكيد بريد الاسترداد",core.recovery_email_verified_at?"مؤكد":"غير مؤكد / غير مسجل"]].forEach(([k,v])=>addKV(c,k,v));
+ const m=$("module-data");m.replaceChildren();
+ [["تفاصيل الملف الشخصي",personal.user_id?"مسجل":"لا يوجد سجل"],["الملف العام",pub.user_id?"مسجل":"لا يوجد سجل"],["الملف الاجتماعي",social?.user_id?"مسجل":"لا يوجد سجل"],["عدد المعالين",dependents.length],["عدد الشخصيات",document.querySelectorAll("#personas-list .record").length]].forEach(([k,v])=>addKV(m,k,v));
+}
+function fillPersonal(){
+ const fields=["first_name","last_name","display_name","bio","website","locale","timezone","avatar_path","cover_path","marital_status","date_of_birth","gender"];
+ fields.forEach(k=>{if($(k))$(k).value=personal[k]??"";});
+ $("personal-updated").textContent=personal.updated_at?"آخر تحديث: "+new Date(personal.updated_at).toLocaleString("ar-EG"):"";
+}
+function fillPublic(){
+ const map={pub_slug:"slug",pub_display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",pub_city:"city",pub_website:"website",pub_locale:"locale",visibility:"visibility",avatar_public:"avatar_path",cover_public:"cover_path",pub_bio:"bio"};
+ Object.entries(map).forEach(([id,key])=>$(id).value=pub[key]??"");
+ $("interests").value=Array.isArray(pub.interests)?pub.interests.join(", "):"";
+ $("languages").value=Array.isArray(pub.languages)?pub.languages.join(", "):"";
+ $("social_links").value=JSON.stringify(pub.social_links||{},null,2);
+ $("featured_links").value=JSON.stringify(pub.featured_links||[],null,2);
+ $("allow_followers").checked=pub.allow_followers!==false;$("allow_messages").checked=pub.allow_messages===true;
+ $("public-updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";
+}
+function renderDependents(){
+ const root=$("dependents-list");root.replaceChildren();
+ if(!dependents.length){addEmpty(root,"لا توجد سجلات معالين محفوظة لهذا الحساب.");return;}
+ dependents.forEach(d=>{const card=document.createElement("article");card.className="record";const title=document.createElement("h3");title.textContent=display(d.relationship);card.appendChild(title);const grid=document.createElement("div");grid.className="record-grid";
+ [["النوع",display(d.sex)],["العمر",d.age_years],["مرض مزمن",d.has_chronic_illness===null?"غير محدد":d.has_chronic_illness?"نعم":"لا"],["آخر تحديث",d.updated_at?new Date(d.updated_at).toLocaleString("ar-EG"):""]].forEach(([k,v])=>{const x=document.createElement("div");x.textContent=k+": "+text(v);grid.appendChild(x);});
+ card.appendChild(grid);const btn=document.createElement("button");btn.type="button";btn.className="btn";btn.textContent="حذف السجل";btn.addEventListener("click",()=>deleteDependent(d.id));card.appendChild(btn);root.appendChild(card);});
+}
+async function renderPersonas(rows){
+ const root=$("personas-list");root.replaceChildren();if(!rows.length){addEmpty(root,"لا توجد شخصيات مهنية أو كتابية مسجلة لهذا الحساب.");return;}
+ rows.forEach(p=>{const entries=[["الفئة",p.category_key],["الرابط",p.slug],["الاسم الظاهر",p.display_name],["الاسم المستعار",p.pen_name],["المسمى المهني",p.professional_title],["العنوان",p.headline],["النبذة",p.bio],["الدولة",p.country_code],["المدينة",p.city],["لغة الشخصية",p.locale],["الظهور",display(p.visibility)],["الحالة",display(p.status)],["التخصصات",Array.isArray(p.writing_specialties)?p.writing_specialties.join("، "):""],["موضوعات الكتابة",Array.isArray(p.writing_topics)?p.writing_topics.join("، "):""],["لغات الكتابة",Array.isArray(p.writing_languages)?p.writing_languages.join("، "):""],["البريد العام",p.public_contact_email],["روابط التواصل",JSON.stringify(p.social_links||{})],["السماح بالتواصل",p.contact_enabled?"نعم":"لا"],["السماح بالتعليقات",p.comments_enabled?"نعم":"لا"],["سنوات الخبرة",p.years_experience],["البيانات الإضافية",JSON.stringify(p.metadata||{})],["تاريخ الإنشاء",p.created_at?new Date(p.created_at).toLocaleString("ar-EG"):""],["آخر تحديث",p.updated_at?new Date(p.updated_at).toLocaleString("ar-EG"):""]];
+ addRecord(root,p.display_name||p.category_key,entries);});
+}
+function renderDocuments(rows){
+ const root=$("documents-list");root.replaceChildren();if(!rows.length){addEmpty(root,"لا توجد مستندات مسجلة في سجل المستندات.");return;}
+ rows.forEach(d=>addRecord(root,d.document_type,[["الحالة",display(d.verification_status)],["تاريخ الإضافة",d.created_at?new Date(d.created_at).toLocaleString("ar-EG"):""],["تاريخ الإصدار",d.issued_at],["تاريخ الانتهاء",d.expires_at],["تاريخ التحقق",d.verified_at],["المرفق","لا يتم عرض المرفق من صفحة الملف الشخصي"]]));}
+$("personal-form").addEventListener("submit",async e=>{
+ e.preventDefault();clearStatus("personal-status");const btn=$("save-personal");btn.disabled=true;
+ try{
+  const payload={user_id:user.id,aqx_id:core.aqx_id,first_name:value("first_name")||null,last_name:value("last_name")||null,display_name:value("display_name")||null,date_of_birth:value("date_of_birth")||null,gender:value("gender")||null,marital_status:value("marital_status")||null,bio:value("bio")||null,website:value("website")||null,locale:value("locale")||"ar",timezone:value("timezone")||"Africa/Cairo",avatar_path:value("avatar_path")||null,cover_path:value("cover_path")||null};
+  const {error}=await client.from("aqx_user_profile_details").upsert(payload,{onConflict:"user_id"});if(error)throw error;
+  personal={...personal,...payload};$("personal-updated").textContent="تم الحفظ الآن.";setStatus("personal-status","تم حفظ البيانات الشخصية في قاعدة بيانات AQX بنجاح.","ok");
+ }catch(err){setStatus("personal-status","تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err");}finally{btn.disabled=false;}
+});
+$("public-form").addEventListener("submit",async e=>{
+ e.preventDefault();clearStatus("public-status");const btn=$("save-public");btn.disabled=true;
+ try{
+  const payload={display_name:value("pub_display_name")||null,slug:value("pub_slug")||String(core.aqx_id||user.id).toLowerCase().replace(/[^a-z0-9-]/g,"-"),headline:value("headline")||null,organization_name:value("organization_name")||null,location_label:value("location_label")||null,country_code:value("country_code").toUpperCase()||null,city:value("pub_city")||null,website:value("pub_website")||null,locale:value("pub_locale")||"ar",visibility:value("visibility")||"private",avatar_path:value("avatar_public")||null,cover_path:value("cover_public")||null,bio:value("pub_bio")||null,interests:splitList("interests"),languages:splitList("languages"),social_links:parseJSON("social_links","{}"),featured_links:parseJSON("featured_links","[]"),allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked};
+  let result=await client.from("aqx_public_profiles").update(payload).eq("user_id",user.id).select("user_id");
+  if(result.error)throw result.error;
+  if(!result.data?.length){const insert={...payload,user_id:user.id,aqx_id:core.aqx_id,visibility:"private"};const created=await client.from("aqx_public_profiles").insert(insert);if(created.error)throw created.error;}
+  pub={...pub,...payload};$("public-updated").textContent="تم الحفظ الآن.";setStatus("public-status","تم حفظ إعدادات الملف العام. مستوى الظهور يطبق وفق سياسات AQX.","ok");
+ }catch(err){setStatus("public-status","تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err");}finally{btn.disabled=false;}
+});
+$("dependent-form").addEventListener("submit",async e=>{
+ e.preventDefault();clearStatus("family-status");
+ try{const age=value("dep_age");const payload={social_user_id:user.id,relationship:value("dep_relationship"),sex:value("dep_sex")||null,age_years:age===""?null:Number(age),has_chronic_illness:$("dep_chronic").checked};
+ const {data,error}=await client.from("aqx_social_dependents").insert(payload).select("*").single();if(error)throw error;dependents.push(data);renderDependents();$("dependent-form").reset();setStatus("family-status","تمت إضافة سجل المعال إلى قاعدة البيانات.","ok");
+ }catch(err){setStatus("family-status","تعذر الإضافة: "+(err.message||"خطأ غير معروف"),"err");}
+});
+async function deleteDependent(id){if(!confirm("تأكيد حذف سجل المعال؟"))return;try{const {error}=await client.from("aqx_social_dependents").delete().eq("id",id).eq("social_user_id",user.id);if(error)throw error;dependents=dependents.filter(x=>x.id!==id);renderDependents();setStatus("family-status","تم حذف السجل.","ok");}catch(err){setStatus("family-status","تعذر الحذف: "+(err.message||"خطأ غير معروف"),"err");}}
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="section-"+btn.dataset.tab));}));
+initialize().then(()=>{document.documentElement.classList.remove("aqx-session-pending");}).catch(err=>{console.error("AQX profile:",err);document.documentElement.classList.remove("aqx-session-pending");document.querySelector(".page").innerHTML="<section class='panel'><h1>تعذر تحميل الملف الشخصي</h1><p>"+String(err.message||err).replace(/[&<>]/g,"")+"</p><a class='btn' href='login.html'>تسجيل الدخول</a></section>";});
+})();
+</script>
+</body>
+</html>
