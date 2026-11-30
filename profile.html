@@ -50,18 +50,18 @@ html.aqx-session-pending body{visibility:hidden}
  <form class="panel" id="personal-form">
   <div class="rowline"><h2>البيانات الشخصية</h2><span class="muted">aqx_user_profile_details</span></div>
   <div class="grid">
-   <div class="field"><label for="first_name">الاسم الأول</label><input id="first_name" maxlength="100"></div>
-   <div class="field"><label for="last_name">اسم العائلة</label><input id="last_name" maxlength="100"></div>
-   <div class="field"><label for="display_name">اسم العرض</label><input id="display_name" maxlength="120"></div>
+   <div class="field"><label for="first_name">الاسم الأول</label><input id="first_name" maxlength="80"></div>
+   <div class="field"><label for="last_name">اسم العائلة</label><input id="last_name" maxlength="80"></div>
+   <div class="field"><label for="display_name">اسم العرض</label><input id="display_name" maxlength="80"></div>
    <div class="field"><label for="date_of_birth">تاريخ الميلاد</label><input id="date_of_birth" type="date"></div>
    <div class="field"><label for="gender">النوع</label><select id="gender"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="other">آخر</option></select></div>
-   <div class="field"><label for="marital_status">الحالة الاجتماعية</label><select id="marital_status"><option value="">غير محدد</option><option value="single">أعزب / عزباء</option><option value="married">متزوج / متزوجة</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option></select></div>
+   <div class="field"><label for="marital_status">الحالة الاجتماعية</label><select id="marital_status"><option value="">غير محدد</option><option value="single">أعزب / عزباء</option><option value="married">متزوج / متزوجة</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option><option value="separated">منفصل / منفصلة</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></div>
    <div class="field"><label for="locale">لغة الحساب</label><input id="locale" maxlength="20"></div>
-   <div class="field"><label for="timezone">المنطقة الزمنية</label><input id="timezone" maxlength="80"></div>
+   <div class="field"><label for="timezone">المنطقة الزمنية</label><input id="timezone" maxlength="64"></div>
    <div class="field"><label for="website">الموقع الشخصي</label><input id="website" type="url" maxlength="300" placeholder="https://"></div>
    <div class="field"><label for="avatar_path">مسار الصورة الشخصية المسجل</label><input id="avatar_path" maxlength="500"></div>
    <div class="field"><label for="cover_path">مسار صورة الغلاف المسجل</label><input id="cover_path" maxlength="500"></div>
-   <div class="field full"><label for="bio">نبذة تعريفية</label><textarea id="bio" maxlength="2000"></textarea></div>
+   <div class="field full"><label for="bio">نبذة تعريفية</label><textarea id="bio" maxlength="500"></textarea></div>
   </div>
   <div class="muted" id="personal-updated"></div>
   <div class="actions"><button class="btn primary" type="submit" id="save-personal">حفظ البيانات الشخصية</button></div>
@@ -73,11 +73,11 @@ html.aqx-session-pending body{visibility:hidden}
  <form class="panel" id="public-form">
   <div class="rowline"><h2>الملف الشخصي العام</h2><span class="muted">aqx_public_profiles</span></div>
   <div class="grid">
-   <div class="field"><label for="pub_slug">رابط الملف (slug)</label><input id="pub_slug" maxlength="120"></div>
+   <div class="field"><label for="pub_slug">رابط الملف (slug)</label><input id="pub_slug" maxlength="40" pattern="[a-z0-9][a-z0-9-]{2,39}"></div>
    <div class="field"><label for="pub_display_name">اسم العرض العام</label><input id="pub_display_name" maxlength="120"></div>
-   <div class="field"><label for="headline">العنوان التعريفي</label><input id="headline" maxlength="180"></div>
-   <div class="field"><label for="organization_name">المؤسسة أو جهة العمل</label><input id="organization_name" maxlength="180"></div>
-   <div class="field"><label for="location_label">وصف الموقع</label><input id="location_label" maxlength="180"></div>
+   <div class="field"><label for="headline">العنوان التعريفي</label><input id="headline" maxlength="160"></div>
+   <div class="field"><label for="organization_name">المؤسسة أو جهة العمل</label><input id="organization_name" maxlength="120"></div>
+   <div class="field"><label for="location_label">وصف الموقع</label><input id="location_label" maxlength="120"></div>
    <div class="field"><label for="country_code">رمز الدولة</label><input id="country_code" maxlength="2" placeholder="EG"></div>
    <div class="field"><label for="pub_city">المدينة</label><input id="pub_city" maxlength="100"></div>
    <div class="field"><label for="pub_website">الموقع الإلكتروني</label><input id="pub_website" type="url" maxlength="300"></div>
@@ -85,7 +85,7 @@ html.aqx-session-pending body{visibility:hidden}
    <div class="field"><label for="visibility">مستوى الظهور</label><select id="visibility"><option value="private">خاص</option><option value="unlisted">غير مدرج</option><option value="public">عام</option></select></div>
    <div class="field"><label for="avatar_public">مسار الصورة الشخصية</label><input id="avatar_public" maxlength="500"></div>
    <div class="field"><label for="cover_public">مسار صورة الغلاف</label><input id="cover_public" maxlength="500"></div>
-   <div class="field full"><label for="pub_bio">النبذة العامة</label><textarea id="pub_bio" maxlength="3000"></textarea></div>
+   <div class="field full"><label for="pub_bio">النبذة العامة</label><textarea id="pub_bio" maxlength="500"></textarea></div>
    <div class="field"><label for="interests">الاهتمامات (افصل بينها بفاصلة)</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
    <div class="field"><label for="languages">اللغات (افصل بينها بفاصلة)</label><textarea id="languages" placeholder="ar, en"></textarea></div>
    <div class="field"><label for="social_links">روابط التواصل الاجتماعي (JSON)</label><textarea id="social_links" spellcheck="false">{}</textarea></div>
@@ -106,7 +106,7 @@ html.aqx-session-pending body{visibility:hidden}
   <div class="grid">
    <div class="field"><label for="dep_relationship">صلة القرابة</label><select id="dep_relationship" required><option value="">اختر</option><option value="spouse">زوج / زوجة</option><option value="son">ابن</option><option value="daughter">ابنة</option><option value="father">أب</option><option value="mother">أم</option><option value="brother">أخ</option><option value="sister">أخت</option><option value="other">أخرى</option></select></div>
    <div class="field"><label for="dep_sex">النوع</label><select id="dep_sex"><option value="">غير محدد</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
-   <div class="field"><label for="dep_age">العمر بالسنوات</label><input id="dep_age" type="number" min="0" max="125"></div>
+   <div class="field"><label for="dep_age">العمر بالسنوات</label><input id="dep_age" type="number" min="0" max="120"></div>
    <div class="field"><label>الحالة الصحية</label><label class="check"><input id="dep_chronic" type="checkbox"> توجد حالة مرض مزمن</label></div>
   </div>
   <div class="actions"><button class="btn primary" type="submit">إضافة المعال</button></div>
@@ -220,7 +220,7 @@ function renderDocuments(rows){
 $("personal-form").addEventListener("submit",async e=>{
  e.preventDefault();clearStatus("personal-status");const btn=$("save-personal");btn.disabled=true;
  try{
-  const payload={user_id:user.id,aqx_id:core.aqx_id,first_name:value("first_name")||null,last_name:value("last_name")||null,display_name:value("display_name")||null,date_of_birth:value("date_of_birth")||null,gender:value("gender")||null,marital_status:value("marital_status")||null,bio:value("bio")||null,website:value("website")||null,locale:value("locale")||"ar",timezone:value("timezone")||"Africa/Cairo",avatar_path:value("avatar_path")||null,cover_path:value("cover_path")||null};
+  const payload={user_id:user.id,aqx_id:core.aqx_id,first_name:value("first_name")||null,last_name:value("last_name")||null,display_name:value("display_name")||null,date_of_birth:value("date_of_birth")||null,gender:value("gender")||null,marital_status:value("marital_status")||null,bio:value("bio")||null,website:value("website")||null,locale:["ar","en"].includes(value("locale"))?value("locale"):"ar",timezone:(value("timezone")||"Africa/Cairo").slice(0,64),avatar_path:value("avatar_path")||null,cover_path:value("cover_path")||null};
   const {error}=await client.from("aqx_user_profile_details").upsert(payload,{onConflict:"user_id"});if(error)throw error;
   personal={...personal,...payload};$("personal-updated").textContent="تم الحفظ الآن.";setStatus("personal-status","تم حفظ البيانات الشخصية في قاعدة بيانات AQX بنجاح.","ok");
  }catch(err){setStatus("personal-status","تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err");}finally{btn.disabled=false;}
@@ -228,7 +228,7 @@ $("personal-form").addEventListener("submit",async e=>{
 $("public-form").addEventListener("submit",async e=>{
  e.preventDefault();clearStatus("public-status");const btn=$("save-public");btn.disabled=true;
  try{
-  const payload={display_name:value("pub_display_name")||null,slug:value("pub_slug")||String(core.aqx_id||user.id).toLowerCase().replace(/[^a-z0-9-]/g,"-"),headline:value("headline")||null,organization_name:value("organization_name")||null,location_label:value("location_label")||null,country_code:value("country_code").toUpperCase()||null,city:value("pub_city")||null,website:value("pub_website")||null,locale:value("pub_locale")||"ar",visibility:value("visibility")||"private",avatar_path:value("avatar_public")||null,cover_path:value("cover_public")||null,bio:value("pub_bio")||null,interests:splitList("interests"),languages:splitList("languages"),social_links:parseJSON("social_links","{}"),featured_links:parseJSON("featured_links","[]"),allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked};
+  const payload={display_name:value("pub_display_name")||null,slug:value("pub_slug")||String(core.aqx_id||user.id).toLowerCase().replace(/[^a-z0-9-]/g,"-"),headline:value("headline")||null,organization_name:value("organization_name")||null,location_label:value("location_label")||null,country_code:value("country_code").toUpperCase()||null,city:value("pub_city")||null,website:value("pub_website")||null,locale:["ar","en"].includes(value("pub_locale"))?value("pub_locale"):"ar",visibility:value("visibility")||"private",avatar_path:value("avatar_public")||null,cover_path:value("cover_public")||null,bio:value("pub_bio")||null,interests:splitList("interests").slice(0,20),languages:(splitList("languages").length?splitList("languages"):["ar"]).slice(0,12),social_links:parseJSON("social_links","{}"),featured_links:parseJSON("featured_links","[]").slice(0,8),allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked};
   let result=await client.from("aqx_public_profiles").update(payload).eq("user_id",user.id).select("user_id");
   if(result.error)throw result.error;
   if(!result.data?.length){const insert={...payload,user_id:user.id,aqx_id:core.aqx_id,visibility:"private"};const created=await client.from("aqx_public_profiles").insert(insert);if(created.error)throw created.error;}
