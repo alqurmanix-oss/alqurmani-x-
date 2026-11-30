@@ -923,28 +923,27 @@ async function initialize() {
   try {
     currentStage = "initialization";
 
-    setStatus("جارٍ الاتصال بخدمة الهوية...");
+    /*
+      اعرض اختبار البوتات أولًا حتى لا يختفي بسبب تأخر
+      فحص الجلسة أو تعثر إحدى خطواته. ظهور الاختبار لا يمنح
+      صلاحية دخول؛ تظل كل فحوص الجلسة وإثبات الدخول وSOC إلزامية.
+    */
+    setStatus("جارٍ تحميل اختبار الحماية...");
+    await initializeCaptcha();
 
+    setStatus("جارٍ الاتصال بخدمة الهوية...");
     await getAuthenticatedSession();
 
     /*
       نفحص الجلسة المؤقتة أولًا.
       الحساب المقيّد لا يدخل مسار الجلسة العادية.
     */
-
     setStatus("جارٍ التحقق من حالة الجلسة المؤقتة...");
-
     const restricted = await checkRestrictedSession();
-
     if (restricted) return;
 
     setStatus("جارٍ التحقق من الجلسة العادية...");
-
     await checkNormalSession();
-
-    setStatus("الجلسة صالحة. جارٍ تحميل اختبار الحماية...");
-
-    await initializeCaptcha();
 
     showButton();
 
