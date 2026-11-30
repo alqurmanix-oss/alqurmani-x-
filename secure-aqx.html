@@ -595,7 +595,10 @@ function waitForTurnstile() {
         return;
       }
 
-      if (Date.now() - started > CONFIG.CAPTCHA_TIMEOUT) {
+      if (
+        Date.now() - started >
+        CONFIG.CAPTCHA_TIMEOUT
+      ) {
         clearInterval(timer);
         reject(new Error("CAPTCHA_LOAD_FAILED"));
       }
@@ -604,14 +607,9 @@ function waitForTurnstile() {
 }
 
 async function initializeCaptcha() {
-  // أظهر مساحة الاختبار فورًا، ولا تنتظر تحميل سكربت Cloudflare.
-  showCaptcha();
-  captchaBox.setAttribute("aria-label", "اختبار التحقق من البوتات");
-  setStatus("جارٍ تحميل اختبار التحقق من البوتات...");
-
   await waitForTurnstile();
 
-  captchaBox.replaceChildren();
+  showCaptcha();
 
   captchaWidgetId = window.turnstile.render(
     captchaBox,
@@ -619,8 +617,6 @@ async function initializeCaptcha() {
       sitekey: CONFIG.TURNSTILE_SITE_KEY,
       theme: "dark",
       language: "ar",
-      size: "normal",
-      appearance: "always",
 
       callback: token => {
         captchaToken = token;
@@ -927,27 +923,28 @@ async function initialize() {
   try {
     currentStage = "initialization";
 
-    /*
-      اعرض اختبار البوتات أولًا حتى لا يختفي بسبب تأخر
-      فحص الجلسة أو تعثر إحدى خطواته. ظهور الاختبار لا يمنح
-      صلاحية دخول؛ تظل كل فحوص الجلسة وإثبات الدخول وSOC إلزامية.
-    */
-    setStatus("جارٍ تحميل اختبار الحماية...");
-    await initializeCaptcha();
-
     setStatus("جارٍ الاتصال بخدمة الهوية...");
+
     await getAuthenticatedSession();
 
     /*
       نفحص الجلسة المؤقتة أولًا.
       الحساب المقيّد لا يدخل مسار الجلسة العادية.
     */
+
     setStatus("جارٍ التحقق من حالة الجلسة المؤقتة...");
+
     const restricted = await checkRestrictedSession();
+
     if (restricted) return;
 
     setStatus("جارٍ التحقق من الجلسة العادية...");
+
     await checkNormalSession();
+
+    setStatus("الجلسة صالحة. جارٍ تحميل اختبار الحماية...");
+
+    await initializeCaptcha();
 
     showButton();
 
