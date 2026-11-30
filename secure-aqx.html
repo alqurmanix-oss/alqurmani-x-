@@ -952,17 +952,14 @@ async function initialize() {
   try {
     currentStage = "initialization";
 
-    setStatus("جارٍ تحميل اختبار الحماية...");
-
-    await initializeCaptcha();
-
     setStatus("جارٍ الاتصال بخدمة الهوية...");
 
     await getAuthenticatedSession();
 
     /*
       نفحص الجلسة المؤقتة أولًا.
-      الحساب المقيّد لا يدخل مسار الجلسة العادية.
+      إذا كانت صالحة نعرض صفحة الحالة مباشرةً دون فرض اختبار CAPTCHA
+      أو استهلاك إثبات دخول مخصص للوحة التحكم.
     */
 
     setStatus("جارٍ التحقق من حالة الجلسة المؤقتة...");
@@ -970,6 +967,10 @@ async function initialize() {
     const restricted = await checkRestrictedSession();
 
     if (restricted) return;
+
+    setStatus("جارٍ تحميل اختبار الحماية للجلسة العادية...");
+
+    await initializeCaptcha();
 
     setStatus("جارٍ التحقق من الجلسة العادية...");
 
