@@ -140,6 +140,7 @@ const CONFIG = Object.freeze({
  * لا يتم إنشاء رابط من مسار يرسله الخادم إلا بعد مطابقته لهذه القائمة.
  */
 const ALLOWED_DETAILS_FILES = new Set([
+  "block-details.html",
   "email-reserved.html",
   "email-registration-blocked.html",
   "email-verification-pending.html",
@@ -232,12 +233,29 @@ function showCaseMessage(id, message, type = "error", detailsFile = "") {
   messageText.textContent = String(message || "تعذر إكمال العملية.");
   el.appendChild(messageText);
 
-  if (detailsFile && ALLOWED_DETAILS_FILES.has(detailsFile)) {
+  let detailsHref = "";
+  if (typeof detailsFile === "string" && detailsFile.trim()) {
+    try {
+      const candidate = new URL(detailsFile);
+      if (candidate.protocol === "https:" &&
+          candidate.hostname === "id.alqurmanix.com" &&
+          candidate.pathname === "/block-details.html" &&
+          /^[a-f0-9]{64}$/.test(candidate.searchParams.get("token") || "")) {
+        detailsHref = candidate.href;
+      }
+    } catch (_) {}
+
+    if (!detailsHref && ALLOWED_DETAILS_FILES.has(detailsFile)) {
+      detailsHref = "https://id.alqurmanix.com/" + detailsFile;
+    }
+  }
+
+  if (detailsHref) {
     const line = document.createElement("div");
     line.style.marginTop = "7px";
 
     const link = document.createElement("a");
-    link.href = "https://id.alqurmanix.com/" + detailsFile;
+    link.href = detailsHref;
     link.textContent = "عرض تفاصيل حالة الحساب";
     link.rel = "noopener noreferrer";
     link.style.fontWeight = "bold";
@@ -255,6 +273,8 @@ function getDetailsFile(data) {
   if (!data || typeof data !== "object") return "";
 
   const candidates = [
+    data.details_url,
+    data.detailsUrl,
     data.details_path,
     data.detailsPath,
     data.details_page,
@@ -268,7 +288,18 @@ function getDetailsFile(data) {
   for (const candidate of candidates) {
     if (typeof candidate !== "string") continue;
 
-    const file = candidate.trim().split("?")[0].replace(/^\/+/, "");
+    const value = candidate.trim();
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" &&
+          url.hostname === "id.alqurmanix.com" &&
+          url.pathname === "/block-details.html" &&
+          /^[a-f0-9]{64}$/.test(url.searchParams.get("token") || "")) {
+        return url.href;
+      }
+    } catch (_) {}
+
+    const file = value.split("?")[0].replace(/^\/+/, "");
     if (ALLOWED_DETAILS_FILES.has(file)) return file;
   }
 
