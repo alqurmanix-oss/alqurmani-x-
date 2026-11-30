@@ -3,46 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081426">
-<title>حالة الحساب | AQX Identity</title>
+<meta name="theme-color" content="#f7f8fc">
+<meta name="robots" content="noindex,nofollow">
+<title>حالة الحساب | AQX</title>
 <style>
-:root{--bg:#071426;--panel:#101f35;--line:#263b56;--text:#edf3fb;--muted:#9aabc0;--gold:#d5b16c;--red:#e46b70}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1d3b5e 0%,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;padding:24px 14px}
-.container{max-width:760px;margin:30px auto}.header{text-align:center;margin-bottom:24px}.logo{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;margin:auto;background:linear-gradient(145deg,#e5c887,#9e773d);color:#101b2a;font-size:25px;font-weight:bold}.brand{font-size:23px;font-weight:bold;margin-top:14px}.subtitle,.description{color:var(--muted)}.subtitle{font-size:13px;margin-top:7px}.card{background:linear-gradient(145deg,#12243b,#0d1a2d);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 18px 55px #0004}.status-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:#e46b7018;border:1px solid #e46b7050;color:var(--red);font-size:34px}h1{font-size:23px;text-align:center;margin:0 0 12px}.description{text-align:center;line-height:2;font-size:14px}.status-label{display:inline-block;padding:8px 15px;border-radius:30px;background:#e46b7018;color:#f39b9e;font-size:12px;margin:15px 0}.info{background:#09172a;border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:18px}.info-title{font-size:12px;color:var(--muted);margin-bottom:8px}.info-value{font-size:14px;line-height:1.9;overflow-wrap:anywhere}a{display:block;width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#e3c47e,#b58c4d);color:#142033;font-weight:bold;text-align:center;text-decoration:none;margin-top:18px}.footer{text-align:center;color:#71849d;font-size:11px;margin:20px 0}
+:root{--ink:#20233d;--muted:#68708a;--line:#e7e8f0;--purple:#705bd0;--sky:#66b9df;--green:#167653;--red:#b54150}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 14px;background:#f7f8fc;color:var(--ink);font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center}
+main{width:min(100%,520px);padding:28px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 48px #28345a12}
+h1{font-size:23px;text-align:center;margin:0 0 22px}
+#loading,#message{font-size:14px;line-height:1.9;text-align:center;color:var(--muted)}
+#details{display:none}
+.status{padding:15px;border:1px solid var(--line);border-radius:13px;margin:12px 0;line-height:1.9;font-size:14px}
+.status-title{font-size:12px;color:var(--muted);margin-bottom:5px}
+.status-value{font-weight:bold}
+.days{font-size:22px;color:var(--purple);font-weight:bold}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(110deg,var(--purple),var(--sky));color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:14px}
+button:disabled{opacity:.55;cursor:wait}
+#modal{display:none;position:fixed;inset:0;background:#17203b88;z-index:5;padding:18px;place-items:center}
+#modal.open{display:grid}
+.dialog{width:min(100%,420px);background:white;border-radius:18px;padding:24px;box-shadow:0 20px 60px #0003}
+.dialog h2{font-size:19px;margin:0 0 12px}
+.dialog p{font-size:14px;line-height:1.9;color:var(--muted);margin:0}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{margin:0}
+#cancel{background:#eff0f6;color:#343951}
+#error{color:var(--red)}
+#success{color:var(--green)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 </head>
 <body>
-<div class="container">
-<header class="header"><div class="logo">AQX</div><div class="brand">القرماني إكس</div><div class="subtitle">AQX Identity · Account Status Center</div></header>
-<main class="card">
-<div class="status-icon" id="statusIcon">↻</div>
-<h1 id="statusTitle">حسابك في فترة السماح</h1>
-<div style="text-align:center"><span class="status-label" id="statusBadge">إعادة التنشيط متاحة</span></div>
-<p class="description" id="statusDescription">هذه صفحة حالة عامة لا تتصل بجلسة دخول.</p>
-<div class="info"><div class="info-title">تفاصيل الحالة</div><div class="info-value" id="statusReason"></div></div>
-<div class="info" id="graceInfo"><div class="info-title">فترة السماح لإعادة تنشيط الحساب</div><div class="info-value">تُعرض الأيام الفعلية وموعد انتهاء فترة السماح من رابط آمن خاص بالحساب.</div></div>
-<div class="info" id="paidInfo" hidden><div class="info-title">انتهت فترة السماح</div><div class="info-value">تُعرض مدة الانتظار الفعلية بعد التحقق من رابط استعادة الحساب.</div><div class="info-value">رسوم استعادة الحساب: 2 دولار أمريكي.</div><a href="/account-reactivation-payment.html">الانتقال إلى صفحة استعادة الحساب</a></div>
-<div class="info"><div class="info-title">الخصوصية</div><div class="info-value">لا يتم هنا قراءة أو إنشاء أو تحديث أي جلسة، ولا يتم عرض بيانات شخصية أو تنفيذ أي إجراء على الحساب.</div></div>
+<main>
+  <h1 id="heading">حالة الحساب</h1>
+  <div id="loading">جارٍ التحقق من حالة الحساب...</div>
+  <div id="message" hidden></div>
+  <section id="details">
+    <div class="status">
+      <div class="status-title">حالة الحساب</div>
+      <div class="status-value" id="stateText">حسابك في فترة السماح</div>
+    </div>
+    <div class="status">
+      <div class="status-title">سبب الحجز</div>
+      <div class="status-value">تم حجز الحساب بناءً على طلب حذف الحساب.</div>
+    </div>
+    <div class="status">
+      <div class="status-title">المتبقي من فترة السماح (30 يومًا)</div>
+      <div class="days" id="daysLeft">—</div>
+      <div id="deadline"></div>
+    </div>
+    <button id="activate" type="button">تنشيط الحساب</button>
+  </section>
 </main>
-<footer class="footer">AQX Identity · نظام الهوية الموحدة<br>جميع الحقوق محفوظة © AQX</footer>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <h2 id="modalTitle">إعادة تنشيط الحساب</h2>
+    <p>هل تريد إعادة تنشيط حسابك وإلغاء طلب الحذف؟ بعد التأكيد سنرسل رابطًا آمنًا إلى بريدك المسجل لإتمام إعادة التنشيط.</p>
+    <div class="actions">
+      <button id="confirm" type="button">تأكيد إعادة التنشيط</button>
+      <button id="cancel" type="button">إلغاء</button>
+    </div>
+  </div>
 </div>
 <script>
-(function(){
-  // Public status information only. No Supabase SDK, auth client,
-  // session storage, cookies, API calls, or authentication checks.
-  var paid = new URLSearchParams(window.location.search).get("view") === "paid";
-  document.getElementById("statusIcon").textContent = paid ? "$" : "↻";
-  document.getElementById("statusTitle").textContent = paid ? "انتهت فترة السماح" : "حسابك في فترة السماح";
-  document.getElementById("statusBadge").textContent = paid ? "استعادة الحساب متاحة مقابل رسوم" : "إعادة التنشيط متاحة";
-  document.getElementById("statusDescription").textContent = paid
-    ? "انتهت مهلة السماح المجانية. هذه صفحة عامة لا تتحقق من حساب بعينه."
-    : "ما زالت إعادة التنشيط المجانية متاحة خلال فترة السماح البالغة 30 يومًا. هذه صفحة عامة لا تتحقق من حساب بعينه.";
-  document.getElementById("statusReason").textContent = paid
-    ? "يمكن طلب استعادة الحساب خلال فترة الانتظار مقابل 2 دولار أمريكي."
-    : "يمكن إعادة تنشيط الحساب مجانًا خلال فترة السماح البالغة 30 يومًا.";
-  document.getElementById("graceInfo").hidden = paid;
-  document.getElementById("paidInfo").hidden = !paid;
-})();
+"use strict";
+const API="https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-identity";
+const SUPABASE_URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const SUPABASE_KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const restrictedKey="aqx_restricted_session_token";
+const loading=document.getElementById("loading");
+const message=document.getElementById("message");
+const details=document.getElementById("details");
+const modal=document.getElementById("modal");
+const activate=document.getElementById("activate");
+const confirmButton=document.getElementById("confirm");
+let accessToken="";
+let busy=false;
+function showMessage(text,type=""){loading.hidden=true;details.style.display="none";message.hidden=false;message.id="message";message.textContent=text;message.style.color=type==="error"?"#b54150":type==="success"?"#167653":"#68708a";}
+async function request(path,body={},restrictedToken=""){
+ const headers={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken,"Content-Type":"application/json","Accept":"application/json"};
+ if(restrictedToken)headers["x-aqx-restricted-session"]=restrictedToken;
+ const response=await fetch(API+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"REQUEST_FAILED");
+ return data;
+}
+function formatDate(value){return new Intl.DateTimeFormat("ar-EG",{dateStyle:"long",timeStyle:"short"}).format(new Date(value));}
+async function initialize(){
+ try{
+  const auth=await supabase.auth.getSession();
+  accessToken=auth.data?.session?.access_token||"";
+  const restrictedToken=sessionStorage.getItem(restrictedKey)||"";
+  if(!accessToken||!restrictedToken)throw new Error("RESTRICTED_SESSION_REQUIRED");
+  const check=await request("/v1/restricted-session/check",{},restrictedToken);
+  if(check.valid!==true||check.restricted!==true||check.restriction?.type!=="self_disabled")throw new Error("RESTRICTED_SESSION_INVALID");
+  const status=await request("/v1/account/deletion/status");
+  if(status.success!==true||status.status!=="pending")throw new Error("DELETION_RECORD_NOT_FOUND");
+  if(status.phase!=="grace"){
+    document.getElementById("heading").textContent="انتهت فترة السماح";
+    showMessage("انتهت فترة السماح المجانية لإعادة تنشيط الحساب.");
+    return;
+  }
+  document.getElementById("daysLeft").textContent=Number(status.grace_remaining_days||0)+" يوم";
+  document.getElementById("deadline").textContent="تنتهي فترة السماح في: "+formatDate(status.grace_ends_at);
+  loading.hidden=true;
+  details.style.display="block";
+ }catch(error){
+  showMessage(error.message==="DELETION_RECORD_NOT_FOUND"?"لا يوجد سجل حذف نشط لهذا الحساب.":"تعذر التحقق من حالة الحساب. أعد تسجيل الدخول وأكمل الفحص الأمني.", "error");
+ }
+}
+activate.addEventListener("click",()=>modal.classList.add("open"));
+document.getElementById("cancel").addEventListener("click",()=>modal.classList.remove("open"));
+confirmButton.addEventListener("click",async()=>{
+ if(busy)return;
+ busy=true;confirmButton.disabled=true;confirmButton.textContent="جارٍ إرسال رابط التأكيد...";
+ try{
+  const result=await request("/v1/account/reactivation/request");
+  if(result.success!==true)throw new Error(result.error||"REQUEST_FAILED");
+  modal.classList.remove("open");
+  showMessage("تم إرسال رابط إعادة التنشيط الآمن إلى بريدك المسجل. افتح الرابط لإتمام إعادة التنشيط.","success");
+ }catch(error){
+  confirmButton.disabled=false;confirmButton.textContent="تأكيد إعادة التنشيط";
+  alert("تعذر إرسال رابط إعادة التنشيط. أعد الفحص الأمني وحاول مرة أخرى.");
+ }finally{busy=false;}
+});
+initialize();
 </script>
 </body>
 </html>
