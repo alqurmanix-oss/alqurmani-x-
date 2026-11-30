@@ -95,7 +95,6 @@ html.aqx-session-pending body{visibility:hidden}
 const URL="https://fkiokwwztbyztleeuwks.supabase.co";
 const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
 const API=URL+"/functions/v1/aqx-identity";
-const PRIVATE_API=URL+"/functions/v1/aqx-profile-private";
 const SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id);
 const value=id=>$(id).value.trim();
@@ -125,21 +124,13 @@ async function initialize(){
 }
 async function loadAll(session,aqxToken){
  const results=await Promise.all([
-  client.rpc("aqx_my_profile"),
   client.from("aqx_user_profile_details").select("*").eq("user_id",user.id).maybeSingle(),
-  client.from("aqx_public_profiles").select("*").eq("user_id",user.id).maybeSingle(),
-  client.from("aqx_social_profiles").select("user_id,aqx_id,created_at,updated_at").eq("user_id",user.id).maybeSingle(),
-  client.from("aqx_social_dependents").select("*").eq("social_user_id",user.id).order("created_at",{ascending:true}),
-  client.from("aqx_personas").select("*").eq("user_id",user.id).order("sort_order",{ascending:true}),
-  fetch(PRIVATE_API+"/documents",{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store",credentials:"omit"})
+  client.from("aqx_public_profiles").select("*").eq("user_id",user.id).maybeSingle()
  ]);
- const [rCore,rPersonal,rPublic,rSocial,rDeps,rPersonas,docsResponse]=results;
- for(const [name,result] of [["بيانات الحساب",rCore],["البيانات الشخصية",rPersonal],["الملف العام",rPublic],["السجل الاجتماعي",rSocial],["المعالون",rDeps],["الشخصيات",rPersonas]])if(result.error)throw new Error("تعذر تحميل "+name+": "+result.error.message);
- core=Array.isArray(rCore.data)?(rCore.data[0]||{}):(rCore.data||{});
- personal=rPersonal.data||{};pub=rPublic.data||{};dependents=rDeps.data||[];
- renderAccount(rSocial.data);
- fillPersonal();fillPublic();renderDependents();renderPersonas(rPersonas.data||[]);
- let docs={};if(docsResponse.ok)docs=await docsResponse.json().catch(()=>({}));renderDocuments(docs.documents||[]);
+ const [rPersonal,rPublic]=results;
+ for(const [name,result] of [["البيانات الشخصية",rPersonal],["الملف العام",rPublic]])if(result.error)throw new Error("تعذر تحميل "+name+": "+result.error.message);
+ personal=rPersonal.data||{};pub=rPublic.data||{};
+ fillPersonal();fillPublic();
 }
 function renderAccount(social){
  const c=$("account-data");c.replaceChildren();
