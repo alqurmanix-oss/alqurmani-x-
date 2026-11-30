@@ -42,6 +42,7 @@ function finish(message,ok){
  const hash=new URLSearchParams(location.hash.slice(1));
  const token=hash.get("token")||"";
  history.replaceState(null,"",location.pathname+location.search);
+ if(!token){finish("هذه صفحة تأكيد إعادة تنشيط الحساب. افتحها من رابط التفعيل الآمن المرسل إلى بريد الحساب؛ لا يلزم تسجيل الدخول، ولا يمكن تنفيذ التنشيط من دون رمز صالح.",true);return;}
  if(!/^[a-f0-9]{64}$/i.test(token)){finish("رابط التفعيل غير صالح أو غير مكتمل. اطلب رسالة جديدة من مركز حالة الحساب.",false);return;}
  try{
   const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Accept":"application/json"},body:JSON.stringify({token}),cache:"no-store"});
