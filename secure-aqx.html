@@ -119,7 +119,7 @@
       جارٍ تهيئة نظام الحماية...
     </div>
 
-    <div id="captcha" role="group" aria-label="التحقق من أنك لست روبوتًا"></div>
+    <div id="captcha" class="hidden"></div>
 
     <button id="continueBtn" class="hidden" disabled>
       متابعة الفحص الأمني
@@ -927,9 +927,6 @@ async function initialize() {
 
     await getAuthenticatedSession();
 
-    /* إظهار اختبار البوتات مبكرًا داخل بوابة الفحص الأمني */
-    await initializeCaptcha();
-
     /*
       نفحص الجلسة المؤقتة أولًا.
       الحساب المقيّد لا يدخل مسار الجلسة العادية.
@@ -945,7 +942,9 @@ async function initialize() {
 
     await checkNormalSession();
 
-    setStatus("الجلسة صالحة. أكمل اختبار الحماية للمتابعة.");
+    setStatus("الجلسة صالحة. جارٍ تحميل اختبار الحماية...");
+
+    await initializeCaptcha();
 
     showButton();
 
