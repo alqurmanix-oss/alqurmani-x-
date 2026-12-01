@@ -1,20 +1,146 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>توثيق الملف | AQX</title><style>
-:root{--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5}*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#f7f4fb,#edf6fb);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}main{width:min(760px,calc(100% - 24px));margin:28px auto}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}h1{font-size:26px;margin:8px 0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.8}.field{display:flex;flex-direction:column;gap:8px;margin:14px 0}.field label{font-size:13px;font-weight:bold}.field input,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit}.btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 15px;border-radius:12px;text-decoration:none;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.status{display:none;padding:13px;border-radius:12px;margin-top:12px;line-height:1.7;font-size:13px}.status.show{display:block}.ok{background:#eaf7ef;color:#17663f}.err{background:#fff0ef;color:#9a3333}.info{background:#edf5fb;color:#315e83}.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}html.pending body{visibility:hidden}
-</style></head><body><main><header class="top"><div><b>AQX · الحساب الموحد</b><h1>🛡️ توثيق الملف</h1><p class="muted">صفحة مستقلة لرفع مستند الهوية وبدء طلب التوثيق.</p></div><a class="btn" href="profile.html">العودة للملف الشخصي</a></header>
-<section class="card"><h2>مستند الهوية</h2><p class="hint">ارفع صورة واضحة للوجه الأمامي للهوية أو صفحة بيانات جواز السفر. يُحفظ الملف في مخزن خاص، ولا يُعرض للعامة. رفع المستند لا يعني اعتماد التوثيق؛ الاعتماد يتم بعد المراجعة.</p>
-<div class="field"><label for="kind">نوع المستند</label><select id="kind"><option value="identity_front">بطاقة / هوية وطنية</option><option value="passport">جواز سفر</option></select></div>
-<div class="field"><label for="issued">تاريخ الإصدار (اختياري)</label><input id="issued" type="date"></div>
-<div class="field"><label for="expires">تاريخ انتهاء الهوية</label><input id="expires" type="date" required></div>
-<div class="field"><label for="doc">صورة أو PDF للمستند</label><input id="doc" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></div>
-<button id="submit" class="btn primary" type="button">رفع المستند وإرسال طلب التوثيق</button><div id="status" class="status" role="status"></div>
-</section><section class="card"><div class="top"><h2>حالة طلبات التوثيق</h2><button id="refresh" class="btn" type="button">تحديث الحالة</button></div><div id="requests" class="hint">جارٍ تحميل الحالة…</div></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script><script src="aqx-central-session-guard.js"></script><script>
-(()=>{"use strict";const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",PRIVATE=URL+"/functions/v1/aqx-profile-private",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id);let client,user,session;
-function status(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
-function hex(buf){return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("")}
-async function loadStatus(){const r=await client.rpc("aqx_identity_verification_my_status");if(r.error)throw r.error;const list=r.data?.requests||[];if(!list.length){$("requests").textContent="لا توجد طلبات توثيق مسجلة حتى الآن.";return}const labels={pending:"قيد المراجعة",verified:"تم التوثيق",rejected:"مرفوض",expired:"منتهي"};$("requests").replaceChildren(...list.map(x=>{const d=document.createElement("div");d.className="item";const title=document.createElement("b");title.textContent=x.purpose==="profile_identity"?"توثيق الهوية":"طلب توثيق";const p=document.createElement("p");p.textContent="الحالة: "+(labels[x.status]||x.status)+" · تاريخ الطلب: "+new Date(x.created_at).toLocaleString("ar-EG");d.append(title,p);return d}));const v=list.some(x=>x.purpose==="profile_identity"&&x.status==="verified");if(v){const reward=await client.rpc("aqx_profile_reward_claim",{p_reward_key:"identity_verification"});if(!reward.error&&reward.data?.success&&!reward.data.duplicate){status("تم توثيق هويتك بنجاح، وأضيفت مكافأتك: "+Number(reward.data.coin).toFixed(8)+" قرماني كوين إلى رصيدك.","ok")}}}
-async function init(){client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});const s=await client.auth.getSession();session=s.data.session;if(s.error||!session?.access_token)throw new Error("سجّل الدخول إلى AQX أولًا.");const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";if(token.length<20)throw new Error("جلسة AQX المركزية غير موجودة.");const check=await fetch("https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-identity/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});const v=await check.json().catch(()=>({}));if(!check.ok||v.valid!==true)throw new Error("جلسة AQX غير صالحة.");user=session.user;await loadStatus();document.documentElement.classList.remove("pending")}
-$("refresh").addEventListener("click",()=>loadStatus().catch(e=>status(e.message,"err")));
-$("submit").addEventListener("click",async()=>{const btn=$("submit"),file=$("doc").files?.[0];btn.disabled=true;try{if(!file)throw new Error("اختر ملف الهوية أولًا.");if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)||file.size>10485760)throw new Error("الملف يجب أن يكون JPG أو PNG أو WebP أو PDF وألا يتجاوز 10MB.");if(!$("expires").value)throw new Error("أدخل تاريخ انتهاء الهوية.");const coreResult=await client.rpc("aqx_my_profile");if(coreResult.error)throw coreResult.error;const core=Array.isArray(coreResult.data)?coreResult.data[0]||{}:coreResult.data||{};if(!core.aqx_id)throw new Error("تعذر تحديد رقم حساب AQX لحفظ بيانات مستند الهوية.");const profileMeta=await client.from("aqx_user_profile_details").upsert({user_id:user.id,aqx_id:core.aqx_id,document_type:$("kind").value==="passport"?"passport":"national_id",document_expiry_date:$("expires").value,locale:"ar",timezone:"Africa/Cairo"},{onConflict:"user_id"});if(profileMeta.error)throw profileMeta.error;const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("aqx-identity-documents").upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;const digest=hex(await crypto.subtle.digest("SHA-256",await file.arrayBuffer()));const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:file.type,file_size_bytes:file.size,sha256:digest,issued_at:$("issued").value||null,expires_at:$("expires").value})});const reg=await registered.json().catch(()=>({}));if(!registered.ok||reg.success===false)throw new Error(reg.error||"تعذر تسجيل مستند الهوية.");const req=await client.rpc("aqx_identity_verification_request",{p_purpose:"profile_identity",p_method:"official_document"});if(req.error)throw req.error;const requestId=req.data?.request_id;if(!requestId)throw new Error("تم رفع المستند لكن لم يُرجع محرك الهوية رقم الطلب.");let delivery={telegram:"failed",email:"failed"};try{const notify=await fetch("https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-identity-review-admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"notify",request_id:requestId}),cache:"no-store",credentials:"omit"});const nd=await notify.json().catch(()=>({}));if(notify.ok&&nd.success===true)delivery=nd.delivery||delivery}catch(_){/* الطلب محفوظ؛ فشل التنبيه لا يلغي الطلب */}const sent=delivery.telegram==="sent"&&delivery.email==="sent";status(sent?"تم تسجيل طلب التوثيق وإرسال تنبيه الإدارة عبر تليجرام والبريد الإلكتروني.":"تم تسجيل طلب التوثيق بنجاح. سيظهر في صفحة التوثيقات الإدارية، وقد تعذر تسليم أحد التنبيهات.","ok");$("doc").value="";await loadStatus()}catch(e){status("تعذر إكمال الطلب: "+(e.message||"خطأ غير معروف"),"err")}finally{btn.disabled=false}});
-init().catch(e=>{document.documentElement.classList.remove("pending");$("requests").textContent=e.message;status(e.message,"err")});
-})();</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f5f1fa">
+<title>توثيق الحساب | AQX</title>
+<style>
+:root{--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--ok:#17663f;--bad:#9a3333}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#f7f4fb,#edf6fb);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+main{width:min(820px,calc(100% - 24px));margin:26px auto 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:bold;color:#62499b}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
+h1{font-size:27px;margin:9px 0}h2{font-size:19px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}
+.field{display:flex;flex-direction:column;gap:8px;margin:14px 0}.field label{font-size:13px;font-weight:bold}
+.field input,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff;color:var(--ink)}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 15px;border-radius:12px;text-decoration:none;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}
+.status{display:none;padding:13px;border-radius:12px;margin-top:12px;line-height:1.8;font-size:13px}.status.show{display:block}.ok{background:#eaf7ef;color:var(--ok)}.err{background:#fff0ef;color:var(--bad)}.info{background:#edf5fb;color:#315e83}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.item p{margin:5px 0;font-size:13px;color:var(--muted)}
+.notice{background:#fff8e9;border:1px solid #f0dfb5;color:#795b20;padding:13px;border-radius:12px;line-height:1.8;font-size:13px}
+html.pending body{visibility:hidden}
+@media(max-width:560px){.card{padding:17px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><div class="brand">AQX · الحساب الموحد</div><h1>🛡️ توثيق الحساب</h1><p class="muted">تقديم مستند الهوية ومتابعة حالة طلب التوثيق من قاعدة بيانات AQX.</p></div>
+ <a class="btn" href="profile.html">العودة للملف الشخصي</a>
+</header>
+<section class="card">
+ <h2>المستند الرسمي</h2>
+ <p class="hint">ارفع صورة واضحة للوجه الأمامي من بطاقة الهوية أو صفحة البيانات في جواز السفر. تُحفظ المستندات في مخزن خاص، ولا تُعرض للعامة. لا يعني رفع المستند اعتماد التوثيق تلقائيًا.</p>
+ <div class="field"><label for="kind">نوع المستند</label><select id="kind"><option value="identity_front">بطاقة هوية / بطاقة وطنية</option><option value="passport">جواز سفر</option></select></div>
+ <div class="field"><label for="issued">تاريخ الإصدار (اختياري)</label><input id="issued" type="date"></div>
+ <div class="field"><label for="expires">تاريخ انتهاء المستند (اختياري)</label><input id="expires" type="date"></div>
+ <div class="field"><label for="doc">صورة أو PDF للمستند</label><input id="doc" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></div>
+ <div class="notice">بيانات الهوية ومستنداتها معلومات خاصة. لن تُحفظ بيانات الاسم أو تاريخ الميلاد أو العنوان في جدول الملف العام من هذه الصفحة. سيُسجل المستند في سجل الوثائق الخاص فقط.</div>
+ <div class="field"><label><input id="consent" type="checkbox"> أؤكد أن المستند يخصني، وأنني أوافق على استخدامه لغرض التحقق من هويتي وفق سياسة AQX.</label></div>
+ <button id="submit" class="btn primary" type="button">إرسال طلب التوثيق</button>
+ <div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="card">
+ <div class="top"><h2>حالة طلب التوثيق</h2><button id="refresh" class="btn" type="button">تحديث</button></div>
+ <div id="requests" class="hint">جارٍ تحميل الحالة…</div>
+</section>
+<section class="card">
+ <h2>المستندات المسجلة</h2><div id="documents" class="hint">جارٍ تحميل المستندات…</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="aqx-central-session-guard.js"></script>
+<script>
+(()=>{"use strict";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const PRIVATE=URL+"/functions/v1/aqx-profile-private";
+const REVIEW=URL+"/functions/v1/aqx-identity-review-admin";
+const SESSION_KEY="aqx_session_token";
+const $=id=>document.getElementById(id);
+let client,user,session;
+function show(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
+function digestHex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
+function safeText(value){return String(value??"")}
+const labels={pending:"قيد المراجعة",review_required:"تحتاج مراجعة إضافية",verified:"تم التوثيق",rejected:"مرفوض",failed:"تعذر التحقق",expired:"منتهي"};
+async function loadStatus(){
+ const result=await client.rpc("aqx_identity_verification_my_status");
+ if(result.error)throw result.error;
+ const list=result.data?.requests||[];
+ if(!list.length){$("requests").textContent="لا توجد طلبات توثيق مسجلة حتى الآن."}
+ else $("requests").replaceChildren(...list.map(x=>{
+  const d=document.createElement("div");d.className="item";
+  const title=document.createElement("b");title.textContent=x.purpose==="profile_identity"?"توثيق الهوية":"طلب تحقق";
+  const p=document.createElement("p");p.textContent="الحالة: "+(labels[x.status]||x.status)+" · تاريخ الطلب: "+new Date(x.created_at).toLocaleString("ar-EG");
+  d.append(title,p);
+  if(x.decision_reason){const reason=document.createElement("p");reason.textContent="ملاحظة: "+safeText(x.decision_reason);d.append(reason)}
+  return d;
+ }));
+}
+async function loadDocuments(){
+ const response=await fetch(PRIVATE+"/documents",{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store",credentials:"omit"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.success!==true)throw new Error(data.error||"تعذر تحميل المستندات.");
+ const list=data.documents||[];
+ if(!list.length){$("documents").textContent="لا توجد مستندات مسجلة." ;return}
+ const names={identity_front:"الوجه الأمامي للهوية",identity_back:"الوجه الخلفي للهوية",passport:"جواز السفر",address_proof:"إثبات السكن"};
+ $("documents").replaceChildren(...list.filter(d=>["identity_front","identity_back","passport"].includes(d.document_type)).map(d=>{
+  const el=document.createElement("div");el.className="item";
+  const b=document.createElement("b");b.textContent=names[d.document_type]||d.document_type;
+  const p=document.createElement("p");p.textContent="حالة المستند: "+(labels[d.verification_status]||d.verification_status||"قيد المعالجة")+" · المعالجة: "+safeText(d.ocr_status||"لم تبدأ");
+  el.append(b,p);return el;
+ }));
+}
+async function init(){
+ client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+ const s=await client.auth.getSession();session=s.data.session;
+ if(s.error||!session?.access_token)throw new Error("سجّل الدخول إلى AQX أولًا.");
+ const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+ if(token.length<20)throw new Error("جلسة AQX المركزية غير موجودة.");
+ const check=await fetch(URL+"/functions/v1/aqx-identity/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
+ const v=await check.json().catch(()=>({}));
+ if(!check.ok||v.valid!==true)throw new Error("جلسة AQX غير صالحة.");
+ user=session.user;
+ await Promise.all([loadStatus(),loadDocuments()]);
+ document.documentElement.classList.remove("pending");
+}
+$("refresh").addEventListener("click",async()=>{try{await Promise.all([loadStatus(),loadDocuments()]);show("تم تحديث الحالة والمستندات.","ok")}catch(e){show(e.message||"تعذر التحديث.","err")}});
+$("submit").addEventListener("click",async()=>{
+ const btn=$("submit"),file=$("doc").files?.[0];btn.disabled=true;
+ try{
+  if(!file)throw new Error("اختر ملف الهوية أولًا.");
+  if(!$("consent").checked)throw new Error("يجب تأكيد الإقرار والموافقة أولًا.");
+  if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)||file.size<1||file.size>10485760)throw new Error("الملف يجب أن يكون JPG أو PNG أو WebP أو PDF وألا يتجاوز 10MB.");
+  const issued=$("issued").value||null,expires=$("expires").value||null;
+  if(issued&&expires&&expires<=issued)throw new Error("تاريخ الانتهاء يجب أن يكون بعد تاريخ الإصدار.");
+  // Create/reuse the active request first: document registration requires it.
+  const request=await client.rpc("aqx_identity_verification_request",{p_purpose:"profile_identity",p_method:"official_document"});
+  if(request.error)throw request.error;
+  if(request.data?.success!==true||!request.data?.request_id)throw new Error("تعذر إنشاء طلب التوثيق.");
+  const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=user.id+"/"+crypto.randomUUID()+"."+ext;
+  const upload=await client.storage.from("aqx-identity-documents").upload(path,file,{upsert:false,contentType:file.type});
+  if(upload.error)throw upload.error;
+  const sha= digestHex(await crypto.subtle.digest("SHA-256",await file.arrayBuffer()));
+  const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:file.type,file_size_bytes:file.size,sha256:sha,issued_at:issued,expires_at:expires}),cache:"no-store",credentials:"omit"});
+  const reg=await registered.json().catch(()=>({}));
+  if(!registered.ok||reg.success!==true)throw new Error(reg.error||"تعذر تسجيل المستند في سجل الوثائق الخاص.");
+  let delivery={telegram:"failed",email:"failed"};
+  try{
+   const notify=await fetch(REVIEW,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"notify",request_id:request.data.request_id}),cache:"no-store",credentials:"omit"});
+   const n=await notify.json().catch(()=>({}));if(notify.ok&&n.success===true)delivery=n.delivery||delivery;
+  }catch(_){}
+  $("doc").value="";$("issued").value="";$("expires").value="";
+  const notice=delivery.telegram==="sent"&&delivery.email==="sent"?" وتم إرسال إشعارات الإدارة عبر البريد وتليجرام.":" وتم تسجيل الطلب؛ قد يتعذر تسليم أحد إشعارات الإدارة.";
+  show("تم رفع المستند وتسجيله وربطه بطلب التوثيق رقم "+request.data.request_id+notice,"ok");
+  await Promise.all([loadStatus(),loadDocuments()]);
+ }catch(e){show("تعذر إكمال الطلب: "+(e.message||"خطأ غير معروف"),"err")}
+ finally{btn.disabled=false}
+});
+init().catch(e=>{document.documentElement.classList.remove("pending");$("requests").textContent=e.message||"تعذر التحقق من الجلسة.";show(e.message||"تعذر فتح صفحة التوثيق.","err")});
+})();
+</script>
+</body></html>
