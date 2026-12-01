@@ -61,7 +61,7 @@ window.addEventListener("afterprint",()=>document.body.classList.remove("aqx-scr
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (()=>{"use strict";
-const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",SESSION_KEY="aqx_session_token";
+const URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",PRIVATE_API=URL+"/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id),clean=v=>v==null?"":String(v),has=v=>v!==null&&v!==undefined&&String(v).trim()!=="";
 let client,session,user,account={},details={};
 const labels={
@@ -114,9 +114,9 @@ async function init(){
  const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<20)throw new Error("رمز جلسة AQX المركزية غير موجود.");
  const check=await fetch(API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
- const [core,personal]=await Promise.all([client.rpc("aqx_my_profile"),client.from("aqx_user_profile_details").select("*").eq("user_id",user.id).maybeSingle()]);
- if(core.error)throw new Error("تعذر تحميل رقم حساب AQX: "+core.error.message);if(personal.error)throw new Error("تعذر قراءة بياناتك الشخصية: "+personal.error.message);
- account=Array.isArray(core.data)?core.data[0]||{}:core.data||{};details=personal.data||{};
+ const privateResponse=await fetch(PRIVATE_API,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store",credentials:"omit"});const privateResult=await privateResponse.json().catch(()=>({}));if(!privateResponse.ok||privateResult.success!==true)throw new Error("تعذر قراءة البيانات الشخصية الآمنة: "+(privateResult.error||privateResponse.status));
+ const core=await client.rpc("aqx_my_profile");if(core.error)throw new Error("تعذر تحميل رقم حساب AQX: "+core.error.message);
+ account=Array.isArray(core.data)?core.data[0]||{}:core.data||{};details=privateResult.exists===true?{...(privateResult.profile||{}),updated_at:privateResult.updated_at||null}:{};
  await render();
 }
 
