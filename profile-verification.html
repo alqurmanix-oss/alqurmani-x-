@@ -56,8 +56,9 @@ html.pending body{visibility:hidden}
 <script>
 (()=>{"use strict";
 const URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const PROFILE_URL="https://vvbwajpgovhcjmmjvexs.supabase.co";
 const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
-const PRIVATE=URL+"/functions/v1/aqx-profile-private";
+const PRIVATE=PROFILE_URL+"/functions/v1/aqx-profile-private";
 const REVIEW=URL+"/functions/v1/aqx-identity-review-admin";
 const SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id);
@@ -121,11 +122,15 @@ $("submit").addEventListener("click",async()=>{
   if(request.error)throw request.error;
   if(request.data?.success!==true||!request.data?.request_id)throw new Error("تعذر إنشاء طلب التوثيق.");
   const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-  const path=user.id+"/"+crypto.randomUUID()+"."+ext;
-  const upload=await client.storage.from("aqx-identity-documents").upload(path,file,{upsert:false,contentType:file.type});
-  if(upload.error)throw upload.error;
-  const sha= digestHex(await crypto.subtle.digest("SHA-256",await file.arrayBuffer()));
-  const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:file.type,file_size_bytes:file.size,sha256:sha,issued_at:issued,expires_at:expires}),cache:"no-store",credentials:"omit"});
+  const uploadForm=new FormData();
+  uploadForm.append("file",file,file.name||("identity."+ext));
+  uploadForm.append("document_type",$("kind").value);
+  const uploaded=await fetch(PRIVATE+"/documents/upload",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},body:uploadForm,cache:"no-store",credentials:"omit"});
+  const uploadedData=await uploaded.json().catch(()=>({}));
+  if(!uploaded.ok||uploadedData.success!==true)throw new Error(uploadedData.error||"تعذر رفع المستند إلى المخزن الآمن.");
+  const path=uploadedData.object_path;
+  const sha=uploadedData.sha256;
+  const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:uploadedData.mime_type,file_size_bytes:uploadedData.file_size_bytes,sha256:sha,issued_at:issued,expires_at:expires}),cache:"no-store",credentials:"omit"});
   const reg=await registered.json().catch(()=>({}));
   if(!registered.ok||reg.success!==true)throw new Error(reg.error||"تعذر تسجيل المستند في سجل الوثائق الخاص.");
   let delivery={telegram:"failed",email:"failed"};
