@@ -87,7 +87,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <script>
 (()=>{"use strict";
 const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id),val=id=>($(id)?.value||"").trim();
-let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null},privateDataLoaded=false;
+let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null},privateDataLoaded=false,centralSessionVerified=false;
 function setStatus(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
 function generatedHandle(){return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29)}
 function ageFrom(date){if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;const d=new Date(date+"T00:00:00");if(Number.isNaN(d.getTime()))return null;const now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age>=0&&age<=130?age:null}
@@ -159,7 +159,7 @@ async function loadPrivateReadOnly(){
  session=auth.data.session;user=session.user;
  const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود.");
  const check=await fetch(IDENTITY_API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
- const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
+ const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");centralSessionVerified=true;
  const result=await callApi("me");pub=result.profile||{};fill();await loadPrivateReadOnly();$("save").disabled=false;refreshProgress();
 }
 $("public-form").addEventListener("submit",async e=>{
@@ -185,7 +185,9 @@ $("public-form").addEventListener("submit",async e=>{
 });
 initialize().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
  console.error("AQX public profile:",err);
- location.replace("https://id.alqurmanix.com/login.html");
+ if(!centralSessionVerified){location.replace("https://id.alqurmanix.com/login.html");return;}
+ document.documentElement.classList.remove("aqx-session-pending");
+ setStatus("تعذر تحميل بيانات الصفحة بعد التحقق من جلسة AQX. لم يتم تسجيل الخروج ولم يتم تفعيل الحفظ.","err");
 });
 })();
 </script>
