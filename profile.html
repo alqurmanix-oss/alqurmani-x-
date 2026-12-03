@@ -126,16 +126,6 @@ body.aqx-screen-shield main,body.aqx-screen-shield .page{filter:blur(26px)!impor
 <div class="modal" id="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-title"><div class="modal-card"><div style="font-size:42px">🎉</div><h2 id="reward-title">أحسنت! اكتمل ملفك الشخصي</h2><p id="reward-message">شكرًا لك على استكمال بياناتك. تمت إضافة مكافأتك إلى رصيدك.</p><div class="coin" id="reward-coin">0.00000000 قرماني كوين</div><div class="hint" id="reward-points"></div><button class="btn primary" type="button" id="close-reward">متابعة</button></div></div>
 <script>
 (()=>{"use strict";
-const login="https://id.alqurmanix.com/login.html";
-function deny(){
- try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch(_){}
- document.documentElement.classList.remove("aqx-session-pending");
- document.body.innerHTML='<main class="aqx-security-deny"><div class="aqx-security-orb"></div><div class="aqx-security-brand">AQX</div><h1>دخول غير صالح</h1><p>إدارة AQX للأمن السيبراني</p><div class="aqx-security-note">تم رفض الوصول — جارٍ تحويلك لتسجيل الدخول</div></main>';
- const s=document.createElement("style");
- s.textContent='html,body{margin:0!important;min-height:100%;background:#080208!important;overflow:hidden!important}.aqx-security-deny{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#410012 0,#100008 52%,#050005 100%);animation:aqxSecurityPulse .42s steps(2,end) infinite}.aqx-security-orb{width:82px;height:82px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 34px #ff1744,inset 0 0 22px #ff1744;animation:aqxSecurityRing .65s ease-in-out infinite alternate}.aqx-security-brand{font-size:34px;font-weight:900;letter-spacing:5px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-security-deny h1{font-size:24px;margin:5px 0;color:#fff}.aqx-security-deny p{font-size:14px;margin:0;color:#ffb5c2}.aqx-security-note{font-size:12px;color:#ffdce2}@keyframes aqxSecurityPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxSecurityRing{from{transform:scale(.88);opacity:.65}to{transform:scale(1.08);opacity:1}}';
- document.head.append(s);
- setTimeout(()=>location.replace(login+"?reason=invalid_access"),700);
-}
 // لا نعتمد على referrer؛ الجلسة المركزية هي مصدر التفويض الوحيد.
 const stop=e=>{e.preventDefault();e.stopPropagation();return false};
 ["copy","cut","contextmenu","dragstart"].forEach(name=>document.addEventListener(name,stop,true));
