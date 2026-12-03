@@ -2,6 +2,8 @@
 (() => {
   const LAUNCH_API = "https://fkiokwwztbyztleeuwks.supabase.co/functions/v1/aqx-wallet-launch";
   const WALLET_URL = "https://wallet.alqurmanix.com/wallet.html";
+  const IDENTITY_URL = "https://fkiokwwztbyztleeuwks.supabase.co";
+  const IDENTITY_KEY = "sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
   let busy = false;
 
   function showError(message) {
@@ -51,6 +53,20 @@
         return;
       }
 
+      if (!window.supabase?.createClient) {
+        showError("تعذر تحميل خدمة التحقق من الحساب الموحد. حدّث لوحة التحكم ثم حاول مرة أخرى.");
+        return;
+      }
+      const identityClient = window.supabase.createClient(IDENTITY_URL, IDENTITY_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce" }
+      });
+      const authState = await identityClient.auth.getSession();
+      const accessToken = authState.data?.session?.access_token || "";
+      if (authState.error || accessToken.length < 30) {
+        showError("جلسة الدخول المركزية غير متاحة. أعد تسجيل الدخول ثم افتح المحفظة.");
+        return;
+      }
+
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
       let response;
@@ -60,7 +76,8 @@
           mode: "cors",
           headers: {
             "Content-Type": "application/json",
-            "apikey": "sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+            "apikey": IDENTITY_KEY,
+            "Authorization": "Bearer " + accessToken,
             "x-aqx-session": sessionToken
           },
           body: "{}",
