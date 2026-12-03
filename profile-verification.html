@@ -62,7 +62,7 @@ const PRIVATE=PROFILE_URL+"/functions/v1/aqx-profile-private";
 const REVIEW=URL+"/functions/v1/aqx-identity-review-admin";
 const SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id);
-let client,user,session;
+let client,user,session,centralSessionToken="";
 function show(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
 function digestHex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
 function safeText(value){return String(value??"")}
@@ -82,7 +82,7 @@ async function loadStatus(){
  }));
 }
 async function loadDocuments(){
- const response=await fetch(PRIVATE+"/documents",{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},cache:"no-store",credentials:"omit"});
+ const response=await fetch(PRIVATE+"/documents",{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},cache:"no-store",credentials:"omit"});
  const data=await response.json().catch(()=>({}));
  if(!response.ok||data.success!==true)throw new Error(data.error||"تعذر تحميل المستندات.");
  const list=data.documents||[];
@@ -101,6 +101,7 @@ async function init(){
  if(s.error||!session?.access_token)throw new Error("سجّل الدخول إلى AQX أولًا.");
  const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
  if(token.length<20)throw new Error("جلسة AQX المركزية غير موجودة.");
+ centralSessionToken=token;
  const check=await fetch(URL+"/functions/v1/aqx-identity/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const v=await check.json().catch(()=>({}));
  if(!check.ok||v.valid!==true)throw new Error("جلسة AQX غير صالحة.");
@@ -125,12 +126,12 @@ $("submit").addEventListener("click",async()=>{
   const uploadForm=new FormData();
   uploadForm.append("file",file,file.name||("identity."+ext));
   uploadForm.append("document_type",$("kind").value);
-  const uploaded=await fetch(PRIVATE+"/documents/upload",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token},body:uploadForm,cache:"no-store",credentials:"omit"});
+  const uploaded=await fetch(PRIVATE+"/documents/upload",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},body:uploadForm,cache:"no-store",credentials:"omit"});
   const uploadedData=await uploaded.json().catch(()=>({}));
   if(!uploaded.ok||uploadedData.success!==true)throw new Error(uploadedData.error||"تعذر رفع المستند إلى المخزن الآمن.");
   const path=uploadedData.object_path;
   const sha=uploadedData.sha256;
-  const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:uploadedData.mime_type,file_size_bytes:uploadedData.file_size_bytes,sha256:sha,issued_at:issued,expires_at:expires}),cache:"no-store",credentials:"omit"});
+  const registered=await fetch(PRIVATE+"/documents",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken,"Content-Type":"application/json"},body:JSON.stringify({document_type:$("kind").value,subject_type:"self",subject_ref:null,object_path:path,mime_type:uploadedData.mime_type,file_size_bytes:uploadedData.file_size_bytes,sha256:sha,issued_at:issued,expires_at:expires}),cache:"no-store",credentials:"omit"});
   const reg=await registered.json().catch(()=>({}));
   if(!registered.ok||reg.success!==true)throw new Error(reg.error||"تعذر تسجيل المستند في سجل الوثائق الخاص.");
   let delivery={telegram:"failed",email:"failed"};
