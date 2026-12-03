@@ -100,6 +100,9 @@
           aqx_session_required: "رمز جلسة الهوية غير موجود. أعد تحميل لوحة التحكم بعد تسجيل الدخول.",
           dashboard_origin_required: "يجب فتح المحفظة من لوحة التحكم المركزية.",
           wallet_launch_unavailable: "وصل الطلب إلى خدمة AQX لكن تعذر إصدار جلسة المحفظة. يلزم فحص إعداد الخدمة.",
+          WALLET_LAUNCH_UNAVAILABLE: "خدمة فتح المحفظة غير متاحة مؤقتًا. حاول مرة أخرى لاحقًا.",
+          WALLET_ORIGIN_NOT_REGISTERED: "نطاق المحفظة غير مسجل ضمن خدمات الحساب الموحد.",
+          DASHBOARD_ORIGIN_REQUIRED: "افتح المحفظة من لوحة تحكم AQX المركزية.",
           server_not_configured: "خدمة فتح المحفظة غير مكتملة الإعداد على الخادم."
         };
         showError(messages[result.error] || ("تعذر إصدار جلسة المحفظة. رمز الاستجابة: " + response.status + "."));
