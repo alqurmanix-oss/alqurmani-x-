@@ -198,21 +198,6 @@ console.error("AQX profile",err);
 document.documentElement.classList.remove("aqx-session-pending");
 const status=$("personal-status");
 if(status){setStatus("personal-status","تعذر تحميل الملف الشخصي: "+String(err?.message||"خطأ غير معروف")+" — لم يتم إنهاء جلسة الحساب الموحد.","err");}
-return;
-if(false){
-try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch{}
-document.documentElement.classList.remove("aqx-session-pending");
-document.body.innerHTML="<main class='aqx-kick'><div class='aqx-kick-light'></div><div class='aqx-kick-content'><div class='aqx-kick-mark'>AQX</div><div class='aqx-kick-title'>تم إنهاء الجلسة</div><div class='aqx-kick-sub'>جارٍ تحويلك إلى تسجيل الدخول…</div></div></main>";
-const style=document.createElement("style");
-style.textContent=".aqx-kick{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:#080308;color:#fff;font-family:Tahoma,Arial,sans-serif}.aqx-kick-light{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,0,35,.3),transparent 58%);animation:aqxRedPulse .42s steps(2,end) infinite}.aqx-kick-content{position:relative;text-align:center;padding:34px 28px;border:1px solid #ff173c;border-radius:22px;box-shadow:0 0 12px #ff173c,0 0 38px #ff173c, inset 0 0 22px #ff173c55;animation:aqxNeonBlink .42s steps(2,end) infinite}.aqx-kick-mark{font-size:42px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 0 8px #ff173c,0 0 24px #ff173c}.aqx-kick-title{margin-top:18px;font-size:22px;font-weight:800;color:#ffb7c3}.aqx-kick-sub{margin-top:10px;color:#ffdce2;font-size:13px}@keyframes aqxRedPulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes aqxNeonBlink{0%,100%{opacity:.72;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.8)}}";
-document.head.appendChild(style);
-setTimeout(()=>window.location.replace("https://id.alqurmanix.com/login.html"),420);
-return;
-}
-document.documentElement.classList.remove("aqx-session-pending");
-try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch{}
-document.body.innerHTML="<main class='aqx-security-deny'><div class='aqx-security-orb'></div><div class='aqx-security-brand'>AQX</div><h1>دخول غير صالح</h1><p>إدارة AQX للأمن السيبراني</p><div class='aqx-security-note'>تم رفض الوصول — جارٍ تحويلك لتسجيل الدخول</div></main>";
-const denyStyle=document.createElement("style");denyStyle.textContent=".aqx-security-deny{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#080208;color:#fff;font-family:Tahoma,Arial,sans-serif;animation:aqxSecurityPulse .42s steps(2,end) infinite}.aqx-security-orb{width:82px;height:82px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 34px #ff1744,inset 0 0 22px #ff174455;animation:aqxSecurityRing .65s ease-in-out infinite alternate}.aqx-security-brand{font-size:34px;font-weight:900;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-security-note{color:#ffdce2}@keyframes aqxSecurityPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxSecurityRing{from{transform:scale(.88);opacity:.65}to{transform:scale(1.08);opacity:1}}";document.head.append(denyStyle);setTimeout(()=>location.replace("https://id.alqurmanix.com/login.html?reason=invalid_access"),700);
 });
 })();
 </script></body></html>
