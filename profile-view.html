@@ -103,8 +103,7 @@ async function init(){
  const check=await fetch(API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
  const privateResponse=await fetch(PRIVATE_API,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},cache:"no-store",credentials:"omit"});const privateResult=await privateResponse.json().catch(()=>({}));if(!privateResponse.ok||privateResult.success!==true)throw new Error("تعذر قراءة البيانات الشخصية الآمنة: "+(privateResult.error||privateResponse.status));
- const core=await client.rpc("aqx_my_profile");if(core.error)throw new Error("تعذر تحميل رقم حساب AQX: "+core.error.message);
- account=Array.isArray(core.data)?core.data[0]||{}:core.data||{};details=privateResult.exists===true?{...(privateResult.profile||{}),updated_at:privateResult.updated_at||null}:{};
+ account={user_id:user.id};details=privateResult.exists===true?{...(privateResult.profile||{}),updated_at:privateResult.updated_at||null}:{};
  await render();
 }
 
