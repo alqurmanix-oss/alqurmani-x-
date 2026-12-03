@@ -134,6 +134,18 @@ async function handleImage(inputId,kind,field,imgId,placeholderId,controlId){
 }
 $("avatar-file").addEventListener("change",()=>handleImage("avatar-file","avatar","avatar","avatar-preview","avatar-placeholder","avatar-control"));
 $("cover-file").addEventListener("change",()=>handleImage("cover-file","cover","cover","cover-preview","cover-placeholder","cover-control"));
+async function loadPrivateReadOnly(){
+ const token=sessionStorage.getItem(SESSION_KEY)||"";
+ const response=await fetch(PRIVATE_PROFILE_API,{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},cache:"no-store",credentials:"omit"});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر جلب العمر والحالة الاجتماعية من الملف الخاص.");
+ const personal=result.exists===true?(result.profile||{}):{};
+ const age=ageFrom(personal.date_of_birth);
+ const allowed=["single","married","divorced","widowed","separated"];
+ const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
+ privatePublicData={age:age??(Number.isInteger(pub.age)?pub.age:null),marital_status:marital||pub.marital_status||null};
+ $("age").value=privatePublicData.age??"";$("marital_status").value=privatePublicData.marital_status||"";
+}
 async function initialize(){
  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
  client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
@@ -142,7 +154,7 @@ async function initialize(){
  const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود.");
  const check=await fetch(IDENTITY_API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
- const result=await callApi("me");pub=result.profile||{};fill();refreshProgress();
+ const result=await callApi("me");pub=result.profile||{};fill();try{await loadPrivateReadOnly()}catch(privateError){console.warn("AQX public profile read-only fields:",privateError.message);setStatus("تعذر جلب العمر والحالة الاجتماعية من الملف الخاص الآن؛ يمكنك حفظ بقية بيانات الملف ثم المحاولة لاحقًا.","info")}refreshProgress();
 }
 $("public-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("save");btn.disabled=true;
@@ -151,15 +163,16 @@ $("public-form").addEventListener("submit",async e=>{
   if(!social||Array.isArray(social)||typeof social!=="object"||!Array.isArray(featured))throw new Error("روابط التواصل يجب أن تكون كائن JSON والروابط المميزة قائمة JSON.");
   for(const value of Object.values(social)){const url=typeof value==="string"?value:value?.url;if(typeof url!=="string"||!/^https:\/\//i.test(url))throw new Error("كل روابط التواصل يجب أن تبدأ بـ https://.")}
   if(featured.some(x=>!x||typeof x!=="object"||typeof x.url!=="string"||!/^https:\/\//i.test(x.url)))throw new Error("تحقق من روابط القائمة المميزة، ويجب أن تبدأ بـ https://.");
-  const handle=val("slug")||String(user.id).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,30);
+  const handle=val("slug")||generatedHandle();
   if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle))throw new Error("رابط الملف يجب أن يكون من 3 إلى 30 رمزًا إنجليزيًا صغيرًا أو رقمًا أو نقطة أو شرطة.");
   const website=val("website");if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
   const country=val("country_code").toUpperCase();if(country&&!/^[A-Z]{2}$/.test(country))throw new Error("رمز الدولة يجب أن يتكون من حرفين مثل EG.");
-  const payload={handle,display_name:val("display_name"),headline:val("headline"),organization_name:val("organization_name"),location_label:val("location_label"),country_code:country,city:val("city"),website_url:website,bio:val("bio"),interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:social,featured_links:featured.slice(0,12),visibility:val("visibility")||"private",allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked,avatar_url:avatarUrl||null,cover_url:coverUrl||null};
+  const payload={handle,display_name:val("display_name"),headline:val("headline"),organization_name:val("organization_name"),location_label:val("location_label"),country_code:country,city:val("city"),website_url:website,bio:val("bio"),age:privatePublicData.age??(Number.isInteger(pub.age)?pub.age:null),marital_status:privatePublicData.marital_status??(pub.marital_status||null),interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:social,featured_links:featured.slice(0,12),visibility:val("visibility")||"private",allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked,avatar_url:avatarUrl||null,cover_url:coverUrl||null};
   const result=await callApi("save",{profile:payload});pub=result.profile||payload;
-  $("preview-link").href="profile-preview.html?slug="+encodeURIComponent(handle);$("updated").textContent="تم الحفظ الآن";
-  setStatus("تم حفظ الملف العام في قاعدة البيانات المستقلة بنجاح. رابط العرض: "+location.origin+"/profile-preview.html?slug="+encodeURIComponent(handle),"ok");refreshProgress();
- }catch(err){setStatus("تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err")}
+  pub.handle=handle;setPreviewLink();$("updated").textContent="تم الحفظ الآن";
+  const shareUrl=location.origin+"/profile-preview.html?slug="+encodeURIComponent(handle);
+  setStatus("تم حفظ الملف العام في قاعدة البيانات المستقلة بنجاح. "+(payload.visibility==="private"?"المعاينة الخاصة جاهزة؛ اجعل الظهور «عام» أو «غير مدرج» لتفعيل رابط المشاركة.":"رابط المشاركة: "+shareUrl),"ok");refreshProgress();
+ }catch(err){const messages={PROFILE_HANDLE_TAKEN:"هذا المعرّف مستخدم بالفعل. اختر اسمًا آخر للرابط.",INVALID_PROFILE_FIELDS:"تحقق من معرّف الملف والاسم الظاهر.",INVALID_AGE:"العمر المحفوظ غير صالح.",INVALID_MARITAL_STATUS:"الحالة الاجتماعية غير صالحة."};setStatus("تعذر الحفظ: "+(messages[err.message]||err.message||"خطأ غير معروف"),"err")}
  finally{btn.disabled=false}
 });
 initialize().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
