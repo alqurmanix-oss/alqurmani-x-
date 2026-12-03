@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:light;--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--bg:#f7f5fb}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e9e1f7,transparent 38%),radial-gradient(ellipse at 0 30%,#e5f2fa,transparent 36%),var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
-.page{width:min(1080px,calc(100% - 24px));margin:22px auto 50px}.top,.brand,.actions,.barline,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,#8b65cb,#4e9ed4);display:grid;place-items:center;color:#fff;font-weight:900}.muted,.hint{color:var(--muted)}.muted{font-size:12px}.hint{font-size:12px;line-height:1.8}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}
+.page{width:min(1080px,calc(100% - 24px));margin:22px auto 50px}.top,.brand,.actions,.barline,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,#8b65cb,#4e9ed4);display:grid;place-items:center;color:#fff;font-weight:900}.muted,.hint{color:var(--muted)}.muted{font-size:12px}.hint{font-size:12px;line-height:1.8}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}.btn[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
 .hero,.panel,.progress-card{background:#ffffffed;border:1px solid var(--line);border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}.hero{background:linear-gradient(115deg,#fff,#f3effb 58%,#edf7fc)}.hero h1{margin:7px 0;font-size:clamp(24px,4vw,34px)}.hero p{line-height:1.8;color:var(--muted);margin:6px 0}.eyebrow{font-size:11px;color:var(--purple);font-weight:800;letter-spacing:.5px}
 .progress-track{height:10px;background:#eeeaf4;border-radius:99px;overflow:hidden;margin-top:9px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7655b7,#5a9bd8);border-radius:99px;transition:width .25s}.progress-num{font-size:19px;font-weight:900;color:var(--purple);font-variant-numeric:tabular-nums}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:5px 0 12px}.tab{flex:1 1 150px;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#fff;color:#625d74;border-radius:13px;padding:11px 16px;cursor:pointer;font-weight:700}.tab.active{background:#eee7f8;border-color:#cbb9e5;color:#583b91}.tab-panel{display:none}.tab-panel.active{display:block}
@@ -21,7 +21,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <body>
 <main class="page">
 <header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">إدارة الملف الشخصي العام</div></div></div><a class="btn" href="dashboard-aqx.html">العودة للوحة التحكم</a></header>
-<section class="hero"><div class="eyebrow">AQX PUBLIC PROFILE</div><h1>🌐 ملفك الشخصي العام</h1><p>أنشئ حضورك العام واختر بنفسك ما تريد إظهاره. هذا الملف مستقل عن بياناتك الشخصية الخاصة، ولا تُنسخ إليه بياناتك الخاصة باستثناء العمر والحالة الاجتماعية المعروضين للقراءة فقط.</p><div class="actions"><a class="btn" href="profile.html">بياناتي الشخصية</a><a class="btn" id="preview-link" href="profile-preview.html" target="_blank" rel="noopener">معاينة الملف العام</a></div></section>
+<section class="hero"><div class="eyebrow">AQX PUBLIC PROFILE</div><h1>🌐 ملفك الشخصي العام</h1><p>أنشئ حضورك العام واختر بنفسك ما تريد إظهاره. هذا الملف مستقل عن بياناتك الشخصية الخاصة، ولا تُنسخ إليه بياناتك الخاصة باستثناء العمر والحالة الاجتماعية المعروضين للقراءة فقط.</p><div class="actions"><a class="btn" href="profile.html">بياناتي الشخصية</a><a class="btn" id="preview-link" href="profile-preview.html?preview=1">معاينة ملفي المحفوظ</a></div></section>
 <section class="progress-card"><div class="barline"><b>اكتمال الملف العام</b><span class="progress-num" id="public-percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="public-bar"></div></div><div class="hint" id="public-hint">استكمل الحقول الأساسية لإكمال ملفك العام.</div></section>
 <form id="public-form" class="panel">
 <nav class="tabs" aria-label="أقسام الملف الشخصي العام">
@@ -85,9 +85,13 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (()=>{"use strict";
-const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id),val=id=>($(id)?.value||"").trim();
-let client,user,session,pub={},avatarUrl="",coverUrl="";
+const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id),val=id=>($(id)?.value||"").trim();
+let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null};
 function setStatus(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
+function generatedHandle(){return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29)}
+function setPreviewLink(){$("preview-link").href="profile-preview.html?preview=1"}
+function ageFrom(date){if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;const d=new Date(date+"T00:00:00");if(Number.isNaN(d.getTime()))return null;const now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age>=0&&age<=130?age:null}
+$("preview-link").addEventListener("click",e=>{if(!session){e.preventDefault();setStatus("يلزم تسجيل الدخول إلى الحساب الموحد أولًا.","err")}})
 function switchTab(name){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name))}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("close-reward")?.addEventListener("click",()=>$("reward-modal")?.classList.remove("show"));
@@ -96,16 +100,17 @@ function parseJson(id,fallback){try{return JSON.parse(val(id)||fallback)}catch{t
 function setImage(id,has){$(id).classList.toggle("has-image",!!has)}
 function showImage(url,imgId,placeholderId,controlId){if(!url)return;$(imgId).src=url;$(imgId).hidden=false;$(placeholderId).hidden=true;setImage(controlId,true)}
 function fill(){
- const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",slug:"handle",bio:"bio",visibility:"visibility"};
+ const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",bio:"bio"};
  for(const [id,key] of Object.entries(map))$(id).value=pub[key]||"";
+ $("slug").value=pub.handle||generatedHandle();$("visibility").value=pub.visibility||"private";
+ $("age").value=pub.age??"";$("marital_status").value=pub.marital_status||"";
  $("interests").value=(pub.interests||[]).join(", ");
  $("languages").value=(pub.languages||[]).filter(x=>String(x).toLowerCase()!=="ar").join(", ");
  $("social_links").value=JSON.stringify(pub.social_links||{},null,2);
  $("featured_links").value=JSON.stringify(pub.featured_links||[],null,2);
  $("allow_followers").checked=pub.allow_followers===true;$("allow_messages").checked=pub.allow_messages===true;
  avatarUrl=pub.avatar_url||"";coverUrl=pub.cover_url||"";
- $("updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";
- $("preview-link").href="profile-preview.html?slug="+encodeURIComponent(pub.handle||"");
+ $("updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";setPreviewLink();
  if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
  if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
 }
