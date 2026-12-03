@@ -99,7 +99,7 @@ async function init(){
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const s=await client.auth.getSession();session=s.data.session;
  if(s.error||!session?.access_token)throw new Error("سجّل الدخول إلى AQX أولًا.");
- const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+ const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";
  if(token.length<20)throw new Error("جلسة AQX المركزية غير موجودة.");
  centralSessionToken=token;
  const check=await fetch(URL+"/functions/v1/aqx-identity/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
