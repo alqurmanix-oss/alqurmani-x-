@@ -109,9 +109,15 @@ async function init(){
 }
 
 init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
- document.documentElement.classList.remove("aqx-session-pending");
  console.error("AQX private profile view:",err);
- $("content").textContent="تعذر تحميل بيانات الملف الشخصي: "+clean(err?.message||"خطأ غير معروف")+" — لم يتم إنهاء جلسة الحساب الموحد.";
+ const message=clean(err?.message||"");
+ const authFailure=/جلسة AQX غير متاحة|جلسة AQX المركزية غير موجودة|انتهت صلاحية جلسة AQX|جلسة AQX غير صالحة|سجّل الدخول/i.test(message);
+ if(authFailure){
+   location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+   return;
+ }
+ document.documentElement.classList.remove("aqx-session-pending");
+ $("content").textContent="تعذر تحميل بيانات الملف الشخصي: "+(message||"خطأ غير معروف")+" — بياناتك محجوبة حتى نجاح التحقق.";
 });
 })();
 </script></body></html>
