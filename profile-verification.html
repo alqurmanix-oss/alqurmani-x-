@@ -150,7 +150,7 @@ init().catch(e=>{
  const message=String(e?.message||"");
  const authFailure=/سجّل الدخول|جلسة AQX المركزية غير موجودة|جلسة AQX غير صالحة|انتهت صلاحية جلسة AQX/i.test(message);
  if(authFailure){
-  location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+  location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
   return;
  }
  document.documentElement.classList.remove("pending");
