@@ -73,13 +73,14 @@ function formatValue(key,value){
 }
 function item(label,value,wide=false){if(!has(value))return null;const box=document.createElement("div");box.className="data-item"+(wide?" wide":"");const l=document.createElement("label"),v=document.createElement("strong");l.textContent=label;v.textContent=value;box.append(l,v);return box}
 function addSection(root,title,keys,data){const card=document.createElement("section");card.className="panel";const head=document.createElement("div");head.className="section-title";const h=document.createElement("h2"),hint=document.createElement("span");h.textContent=title;hint.textContent="";head.append(h,hint);const grid=document.createElement("div");grid.className="data-grid";let count=0;for(const key of keys){const raw=data[key];if(raw===null||raw===undefined||raw==="")continue;const node=item(labels[key]||key,formatValue(key,raw),["detailed_address","shipping_detailed_address","experience_summary"].includes(key));if(node){grid.append(node);count++}}if(count)card.append(head,grid);else{const empty=document.createElement("div");empty.className="empty";empty.textContent="لا توجد بيانات مسجلة في هذا القسم حتى الآن.";card.append(head,empty)}root.append(card)}
-async function showImage(path,title){if(!has(path))return null;const signed=await client.storage.from("aqx-profile-avatars").createSignedUrl(path,900);if(signed.error)throw signed.error;if(!signed.data?.signedUrl)return null;const card=document.createElement("div");card.className="media-card";const h=document.createElement("b");h.textContent=title;const img=document.createElement("img");img.src=signed.data.signedUrl;img.alt=title;card.append(h,img);return card}
+async function privateProfileMediaUrl(path,kind){const r=await fetch(PROFILE_URL+"/functions/v1/aqx-profile-private/profile-media/signed-url?kind="+encodeURIComponent(kind)+"&path="+encodeURIComponent(path),{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},cache:"no-store",credentials:"omit"});const d=await r.json().catch(()=>({}));if(!r.ok||d.success!==true||!d.signed_url)throw new Error(d.error||"تعذر فتح الصورة الخاصة.");return d.signed_url}
+async function showImage(path,title,kind){if(!has(path))return null;const signed=await privateProfileMediaUrl(path,kind);const card=document.createElement("div");card.className="media-card";const h=document.createElement("b");h.textContent=title;const img=document.createElement("img");img.src=signed;img.alt=title;card.append(h,img);return card}
 
 async function render(){
  $("content").replaceChildren();const root=document.createElement("div");
  $("aqx-id").textContent=account.aqx_id?"رقم حساب AQX: "+account.aqx_id:"حساب AQX";
  const avatarPath=details.photo_path||details.avatar_path||"";
- if(avatarPath){try{const signed=await client.storage.from("aqx-profile-avatars").createSignedUrl(avatarPath,900);if(signed.data?.signedUrl){$("avatar").src=signed.data.signedUrl;$("avatar").hidden=false}}catch(e){console.warn("private profile avatar:",e.message)}}
+ if(avatarPath){try{const signed=await privateProfileMediaUrl(avatarPath,"avatar");$("avatar").src=signed;$("avatar").hidden=false}catch(e){console.warn("private profile avatar:",e.message)}}
  const groups=[
  ["البيانات الأساسية",["first_name","father_name","last_name","gender","date_of_birth","marital_status"]],
  ["الاتصال والعنوان",["country_name","governorate","district","detailed_address","phone_number","emergency_phone","whatsapp_number"]],
@@ -89,7 +90,7 @@ async function render(){
  ];
  for(const [title,keys] of groups)addSection(root,title,keys,details);
  const media=document.createElement("section");media.className="panel";const mh=document.createElement("div");mh.className="section-title";const mt=document.createElement("h2");mt.textContent="الصور الشخصية";const ms=document.createElement("span");ms.textContent="";mh.append(mt,ms);media.append(mh);const mg=document.createElement("div");mg.className="media-grid";let mediaCount=0;
- for(const [path,title] of [[details.photo_path||details.avatar_path,"الصورة الشخصية"],[details.cover_path,"غلاف الملف الشخصي"]]){if(path){try{const node=await showImage(path,title);if(node){mg.append(node);mediaCount++}}catch(e){console.warn("private profile media:",e.message)}}}
+ for(const [path,title,kind] of [[details.photo_path||details.avatar_path,"الصورة الشخصية","avatar"],[details.cover_path,"غلاف الملف الشخصي","cover"]]){if(path){try{const node=await showImage(path,title,kind);if(node){mg.append(node);mediaCount++}}catch(e){console.warn("private profile media:",e.message)}}}
  if(mediaCount)media.append(mg);else{const e=document.createElement("div");e.className="empty";e.textContent="لم تُضف صورة شخصية أو غلافًا بعد.";media.append(e)}root.append(media);
 
  const updated=document.createElement("div");updated.className="muted";updated.style.textAlign="left";updated.textContent=details.updated_at?"آخر تحديث للبيانات: "+new Date(details.updated_at).toLocaleString("ar-EG"):"";root.append(updated);
