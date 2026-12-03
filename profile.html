@@ -194,7 +194,7 @@ console.error("AQX profile",err);
 const message=String(err?.message||"");
 const authFailure=/جلسة AQX غير متاحة|رمز جلسة AQX المركزية غير موجود|انتهت صلاحية جلسة AQX|جلسة AQX غير صالحة|تسجيل الدخول/i.test(message);
 if(authFailure){
-  location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+  location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
   return;
 }
 document.documentElement.classList.remove("aqx-session-pending");
