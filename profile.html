@@ -185,9 +185,15 @@ $("personal-form").addEventListener("submit",async e=>{e.preventDefault();const 
 $("public-form").addEventListener("submit",async e=>{e.preventDefault();const btn=$("save-public");btn.disabled=true;try{const slug=val("pub_slug")||String(core.aqx_id||user.id).toLowerCase().replace(/[^a-z0-9-]/g,"-");const newPubAvatar=await uploadProfileImage("pub-avatar-file","public-avatar");if(newPubAvatar)pubAvatarPath=newPubAvatar;const newPubCover=await uploadProfileImage("pub-cover-file","public-cover");if(newPubCover)pubCoverPath=newPubCover;const payload={avatar_path:pubAvatarPath||pub.avatar_path||null,cover_path:pubCoverPath||pub.cover_path||null,display_name:val("pub_display_name")||null,slug,headline:val("headline")||null,organization_name:val("organization_name")||null,location_label:val("location_label")||null,country_code:val("country_code").toUpperCase()||null,city:val("pub_city")||null,website:val("pub_website")||null,locale:"ar",visibility:val("visibility")||"private",bio:val("pub_bio")||null,interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:parse("social_links","{}"),featured_links:parse("featured_links","[]").slice(0,12),allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked};let res=await client.from("aqx_public_profiles").update(payload).eq("user_id",user.id).select("user_id");if(res.error)throw res.error;if(!res.data?.length){const ins=await client.from("aqx_public_profiles").insert({...payload,user_id:user.id,aqx_id:core.aqx_id,visibility:"private"});if(ins.error)throw ins.error;if(payload.visibility!=="private"){const upd=await client.from("aqx_public_profiles").update({visibility:payload.visibility}).eq("user_id",user.id);if(upd.error)throw upd.error}}pub={...pub,...payload};$("preview-link").href="profile-preview.html?slug="+encodeURIComponent(slug);setStatus("public-status","تم حفظ الملف العام. راجع مستوى الظهور قبل مشاركة الرابط.","ok");const progress=refreshProgress();if(progress.public===100)await claimPublicReward()}catch(err){setStatus("public-status","تعذر الحفظ: "+(err.message||"خطأ غير معروف"),"err")}finally{btn.disabled=false}});
 initialize().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
 console.error("AQX profile",err);
+const message=String(err?.message||"");
+const authFailure=/جلسة AQX غير متاحة|رمز جلسة AQX المركزية غير موجود|انتهت صلاحية جلسة AQX|جلسة AQX غير صالحة|تسجيل الدخول/i.test(message);
+if(authFailure){
+  location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+  return;
+}
 document.documentElement.classList.remove("aqx-session-pending");
 const status=$("personal-status");
-if(status){setStatus("personal-status","تعذر تحميل الملف الشخصي: "+String(err?.message||"خطأ غير معروف")+" — لم يتم إنهاء جلسة الحساب الموحد.","err");}
+if(status){setStatus("personal-status","تعذر تحميل الملف الشخصي: "+(message||"خطأ غير معروف")+" — بياناتك محجوبة حتى نجاح التحقق.","err");}
 });
 })();
 </script></body></html>
