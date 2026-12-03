@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -145,7 +145,17 @@ $("submit").addEventListener("click",async()=>{
  }catch(e){show("تعذر إكمال الطلب: "+(e.message||"خطأ غير معروف"),"err")}
  finally{btn.disabled=false}
 });
-init().catch(e=>{document.documentElement.classList.remove("pending");$("requests").textContent=e.message||"تعذر التحقق من الجلسة.";show(e.message||"تعذر فتح صفحة التوثيق.","err")});
+init().catch(e=>{
+ const message=String(e?.message||"");
+ const authFailure=/سجّل الدخول|جلسة AQX المركزية غير موجودة|جلسة AQX غير صالحة|انتهت صلاحية جلسة AQX/i.test(message);
+ if(authFailure){
+  location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+  return;
+ }
+ document.documentElement.classList.remove("pending");
+ $("requests").textContent=message||"تعذر التحقق من الجلسة.";
+ show(message||"تعذر فتح صفحة التوثيق.","err");
+});
 })();
 </script>
 </body></html>
