@@ -113,7 +113,7 @@ init().then(()=>document.documentElement.classList.remove("aqx-session-pending")
  const message=clean(err?.message||"");
  const authFailure=/جلسة AQX غير متاحة|جلسة AQX المركزية غير موجودة|انتهت صلاحية جلسة AQX|جلسة AQX غير صالحة|سجّل الدخول/i.test(message);
  if(authFailure){
-   location.replace("https://id.alqurmanix.com/login.html?return_to="+encodeURIComponent(location.href));
+   location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
    return;
  }
  document.documentElement.classList.remove("aqx-session-pending");
