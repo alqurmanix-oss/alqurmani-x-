@@ -51,7 +51,7 @@ window.addEventListener("afterprint",()=>document.body.classList.remove("aqx-scr
 (()=>{"use strict";
 const URL="https://fkiokwwztbyztleeuwks.supabase.co",PROFILE_URL="https://vvbwajpgovhcjmmjvexs.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",API=URL+"/functions/v1/aqx-identity",PRIVATE_API=PROFILE_URL+"/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id),clean=v=>v==null?"":String(v),has=v=>v!==null&&v!==undefined&&String(v).trim()!=="";
-let client,session,user,centralSessionToken="",account={},details={};
+let client,session,user,centralSessionToken="",centralSessionVerified=false,account={},details={};
 const labels={
 first_name:"الاسم الأول",father_name:"اسم الأب",last_name:"اسم العائلة",gender:"النوع",date_of_birth:"تاريخ الميلاد",marital_status:"الحالة الاجتماعية",
 country_name:"الدولة",governorate:"المحافظة / الولاية",district:"المنطقة / الحي",detailed_address:"العنوان بالتفصيل",
@@ -100,9 +100,9 @@ async function init(){
  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const auth=await client.auth.getSession();if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");session=auth.data.session;user=session.user;
- const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";if(token.length<20)throw new Error("رمز جلسة AQX المركزية غير موجود.");centralSessionToken=token;
+ const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود.");centralSessionToken=token;
  const check=await fetch(API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
- const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
+ const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");centralSessionVerified=true;
  const privateResponse=await fetch(PRIVATE_API,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},cache:"no-store",credentials:"omit"});const privateResult=await privateResponse.json().catch(()=>({}));if(!privateResponse.ok||privateResult.success!==true)throw new Error("تعذر قراءة البيانات الشخصية الآمنة: "+(privateResult.error||privateResponse.status));
  account={user_id:user.id};details=privateResult.exists===true?{...(privateResult.profile||{}),updated_at:privateResult.updated_at||null}:{};
  await render();
@@ -111,13 +111,12 @@ async function init(){
 init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
  console.error("AQX private profile view:",err);
  const message=clean(err?.message||"");
- const authFailure=/جلسة AQX غير متاحة|جلسة AQX المركزية غير موجودة|انتهت صلاحية جلسة AQX|جلسة AQX غير صالحة|سجّل الدخول/i.test(message);
- if(authFailure){
+ if(!centralSessionVerified){
    location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
    return;
  }
  document.documentElement.classList.remove("aqx-session-pending");
- $("content").textContent="تعذر تحميل بيانات الملف الشخصي: "+(message||"خطأ غير معروف")+" — بياناتك محجوبة حتى نجاح التحقق.";
+ $("content").textContent="تم التحقق من الجلسة، لكن تعذر تحميل بيانات الملف الشخصي: "+(message||"خطأ غير معروف");
 });
 })();
 </script></body></html>
