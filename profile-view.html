@@ -31,16 +31,6 @@ body.aqx-screen-shield main,body.aqx-screen-shield .page{filter:blur(26px)!impor
 </main>
 <script>
 (()=>{"use strict";
-const login="https://id.alqurmanix.com/login.html";
-function deny(){
- try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch(_){}
- document.documentElement.classList.remove("aqx-session-pending");
- document.body.innerHTML='<main class="aqx-security-deny"><div class="aqx-security-orb"></div><div class="aqx-security-brand">AQX</div><h1>دخول غير صالح</h1><p>إدارة AQX للأمن السيبراني</p><div class="aqx-security-note">تم رفض الوصول — جارٍ تحويلك لتسجيل الدخول</div></main>';
- const s=document.createElement("style");
- s.textContent='html,body{margin:0!important;min-height:100%;background:#080208!important;overflow:hidden!important}.aqx-security-deny{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#410012 0,#100008 52%,#050005 100%);animation:aqxSecurityPulse .42s steps(2,end) infinite}.aqx-security-orb{width:82px;height:82px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 34px #ff1744,inset 0 0 22px #ff1744;animation:aqxSecurityRing .65s ease-in-out infinite alternate}.aqx-security-brand{font-size:34px;font-weight:900;letter-spacing:5px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-security-deny h1{font-size:24px;margin:5px 0;color:#fff}.aqx-security-deny p{font-size:14px;margin:0;color:#ffb5c2}.aqx-security-note{font-size:12px;color:#ffdce2}@keyframes aqxSecurityPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxSecurityRing{from{transform:scale(.88);opacity:.65}to{transform:scale(1.08);opacity:1}}';
- document.head.append(s);
- setTimeout(()=>location.replace(login+"?reason=invalid_access"),700);
-}
 // لا نعتمد على referrer؛ الجلسة المركزية هي مصدر التفويض الوحيد.
 const stop=e=>{e.preventDefault();e.stopPropagation();return false};
 ["copy","cut","contextmenu","dragstart"].forEach(name=>document.addEventListener(name,stop,true));
@@ -118,18 +108,6 @@ async function init(){
  await render();
 }
 
-function kickToLogin(reason){
- try{sessionStorage.removeItem("aqx_session_token");sessionStorage.removeItem("aqx_session_id");sessionStorage.removeItem("aqx_login_proof")}catch(_){}
- document.documentElement.classList.remove("aqx-session-pending");
- document.body.innerHTML='<div class="aqx-kick-screen" role="alert"><div class="aqx-kick-ring"></div><div class="aqx-kick-title">دخول غير صالح</div><div class="aqx-kick-message">إدارة AQX للأمن السيبراني — جارٍ تحويلك لتسجيل الدخول</div></div>';
- const style=document.createElement("style");
- style.textContent='html,body{margin:0!important;min-height:100%;background:#090006!important;overflow:hidden!important}.aqx-kick-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;text-align:center;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle,#3d0010 0,#100008 48%,#050005 100%);animation:aqxRedPulse .42s steps(2,end) infinite}.aqx-kick-ring{width:90px;height:90px;border:3px solid #ff1744;border-radius:50%;box-shadow:0 0 12px #ff1744,0 0 35px #ff1744,inset 0 0 22px #ff1744;animation:aqxRing .7s ease-in-out infinite alternate}.aqx-kick-title{font-size:22px;font-weight:900;letter-spacing:4px;color:#ff365c;text-shadow:0 0 8px #ff1744,0 0 24px #ff1744}.aqx-kick-message{font-size:14px;padding:0 18px;text-shadow:0 0 10px #ff1744}@keyframes aqxRedPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.8)}}@keyframes aqxRing{from{transform:scale(.86);opacity:.65}to{transform:scale(1.08);opacity:1}}';
- document.head.append(style);
- const target=new URL("https://id.alqurmanix.com/login.html");
- target.searchParams.set("reason","invalid_access");
- setTimeout(()=>location.replace(target.href),650);
-}
-function showError(err){kickToLogin(clean(err?.message||"دخول غير صالح"))}
 init().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
  document.documentElement.classList.remove("aqx-session-pending");
  console.error("AQX private profile view:",err);
