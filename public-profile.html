@@ -34,14 +34,14 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <section class="tab-panel active" data-panel="identity">
 <div class="section-head"><h2>الهوية العامة</h2><span class="muted">المعلومات التي تختار إظهارها للزوار</span></div>
 <div class="grid">
-<div class="field"><label for="display_name">الاسم الظاهر للناس</label><input id="display_name" maxlength="80" autocomplete="nickname"></div>
-<div class="field"><label for="headline">المسمى أو العنوان التعريفي</label><input id="headline" maxlength="160" placeholder="مثال: مطور برمجيات، رائد أعمال"></div>
-<div class="field"><label for="organization_name">جهة العمل / المؤسسة</label><input id="organization_name" maxlength="120"></div>
-<div class="field"><label for="location_label">الموقع المختصر</label><input id="location_label" maxlength="120" placeholder="مثال: الشرق الأوسط"></div>
-<div class="field"><label for="country_code">رمز الدولة</label><input id="country_code" maxlength="2" placeholder="EG" autocomplete="country"></div>
+<div class="field"><label for="display_name">الاسم المعروض في ملفك العام</label><input id="display_name" maxlength="80" autocomplete="nickname"></div>
+<div class="field"><label for="headline">المسمى المهني أو الصفة التعريفية</label><select id="headline"><option value="">اختر المسمى أو الصفة</option><optgroup label="العمل والإدارة"><option>رائد أعمال</option><option>مؤسس شركة</option><option>شريك مؤسس</option><option>مدير تنفيذي</option><option>مدير عام</option><option>مدير مشروع</option><option>مدير عمليات</option><option>مدير تسويق</option><option>مدير موارد بشرية</option><option>مدير مالي</option><option>مدير مبيعات</option><option>رئيس قسم</option><option>استشاري أعمال</option><option>موظف إداري</option></optgroup><optgroup label="التقنية والهندسة"><option>مهندس برمجيات</option><option>مطور مواقع وتطبيقات</option><option>مطور واجهات أمامية</option><option>مطور واجهات خلفية</option><option>مهندس ذكاء اصطناعي</option><option>عالم بيانات</option><option>محلل بيانات</option><option>مهندس شبكات</option><option>مهندس أمن سيبراني</option><option>مهندس نظم</option><option>مهندس كهرباء</option><option>مهندس مدني</option><option>مهندس معماري</option><option>مهندس ميكانيكا</option><option>فني تقني</option><option>باحث تقني</option></optgroup><optgroup label="التعليم والبحث"><option>طالب</option><option>باحث أكاديمي</option><option>باحث علمي</option><option>أستاذ جامعي</option><option>معيد جامعي</option><option>معلم</option><option>مدرب</option><option>مدرس خصوصي</option><option>أخصائي تعليم</option></optgroup><optgroup label="الطب والصحة"><option>طبيب</option><option>طبيب أسنان</option><option>صيدلي</option><option>ممرض</option><option>أخصائي علاج طبيعي</option><option>أخصائي تغذية</option><option>أخصائي نفسي</option><option>ممارس رعاية صحية</option><option>فني مختبرات</option></optgroup><optgroup label="المال والقانون"><option>محاسب</option><option>مراجع حسابات</option><option>محلل مالي</option><option>خبير استثمار</option><option>مصرفي</option><option>محامٍ</option><option>مستشار قانوني</option><option>باحث قانوني</option></optgroup><optgroup label="الإبداع والإعلام"><option>مصمم جرافيك</option><option>مصمم UI/UX</option><option>مصمم منتجات</option><option>كاتب محتوى</option><option>محرر</option><option>صحفي</option><option>إعلامي</option><option>صانع محتوى</option><option>مصور</option><option>منتج مرئي</option><option>مخرج</option><option>فنان</option><option>مترجم</option></optgroup><optgroup label="التجارة والخدمات"><option>مسؤول مبيعات</option><option>مسؤول خدمة عملاء</option><option>مسؤول علاقات عامة</option><option>مسؤول تسويق رقمي</option><option>مسؤول تجارة إلكترونية</option><option>تاجر</option><option>صاحب متجر</option><option>حرفي</option><option>فني صيانة</option><option>عامل مهني</option><option>مستشار</option><option>مستقل</option></optgroup><optgroup label="القطاع العام والمجتمع"><option>موظف حكومي</option><option>دبلوماسي</option><option>موظف قطاع عام</option><option>موظف قطاع خاص</option><option>ناشط مجتمعي</option><option>متطوع</option><option>متقاعد</option><option>باحث عن عمل</option></optgroup><option value="other">مسمى آخر</option></select><input id="headline_custom" maxlength="160" placeholder="اكتب المسمى أو الصفة" hidden></div>
+<div class="field"><label for="organization_name">جهة العمل أو المؤسسة</label><input id="organization_name" maxlength="120"></div>
+<div class="field"><label for="location_label">الموقع الجغرافي المختصر</label><input id="location_label" maxlength="120" placeholder="مثال: الشرق الأوسط"></div>
+<div class="field"><label for="country_code">الدولة</label><select id="country_code" autocomplete="country"><option value="">اختر الدولة</option></select></div>
 <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100"></div>
-<div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب تلقائيًا من بياناتك الشخصية"></div>
-<div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب تلقائيًا من بياناتك الشخصية"></div>
+<div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب من الملف الشخصي"></div>
+<div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب من الملف الشخصي"></div>
 
 </div>
 </section>
@@ -76,7 +76,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
 <div class="note hint">اختيار «خاص» يمنع إتاحة الملف للزوار. اختيار «غير مدرج» يتيح الوصول بالرابط فقط. اختيار «عام» يجعل الملف قابلًا للاكتشاف وفق آليات العرض المعتمدة في AQX.</div>
 </section>
-<div class="actions"><button class="btn primary" type="submit" id="save">حفظ الملف العام</button><span class="hint" id="updated"></span></div>
+<div class="actions"><button class="btn primary" type="submit" id="save" disabled>حفظ الملف العام</button><span class="hint" id="updated"></span></div>
 
 </form>
 <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -87,21 +87,25 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <script>
 (()=>{"use strict";
 const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id),val=id=>($(id)?.value||"").trim();
-let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null};
+let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null},privateDataLoaded=false;
 function setStatus(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
 function generatedHandle(){return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29)}
 function ageFrom(date){if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;const d=new Date(date+"T00:00:00");if(Number.isNaN(d.getTime()))return null;const now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age>=0&&age<=130?age:null}
 function maritalLabel(value){return ({single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"})[value]||""}
 function switchTab(name){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name))}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+ $("headline").addEventListener("change",()=>{$("headline_custom").hidden=$("headline").value!=="other";if($("headline").value!=="other")$("headline_custom").value="";});
 $("close-reward")?.addEventListener("click",()=>$("reward-modal")?.classList.remove("show"));
-function split(id){return val(id).split(",").map(x=>x.trim()).filter(Boolean)}
+const countries=[["EG","مصر"],["SA","السعودية"],["AE","الإمارات العربية المتحدة"],["KW","الكويت"],["QA","قطر"],["BH","البحرين"],["OM","عُمان"],["JO","الأردن"],["LB","لبنان"],["SY","سوريا"],["IQ","العراق"],["PS","فلسطين"],["YE","اليمن"],["MA","المغرب"],["DZ","الجزائر"],["TN","تونس"],["LY","ليبيا"],["SD","السودان"],["US","الولايات المتحدة"],["CA","كندا"],["MX","المكسيك"],["BR","البرازيل"],["AR","الأرجنتين"],["CL","تشيلي"],["CO","كولومبيا"],["PE","بيرو"],["GB","المملكة المتحدة"],["IE","أيرلندا"],["FR","فرنسا"],["DE","ألمانيا"],["IT","إيطاليا"],["ES","إسبانيا"],["PT","البرتغال"],["NL","هولندا"],["BE","بلجيكا"],["CH","سويسرا"],["AT","النمسا"],["PL","بولندا"],["CZ","التشيك"],["SK","سلوفاكيا"],["HU","المجر"],["RO","رومانيا"],["BG","بلغاريا"],["GR","اليونان"],["CY","قبرص"],["SE","السويد"],["NO","النرويج"],["DK","الدنمارك"],["FI","فنلندا"],["IS","آيسلندا"],["UA","أوكرانيا"],["RU","روسيا"],["TR","تركيا"],["GE","جورجيا"],["AM","أرمينيا"],["AZ","أذربيجان"],["CN","الصين"],["JP","اليابان"],["KR","كوريا الجنوبية"],["IN","الهند"],["PK","باكستان"],["BD","بنغلاديش"],["LK","سريلانكا"],["NP","نيبال"],["AF","أفغانستان"],["IR","إيران"],["TH","تايلاند"],["VN","فيتنام"],["MY","ماليزيا"],["SG","سنغافورة"],["ID","إندونيسيا"],["PH","الفلبين"],["AU","أستراليا"],["NZ","نيوزيلندا"],["ZA","جنوب أفريقيا"],["NG","نيجيريا"],["GH","غانا"],["KE","كينيا"],["ET","إثيوبيا"],["TZ","تنزانيا"],["UG","أوغندا"],["CD","الكونغو الديمقراطية"],["CM","الكاميرون"],["SN","السنغال"],["ML","مالي"],["AO","أنغولا"],["MZ","موزمبيق"],["ZM","زامبيا"],["ZW","زيمبابوي"],["BW","بوتسوانا"],["NA","ناميبيا"],["MG","مدغشقر"],["MU","موريشيوس"],["CU","كوبا"],["DO","جمهورية الدومينيكان"],["JM","جامايكا"],["CR","كوستاريكا"],["PA","بنما"],["GT","غواتيمالا"],["HN","هندوراس"],["UY","أوروغواي"],["PY","باراغواي"],["BO","بوليفيا"],["EC","الإكوادور"],["FJ","فيجي"],["KZ","كازاخستان"],["UZ","أوزبكستان"],["TM","تركمانستان"],["KG","قيرغيزستان"],["TJ","طاجيكستان"],["MN","منغوليا"],["AL","ألبانيا"],["BA","البوسنة والهرسك"],["HR","كرواتيا"],["ME","الجبل الأسود"],["MK","مقدونيا الشمالية"],["RS","صربيا"],["SI","سلوفينيا"],["MD","مولدوفا"],["BY","بيلاروس"],["EE","إستونيا"],["LV","لاتفيا"],["LT","ليتوانيا"],["LI","ليختنشتاين"],["MC","موناكو"],["AD","أندورا"],["XK","كوسوفو"],["TW","تايوان"],["SO","الصومال"],["MR","موريتانيا"],["DJ","جيبوتي"],["KM","جزر القمر"],["SS","جنوب السودان"],["ER","إريتريا"],["RW","رواندا"],["BI","بوروندي"],["CG","جمهورية الكونغو"],["CI","ساحل العاج"],["BF","بوركينا فاسو"],["GM","غامبيا"],["GN","غينيا"],["GW","غينيا بيساو"],["SL","سيراليون"],["LR","ليبيريا"],["TG","توغو"],["BJ","بنين"],["GA","الغابون"],["GQ","غينيا الاستوائية"],["CF","أفريقيا الوسطى"],["TD","تشاد"],["NE","النيجر"],["CV","الرأس الأخضر"],["SC","سيشل"],["ST","ساو تومي وبرينسيب"],["SZ","إسواتيني"],["LS","ليسوتو"],["BS","الباهاما"],["BB","بربادوس"],["BZ","بليز"],["SV","السلفادور"],["NI","نيكاراغوا"],["PR","بورتوريكو"],["GY","غيانا"],["SR","سورينام"],["WS","ساموا"],["TO","تونغا"],["VU","فانواتو"],["SB","جزر سليمان"],["KI","كيريباتي"],["MH","جزر مارشال"],["FM","ميكرونيزيا"],["PW","بالاو"],["NR","ناورو"],["TV","توفالو"]];
+ const countrySelect=$("country_code");countries.forEach(([code,name])=>{const option=document.createElement("option");option.value=code;option.textContent=name;countrySelect.appendChild(option)});
+ function split(id){return val(id).split(",").map(x=>x.trim()).filter(Boolean)}
 function parseJson(id,fallback){try{return JSON.parse(val(id)||fallback)}catch{throw new Error("صيغة JSON غير صحيحة في "+id)}}
 function setImage(id,has){$(id).classList.toggle("has-image",!!has)}
 function showImage(url,imgId,placeholderId,controlId){if(!url)return;$(imgId).src=url;$(imgId).hidden=false;$(placeholderId).hidden=true;setImage(controlId,true)}
 function fill(){
  const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",bio:"bio"};
  for(const [id,key] of Object.entries(map))$(id).value=pub[key]||"";
+  const savedHeadline=String(pub.headline||"");if(savedHeadline&&![...$("headline").options].some(o=>o.value===savedHeadline)){$("headline").value="other";$("headline_custom").value=savedHeadline;$("headline_custom").hidden=false}else{$("headline").value=savedHeadline;$("headline_custom").hidden=true;$("headline_custom").value=""}
  $("slug").value=pub.handle||generatedHandle();$("visibility").value=pub.visibility||"private";
  $("age").value=pub.age??"";$("marital_status").value=maritalLabel(pub.marital_status);
  $("interests").value=(pub.interests||[]).join(", ");
@@ -135,18 +139,20 @@ async function handleImage(inputId,kind,field,imgId,placeholderId,controlId){
 $("avatar-file").addEventListener("change",()=>handleImage("avatar-file","avatar","avatar","avatar-preview","avatar-placeholder","avatar-control"));
 $("cover-file").addEventListener("change",()=>handleImage("cover-file","cover","cover","cover-preview","cover-placeholder","cover-control"));
 async function loadPrivateReadOnly(){
- const token=sessionStorage.getItem(SESSION_KEY)||"";
- const response=await fetch(PRIVATE_PROFILE_API,{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},cache:"no-store",credentials:"omit"});
- const result=await response.json().catch(()=>({}));
- if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر جلب العمر والحالة الاجتماعية من الملف الخاص.");
- const personal=result.exists===true?(result.profile||{}):{};
- const age=ageFrom(personal.date_of_birth);
- const allowed=["single","married","divorced","widowed","separated"];
- const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
- privatePublicData={age:age??(Number.isInteger(pub.age)?pub.age:null),marital_status:marital||pub.marital_status||null};
- $("age").value=privatePublicData.age??"";$("marital_status").value=maritalLabel(privatePublicData.marital_status);
-}
-async function initialize(){
+  const token=sessionStorage.getItem(SESSION_KEY)||"";
+  const response=await fetch(PRIVATE_PROFILE_API,{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},cache:"no-store",credentials:"omit"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true||result.exists!==true||!result.profile)throw new Error("PRIVATE_PROFILE_LOAD_FAILED");
+  const personal=result.profile;
+  const age=ageFrom(personal.date_of_birth);
+  const allowed=["single","married","divorced","widowed","separated"];
+  const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
+  privatePublicData={age,marital_status:marital};
+  $("age").value=age===null?"غير مسجل":String(age);
+  $("marital_status").value=maritalLabel(marital)||"غير مسجل";
+  privateDataLoaded=true;
+ }
+ async function initialize(){
  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
  client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const auth=await client.auth.getSession();if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
@@ -154,7 +160,7 @@ async function initialize(){
  const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود.");
  const check=await fetch(IDENTITY_API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
- const result=await callApi("me");pub=result.profile||{};fill();try{await loadPrivateReadOnly()}catch(privateError){console.warn("AQX public profile read-only fields:",privateError.message);setStatus("تعذر جلب العمر والحالة الاجتماعية من الملف الخاص الآن؛ يمكنك حفظ بقية بيانات الملف ثم المحاولة لاحقًا.","info")}refreshProgress();
+ const result=await callApi("me");pub=result.profile||{};fill();await loadPrivateReadOnly();$("save").disabled=false;refreshProgress();
 }
 $("public-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("save");btn.disabled=true;
@@ -167,7 +173,8 @@ $("public-form").addEventListener("submit",async e=>{
   if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle))throw new Error("رابط الملف يجب أن يكون من 3 إلى 30 رمزًا إنجليزيًا صغيرًا أو رقمًا أو نقطة أو شرطة.");
   const website=val("website");if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
   const country=val("country_code").toUpperCase();if(country&&!/^[A-Z]{2}$/.test(country))throw new Error("رمز الدولة يجب أن يتكون من حرفين مثل EG.");
-  const payload={handle,display_name:val("display_name"),headline:val("headline"),organization_name:val("organization_name"),location_label:val("location_label"),country_code:country,city:val("city"),website_url:website,bio:val("bio"),age:privatePublicData.age??(Number.isInteger(pub.age)?pub.age:null),marital_status:privatePublicData.marital_status??(pub.marital_status||null),interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:social,featured_links:featured.slice(0,12),visibility:val("visibility")||"private",allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked,avatar_url:avatarUrl||null,cover_url:coverUrl||null};
+  const headline=val("headline")==="other"?val("headline_custom"):val("headline");if(!headline)throw new Error("اختر المسمى المهني أو اكتب مسمى آخر.");
+   const payload={handle,display_name:val("display_name"),headline,organization_name:val("organization_name"),location_label:val("location_label"),country_code:country,city:val("city"),website_url:website,bio:val("bio"),age:privatePublicData.age,marital_status:privatePublicData.marital_status,interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:social,featured_links:featured.slice(0,12),visibility:val("visibility")||"private",allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked,avatar_url:avatarUrl||null,cover_url:coverUrl||null};
   const result=await callApi("save",{profile:payload});pub=result.profile||payload;
   pub.handle=handle;$("updated").textContent="تم الحفظ الآن";
   const shareUrl=location.origin+"/profile-preview.html?slug="+encodeURIComponent(handle);
