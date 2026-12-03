@@ -1,16 +1,117 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><meta name="theme-color" content="#f7f5fb"><title>الملف العام | AQX</title><style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#f7f4fb,#edf6fb);font-family:Tahoma,Arial,sans-serif;color:#24223b}.page{width:min(900px,calc(100% - 24px));margin:28px auto}.card{background:#fff;border:1px solid #e8e2ef;border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.btn{display:inline-block;border:1px solid #e8e2ef;background:#fff;color:#24223b;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:bold}.hero{background:linear-gradient(120deg,#f4effb,#eef7fc)}.muted{color:#77758d;line-height:1.8}.tag{display:inline-block;background:#f1ecf8;border-radius:99px;padding:6px 10px;margin:4px;font-size:12px}.error{color:#8b3434;background:#fff0ef;border-radius:12px;padding:14px}.profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;background:#eee8f6}.cover{width:100%;max-height:240px;object-fit:cover;border-radius:15px}.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-</style></head><body><main class="page"><header class="top"><b>AQX · الملف العام</b><a class="btn" href="public-profile.html">إدارة ملفي العام</a></header><section id="content" class="card"><p class="muted">جارٍ تحميل الملف العام…</p></section></main>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7f5fb">
+<meta name="description" content="الملف الشخصي العام على AQX">
+<title>الملف العام | AQX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(130deg,#f7f4fb,#edf6fb);font-family:Tahoma,Arial,sans-serif;color:#24223b}
+.page{width:min(900px,calc(100% - 24px));margin:28px auto}
+.card{background:#fff;border:1px solid #e8e2ef;border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;border:1px solid #e8e2ef;background:#fff;color:#24223b;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:bold}
+.hero{background:linear-gradient(120deg,#f4effb,#eef7fc)}
+.muted{color:#77758d;line-height:1.8}
+.tag{display:inline-block;background:#f1ecf8;border-radius:99px;padding:6px 10px;margin:4px;font-size:12px}
+.error{color:#8b3434;background:#fff0ef;border-radius:12px;padding:14px;line-height:1.8}
+.profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;background:#eee8f6}
+.cover{width:100%;max-height:240px;object-fit:cover;border-radius:15px;margin-bottom:16px}
+.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.private-badge{display:inline-block;background:#f5f0e5;color:#785b2c;padding:7px 11px;border-radius:99px;font-size:12px;font-weight:bold}
+.facts{display:flex;gap:12px;flex-wrap:wrap}
+.fact{background:#f8f6fb;border:1px solid #ece6f3;border-radius:12px;padding:10px 13px}
+@media(max-width:600px){.page{width:calc(100% - 16px)}.card{padding:15px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="top"><b>AQX · الملف العام</b><a class="btn" id="editor-link" href="public-profile.html">إدارة ملفي العام</a></header>
+<section id="content" class="card"><p class="muted">جارٍ تحميل الملف العام…</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
-(()=>{"use strict";const API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api";const $=id=>document.getElementById(id);
+(()=>{"use strict";
+const API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api";
+const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co";
+const KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const SESSION_KEY="aqx_session_token";
+const $=id=>document.getElementById(id);
+const previewMode=new URLSearchParams(location.search).get("preview")==="1";
 function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function addLink(parent,label,url){if(typeof url!=="string"||!/^https:\/\//i.test(url))return;const a=node("a","btn",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";parent.append(a)}
-async function init(){const handle=(new URLSearchParams(location.search).get("slug")||"").trim();if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle)){$("content").replaceChildren(node("h2","","رابط الملف غير مكتمل"),node("p","muted","لم يتم تحديد معرّف الملف العام أو أن الرابط غير صحيح. ارجع إلى محرر الملف العام، احفظ الملف أولًا، ثم افتح المعاينة من جديد."),Object.assign(node("a","btn","العودة إلى محرر الملف"),{href:"public-profile.html"}));return}const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"view",handle}),cache:"no-store"});const result=await response.json().catch(()=>({}));if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر تحميل الملف العام.");const data=result.profile;if(!data){$("content").replaceChildren(node("h2","","هذا الملف غير متاح للعامة"),node("p","muted","قد يكون الملف خاصًا أو أن الرابط غير صحيح."));return}
-const root=$("content");root.replaceChildren();const hero=node("section","hero card");if(data.cover_url){const cover=node("img","cover");cover.src=data.cover_url;cover.alt="غلاف الملف العام";hero.append(cover)}const head=node("div","profile-head");if(data.avatar_url){const avatar=node("img","avatar");avatar.src=data.avatar_url;avatar.alt="الصورة العامة";head.append(avatar)}const identity=node("div","");identity.append(node("h1","",data.display_name||"مستخدم AQX"));if(data.headline)identity.append(node("p","muted",data.headline));if(data.organization_name)identity.append(node("p","",data.organization_name));head.append(identity);hero.append(head);if(data.bio)hero.append(node("p","muted",data.bio));const place=[data.city,data.country_code].filter(Boolean).join(" · ");if(place)hero.append(node("p","muted",place));if(data.location_label)hero.append(node("p","muted",data.location_label));root.append(hero);
-if(data.interests?.length){const section=node("section","card");section.append(node("h3","","الاهتمامات"));data.interests.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
-if(data.languages?.length){const section=node("section","card");section.append(node("h3","","اللغات"));data.languages.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
-const links=node("section","card");links.append(node("h3","","روابط ومواقع"));addLink(links,"الموقع الإلكتروني",data.website);Object.entries(data.social_links||{}).forEach(([key,value])=>addLink(links,key,typeof value==="string"?value:value?.url));(data.featured_links||[]).forEach(item=>addLink(links,item.label||"رابط",item.url));if(links.querySelector("a"))root.append(links);if(data.allow_messages===false)root.append(node("p","muted","الرسائل غير مفعّلة لهذا الملف."));
+async function call(action,headers={}){const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({action,...(action==="view"?{handle:new URLSearchParams(location.search).get("slug")}:{})}),cache:"no-store",credentials:"omit"});const result=await response.json().catch(()=>({}));if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر تحميل الملف العام.");return result}
+async function loadProfile(){
+ if(previewMode){
+  $("editor-link").textContent="العودة إلى محرر الملف";
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب الموحد.");
+  const client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+  const auth=await client.auth.getSession();
+  const centralToken=sessionStorage.getItem(SESSION_KEY)||"";
+  if(auth.error||!auth.data?.session?.access_token||centralToken.length<30)throw new Error("يلزم فتح المعاينة من داخل جلسة الحساب الموحد AQX.");
+  const result=await call("preview",{Authorization:"Bearer "+auth.data.session.access_token,"x-aqx-session":centralToken});
+  return result.profile;
+ }
+ const handle=(new URLSearchParams(location.search).get("slug")||"").trim();
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle))throw new Error("رابط الملف غير مكتمل. يلزم وجود معرّف ملف صحيح بعد slug=.");
+ $("editor-link").textContent="إدارة ملفي العام";
+ const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"view",handle}),cache:"no-store",credentials:"omit"});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر تحميل الملف العام.");
+ return result.profile;
 }
-init().catch(e=>{$("content").replaceChildren(node("p","error",e.message||"تعذر تحميل الملف"))});
+function render(data){
+ if(!data){
+  $("content").replaceChildren(node("h2","","لم يتم العثور على ملف عام"),node("p","muted",previewMode?"احفظ بيانات ملفك العام أولًا من المحرر، ثم أعد المعاينة.":"هذا الملف غير متاح للعامة أو أن الرابط غير صحيح."));
+  return;
+ }
+ if(!previewMode&&data.visibility==="public")document.querySelector('meta[name="robots"]').content="index,follow";
+ else document.querySelector('meta[name="robots"]').content="noindex,nofollow";
+ document.title=(data.display_name||"الملف العام")+" | AQX";
+ document.querySelector('meta[name="description"]').content=(data.bio||"الملف الشخصي العام على AQX").slice(0,155);
+ const root=$("content");root.replaceChildren();
+ if(previewMode){const badge=node("span","private-badge","معاينة خاصة — لا يراها الآخرون");root.append(badge)}
+ const hero=node("section","hero card");
+ if(data.cover_url){const cover=node("img","cover");cover.src=data.cover_url;cover.alt="غلاف الملف العام";cover.loading="lazy";hero.append(cover)}
+ const head=node("div","profile-head");
+ if(data.avatar_url){const avatar=node("img","avatar");avatar.src=data.avatar_url;avatar.alt="الصورة العامة";avatar.loading="lazy";head.append(avatar)}
+ const identity=node("div","");
+ identity.append(node("h1","",data.display_name||"مستخدم AQX"));
+ if(data.headline)identity.append(node("p","muted",data.headline));
+ if(data.organization_name)identity.append(node("p","",data.organization_name));
+ head.append(identity);hero.append(head);
+ if(data.bio)hero.append(node("p","muted",data.bio));
+ const place=[data.city,data.country_code].filter(Boolean).join(" · ");
+ if(place)hero.append(node("p","muted",place));
+ if(data.location_label)hero.append(node("p","muted",data.location_label));
+ root.append(hero);
+ const maritalLabels={single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"};
+ const facts=node("section","card");
+ facts.append(node("h3","","معلومات عامة"));
+ const factRow=node("div","facts");
+ if(Number.isInteger(data.age))factRow.append(node("span","fact","العمر: "+data.age));
+ if(maritalLabels[data.marital_status])factRow.append(node("span","fact","الحالة الاجتماعية: "+maritalLabels[data.marital_status]));
+ if(factRow.childElementCount){facts.append(factRow);root.append(facts)}
+ if(data.interests?.length){const section=node("section","card");section.append(node("h3","","الاهتمامات"));data.interests.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
+ if(data.languages?.length){const section=node("section","card");section.append(node("h3","","اللغات"));data.languages.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
+ const links=node("section","card");links.append(node("h3","","روابط ومواقع"));
+ addLink(links,"الموقع الإلكتروني",data.website);
+ Object.entries(data.social_links||{}).forEach(([key,value])=>addLink(links,key,typeof value==="string"?value:value?.url));
+ (data.featured_links||[]).forEach(item=>addLink(links,item.label||"رابط",item.url));
+ if(links.querySelector("a"))root.append(links);
+ if(previewMode){
+  const share=node("section","card");
+  if(data.visibility==="private")share.append(node("p","muted","الملف مضبوط على «خاص»، لذلك لا يستطيع الزوار فتح رابط عام له."));
+  else {share.append(node("p","muted","رابط العرض للزوار:"));const url=location.origin+"/profile-preview.html?slug="+encodeURIComponent(data.handle);const a=node("a","btn","فتح رابط الملف العام");a.href=url;a.target="_blank";a.rel="noopener noreferrer";share.append(a)}
+  root.append(share);
+ }
+}
+loadProfile().then(render).catch(error=>$("content").replaceChildren(node("p","error",error.message||"تعذر تحميل الملف العام.")));
 })();
-</script></body></html>
+</script>
+</body>
+</html>
