@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5fb">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<title>الملف الشخصي العام | AQX</title>
+<title>حضورك العام | AQX</title>
 <style>
 :root{color-scheme:light;--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--bg:#f7f5fb}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e9e1f7,transparent 38%),radial-gradient(ellipse at 0 30%,#e5f2fa,transparent 36%),var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
 .page{width:min(1080px,calc(100% - 24px));margin:22px auto 50px}.top,.brand,.actions,.barline,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,#8b65cb,#4e9ed4);display:grid;place-items:center;color:#fff;font-weight:900}.muted,.hint{color:var(--muted)}.muted{font-size:12px}.hint{font-size:12px;line-height:1.8}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}.btn[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
 .hero,.panel,.progress-card{background:#ffffffed;border:1px solid var(--line);border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}.hero{background:linear-gradient(115deg,#fff,#f3effb 58%,#edf7fc)}.hero h1{margin:7px 0;font-size:clamp(24px,4vw,34px)}.hero p{line-height:1.8;color:var(--muted);margin:6px 0}.eyebrow{font-size:11px;color:var(--purple);font-weight:800;letter-spacing:.5px}
 .progress-track{height:10px;background:#eeeaf4;border-radius:99px;overflow:hidden;margin-top:9px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7655b7,#5a9bd8);border-radius:99px;transition:width .25s}.progress-num{font-size:19px;font-weight:900;color:var(--purple);font-variant-numeric:tabular-nums}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:5px 0 12px}.tab{flex:1 1 150px;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#fff;color:#625d74;border-radius:13px;padding:11px 16px;cursor:pointer;font-weight:700}.tab.active{background:#eee7f8;border-color:#cbb9e5;color:#583b91}.tab-panel{display:none}.tab-panel.active{display:block}
+.tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:5px 0 12px;scrollbar-width:thin;scrollbar-color:#cbb9e5 transparent}.tab{flex:0 0 auto;min-width:150px;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#fff;color:#625d74;border-radius:13px;padding:11px 16px;cursor:pointer;font-weight:700}.tab.active{background:#eee7f8;border-color:#cbb9e5;color:#583b91}.tab-panel{display:none}.tab-panel.active{display:block}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:7px;margin:9px 0}.field label{font-size:13px;font-weight:700;color:#55536b}.field input,.field textarea,.field select{width:100%;min-width:0;border:1px solid #ded8e9;background:#fff;color:var(--ink);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9878ca;box-shadow:0 0 0 3px #8a6bc51a}.field textarea{min-height:100px;resize:vertical}.full{grid-column:1/-1}.actions{justify-content:flex-start;margin-top:14px}.section-head h2{font-size:19px;margin:0}.status{display:none;padding:12px;border-radius:11px;margin-top:12px;line-height:1.7;font-size:13px}.status.show{display:block}.status.ok{background:#eaf7ef;color:#17663f}.status.err{background:#fff0ef;color:#9a3333}.status.info{background:#edf5fb;color:#315e83}
 .image-control{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:92px;border-radius:14px;overflow:hidden;background:#f3eff9;border:1px dashed #cbb9e5}.image-control.round{border-radius:50%;width:112px;height:112px;min-width:112px;min-height:112px}.image-control.wide{display:flex;width:100%;min-height:150px}.image-control img{display:block;width:100%;height:100%;max-height:180px;object-fit:cover}.image-control.round img{width:112px;height:112px;border-radius:50%}.image-control img[hidden]{display:none}.image-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}.image-action{position:absolute;inset:auto 7px 7px auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#7654b7;color:#fff;border:2px solid #fff;font-size:23px;line-height:1;font-weight:700;cursor:pointer;box-shadow:0 2px 9px #24133b35}.image-action .edit-icon{display:none;font-size:17px}.image-control.has-image .image-action .add-icon{display:none}.image-control.has-image .image-action .edit-icon{display:block}.image-placeholder{font-size:12px;color:#76678e;padding:16px;text-align:center}.check{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px;color:#55536b}.check input{width:18px;height:18px;accent-color:var(--purple)}.readonly{background:#f5f2f9!important;color:#6e6680!important}.note{border:1px solid #e5dfed;background:#faf8fd;border-radius:13px;padding:13px;line-height:1.8;margin:10px 0}
 .modal{position:fixed;inset:0;background:#1713299c;display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}.modal.show{display:flex}.modal-card{max-width:430px;width:100%;background:#fff;border-radius:23px;padding:26px;text-align:center;box-shadow:0 24px 80px #0003}.coin{font-size:29px;font-weight:900;color:#916a2d;margin:12px 0}.modal-card p{color:var(--muted);line-height:1.8}
@@ -20,11 +20,11 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 </head>
 <body>
 <main class="page">
-<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">إدارة الملف الشخصي العام</div></div></div><a class="btn" href="dashboard-aqx.html">العودة للوحة التحكم</a></header>
-<section class="hero"><div class="eyebrow">AQX PUBLIC PROFILE</div><h1>🌐 ملفك الشخصي العام</h1><p>أنشئ حضورك العام واختر بنفسك ما تريد إظهاره. هذا الملف مستقل عن بياناتك الشخصية الخاصة، ولا تُنسخ إليه بياناتك الخاصة باستثناء العمر والحالة الاجتماعية المعروضين للقراءة فقط.</p><div class="actions"><a class="btn" href="profile.html">بياناتي الشخصية</a><a class="btn" id="preview-link" href="profile-preview.html?preview=1">معاينة ملفي المحفوظ</a></div></section>
+<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">مساحتك للتعريف بنفسك</div></div></div><a class="btn" href="dashboard-aqx.html">العودة للوحة التحكم</a></header>
+<section class="hero"><div class="eyebrow">AQX PUBLIC PROFILE</div><h1>🌐 اصنع حضورك… ودع العالم يتعرّف إليك</h1><p>قدّم أفضل ما لديك، وشارك اهتماماتك وإنجازاتك وروابطك المهمة. اختر التفاصيل التي تعبّر عنك، وابنِ حضورًا يفتح لك آفاقًا جديدة للتواصل والفرص.</p></section>
 <section class="progress-card"><div class="barline"><b>اكتمال الملف العام</b><span class="progress-num" id="public-percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="public-bar"></div></div><div class="hint" id="public-hint">استكمل الحقول الأساسية لإكمال ملفك العام.</div></section>
 <form id="public-form" class="panel">
-<nav class="tabs" aria-label="أقسام الملف الشخصي العام">
+<nav class="tabs" aria-label="أقسام إعداد الحضور العام">
 <button type="button" class="tab active" data-tab="identity">الهوية العامة</button>
 <button type="button" class="tab" data-tab="appearance">الصورة والغلاف</button>
 <button type="button" class="tab" data-tab="about">النبذة والاهتمامات</button>
@@ -42,7 +42,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100"></div>
 <div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب تلقائيًا من بياناتك الشخصية"></div>
 <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب تلقائيًا من بياناتك الشخصية"></div>
-<div class="field full"><div class="note hint">العمر والحالة الاجتماعية للعرض فقط، ويجري جلبهما تلقائيًا من الملف الشخصي الخاص. لا يمكن تعديلهما من هذه الصفحة.</div></div>
+
 </div>
 </section>
 <section class="tab-panel" data-panel="appearance">
@@ -79,7 +79,7 @@ footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-sess
 <div class="actions"><button class="btn primary" type="submit" id="save">حفظ الملف العام</button><span class="hint" id="updated"></span></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 </form>
-<footer>الملف العام اختياري ومستقل. لا نعرض بياناتك الخاصة هنا، ويقتصر الربط التلقائي على العمر والحالة الاجتماعية كما طلبت.</footer>
+<footer>حضورك، هويتك، واختياراتك — أنت من يحدد ما يراه الآخرون.</footer>
 </main>
 <div class="modal" id="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-title"><div class="modal-card"><div style="font-size:42px">🎉</div><h2 id="reward-title">أحسنت! اكتمل ملفك العام</h2><p id="reward-message">تم استكمال متطلبات الملف العام.</p><div class="coin" id="reward-coin">0.00000000 قرماني كوين</div><div class="hint" id="reward-points"></div><button class="btn primary" type="button" id="close-reward">متابعة</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
