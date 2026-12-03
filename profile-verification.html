@@ -62,7 +62,7 @@ const PRIVATE=PROFILE_URL+"/functions/v1/aqx-profile-private";
 const REVIEW=URL+"/functions/v1/aqx-identity-review-admin";
 const SESSION_KEY="aqx_session_token";
 const $=id=>document.getElementById(id);
-let client,user,session,centralSessionToken="";
+let client,user,session,centralSessionToken="",centralSessionVerified=false;
 function show(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
 function digestHex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("")}
 function safeText(value){return String(value??"")}
@@ -99,12 +99,13 @@ async function init(){
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const s=await client.auth.getSession();session=s.data.session;
  if(s.error||!session?.access_token)throw new Error("سجّل الدخول إلى AQX أولًا.");
- const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";
- if(token.length<20)throw new Error("جلسة AQX المركزية غير موجودة.");
+ const token=sessionStorage.getItem(SESSION_KEY)||"";
+ if(token.length<30)throw new Error("جلسة AQX المركزية غير موجودة.");
  centralSessionToken=token;
  const check=await fetch(URL+"/functions/v1/aqx-identity/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const v=await check.json().catch(()=>({}));
  if(!check.ok||v.valid!==true)throw new Error("جلسة AQX غير صالحة.");
+ centralSessionVerified=true;
  user=session.user;
  await Promise.all([loadStatus(),loadDocuments()]);
  document.documentElement.classList.remove("pending");
@@ -148,14 +149,13 @@ $("submit").addEventListener("click",async()=>{
 });
 init().catch(e=>{
  const message=String(e?.message||"");
- const authFailure=/سجّل الدخول|جلسة AQX المركزية غير موجودة|جلسة AQX غير صالحة|انتهت صلاحية جلسة AQX/i.test(message);
- if(authFailure){
+ if(!centralSessionVerified){
   location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
   return;
  }
  document.documentElement.classList.remove("pending");
- $("requests").textContent=message||"تعذر التحقق من الجلسة.";
- show(message||"تعذر فتح صفحة التوثيق.","err");
+ $("requests").textContent=message||"تعذر تحميل بيانات التوثيق.";
+ show("تم التحقق من الجلسة، لكن تعذر تحميل بيانات التوثيق: "+(message||"خطأ غير معروف"),"err");
 });
 })();
 </script>
