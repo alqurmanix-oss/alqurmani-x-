@@ -583,6 +583,8 @@ body{position:relative}
         <button type="button" class="tab" data-tab="appearance">الصورة والغلاف</button>
         <button type="button" class="tab" data-tab="about">النبذة والاهتمامات</button>
         <button type="button" class="tab" data-tab="links">الروابط والمواقع</button>
+        <button type="button" class="tab" data-tab="availability">حالة التوافر</button>
+        <button type="button" class="tab" data-tab="reviews">التقييمات والمراجعات</button>
         <button type="button" class="tab" data-tab="privacy">الخصوصية والتفاعل</button>
       </nav>
 
@@ -705,6 +707,24 @@ body{position:relative}
             <textarea id="featured_links" hidden aria-hidden="true">[]</textarea>
           </div>
         </div>
+      </section>
+
+      <section class="tab-panel" data-panel="availability">
+        <div class="section-head"><h2>حالة التوافر</h2></div>
+        <div class="field full">
+          <label for="availability_status">حالتك الحالية</label>
+          <select id="availability_status">
+            <option value="available">متاح</option>
+            <option value="busy">مشغول</option>
+            <option value="unavailable">غير متاح حاليًا</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="reviews">
+        <div class="section-head"><h2>التقييمات والمراجعات والتوصيات</h2></div>
+        <label class="check"><input id="reviews_enabled" type="checkbox"> السماح للزوار بإضافة تقييمات ومراجعات وتوصيات</label>
+        <p class="hint">عند إيقاف الخيار، تكون التقييمات مغلقة على ملفك. هذا الإعداد يحفظ تفضيلك؛ استقبال المراجعات وعرضها يحتاج واجهة المراجعات المخصصة.</p>
       </section>
 
       <section class="tab-panel" data-panel="privacy">
@@ -1240,6 +1260,8 @@ function fill(){
   }
   if($("allow_followers"))$("allow_followers").checked=p.allow_followers===true;
   if($("allow_messages"))$("allow_messages").checked=p.allow_messages===true;
+  if($("availability_status"))$("availability_status").value=["available","busy","unavailable"].includes(p.availability_status)?p.availability_status:"available";
+  if($("reviews_enabled"))$("reviews_enabled").checked=p.reviews_enabled===true;
   avatarUrl=p.avatar_url||""; coverUrl=p.cover_url||"";
   if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
   if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
@@ -1410,6 +1432,8 @@ async function savePublicProfile(e){
       visibility:val("visibility")||"private",
       allow_followers:$("allow_followers").checked,
       allow_messages:$("allow_messages").checked,
+      availability_status:val("availability_status")||"available",
+      reviews_enabled:$("reviews_enabled").checked,
       avatar_url:avatarUrl||null,
       cover_url:coverUrl||null
     };
