@@ -579,6 +579,7 @@ body{position:relative}
           <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100" placeholder="مثال: القاهرة / الرياض / دبي"></div>
           <div class="field"><label for="date_of_birth_display">تاريخ الميلاد</label><input id="date_of_birth_display" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
           <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
+          <div class="field"><label for="gender_display">النوع</label><input id="gender_display" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
         </div>
       </section>
 
@@ -728,7 +729,7 @@ const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",
       val=id=>($(id)?.value||"").trim();
 
 let client,user,session,pub={},avatarUrl="",coverUrl="",
-    privatePublicData={age:null,marital_status:null},
+    privatePublicData={age:null,marital_status:null,gender:null},
     privateDataLoaded=false,centralSessionVerified=false;
 
 let logoutStarted=false,saveInFlight=false;
@@ -871,9 +872,11 @@ async function loadPrivateReadOnly(){
     const age=ageFrom(personal.date_of_birth);
     const allowed=["single","married","divorced","widowed","separated"];
     const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
-    privatePublicData={age,marital_status:marital};
+    const gender=personal.gender??personal.sex??null;
+    privatePublicData={age,marital_status:marital,gender};
     $("date_of_birth_display").value=birthDate||"غير مسجل";
     $("marital_status").value=maritalLabel(marital)||"غير مسجل";
+    $("gender_display").value=genderLabel(gender)||"غير مسجل";
     privateDataLoaded=true;
   }catch{}
 }
@@ -973,6 +976,12 @@ function ageFrom(date){
 function maritalLabel(value){
   return ({single:"أعزب",married:"متزوج",divorced:"مطلق",widowed:"أرمل",separated:"منفصل"})[value]||"";
 }
+function genderLabel(value){
+  const v=String(value||"").trim().toLowerCase();
+  if(["male","مذكر","ذكر","م"].includes(v))return "ذكر";
+  if(["female","مؤنث","أنثى","انثى","ف"].includes(v))return "أنثى";
+  return value?String(value):"";
+}
 
 async function initialize(){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
@@ -998,7 +1007,7 @@ async function initialize(){
   const result=await callApi("me");
   startEngineSessionMonitor();
   pub=result.profile||{};
-  privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null};
+  privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null,gender:pub.gender??null};
   fill();
   $("save").disabled=false;
   refreshProgress();
@@ -1006,6 +1015,23 @@ async function initialize(){
   // Optional private fields load in the background and never block public-profile editing or saving.
   loadPrivateReadOnly().then(()=>refreshProgress()).catch(()=>{});
 }
+
+// Tab navigation: switch the visible panel without submitting the form.
+document.querySelectorAll(".tabs [data-tab]").forEach(button=>{
+  button.addEventListener("click",event=>{
+    event.preventDefault();
+    const target=button.dataset.tab;
+    if(!target)return;
+    document.querySelectorAll(".tabs [data-tab]").forEach(tab=>{
+      const active=tab===button;
+      tab.classList.toggle("active",active);
+      tab.setAttribute("aria-selected",active?"true":"false");
+    });
+    document.querySelectorAll(".tab-panel[data-panel]").forEach(panel=>{
+      panel.classList.toggle("active",panel.dataset.panel===target);
+    });
+  });
+});
 
 async function savePublicProfile(e){
   e.preventDefault();
@@ -1049,6 +1075,7 @@ async function savePublicProfile(e){
       bio:val("bio"),
       age:privatePublicData.age,
       marital_status:privatePublicData.marital_status,
+      gender:privatePublicData.gender,
       interests:split("interests").slice(0,30),
       languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),
       social_links:social,
