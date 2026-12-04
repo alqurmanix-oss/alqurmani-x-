@@ -746,6 +746,8 @@ body{position:relative}
         </div>
         <label class="check"><input id="allow_followers" type="checkbox"> السماح بالمتابعة</label>
         <label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
+        <label class="check"><input id="show_followers" type="checkbox"> السماح للزوار بمشاهدة متابعيني</label>
+        <label class="check"><input id="show_following" type="checkbox"> السماح للزوار بمشاهدة الأشخاص الذين أتابعهم</label>
       </section>
 
       <div class="actions">
@@ -1260,6 +1262,8 @@ function fill(){
   }
   if($("allow_followers"))$("allow_followers").checked=p.allow_followers===true;
   if($("allow_messages"))$("allow_messages").checked=p.allow_messages===true;
+  if($("show_followers"))$("show_followers").checked=p.show_followers===true;
+  if($("show_following"))$("show_following").checked=p.show_following===true;
   if($("availability_status"))$("availability_status").value=["available","busy","unavailable"].includes(p.availability_status)?p.availability_status:"available";
   if($("reviews_enabled"))$("reviews_enabled").checked=p.reviews_enabled===true;
   avatarUrl=p.avatar_url||""; coverUrl=p.cover_url||"";
@@ -1432,6 +1436,8 @@ async function savePublicProfile(e){
       visibility:val("visibility")||"private",
       allow_followers:$("allow_followers").checked,
       allow_messages:$("allow_messages").checked,
+      show_followers:$("show_followers").checked,
+      show_following:$("show_following").checked,
       availability_status:val("availability_status")||"available",
       reviews_enabled:$("reviews_enabled").checked,
       avatar_url:avatarUrl||null,
