@@ -651,7 +651,6 @@ body{position:relative}
               <div class="choice-chips" id="interests-chips" aria-live="polite"></div>
               <input id="interests-search" type="search" autocomplete="off" placeholder="ابحث عن اهتمام أو اختر من القائمة...">
               <div class="choice-options" id="interests-options"></div>
-              <span class="hint">اختر حتى 7 اهتمامات. كل اختيار يظهر كأيقونة قابلة للإزالة.</span>
             </div>
             <textarea id="interests" hidden aria-hidden="true"></textarea>
           </div>
@@ -661,7 +660,6 @@ body{position:relative}
               <div class="choice-chips" id="languages-chips" aria-live="polite"></div>
               <input id="languages-search" type="search" autocomplete="off" placeholder="ابحث عن لغة أو اختر من القائمة...">
               <div class="choice-options" id="languages-options"></div>
-              <span class="hint">اختر اللغات التي تتحدثها؛ كل لغة تظهر كأيقونة قابلة للإزالة.</span>
             </div>
             <textarea id="languages" hidden aria-hidden="true"></textarea>
           </div>
@@ -1066,7 +1064,7 @@ const LANGUAGE_OPTIONS=[
 ];
 const choiceState={interests:[],languages:[]};
 function renderChoice(kind){
-  const isInterest=kind==="interests",limit=isInterest?7:15;
+  const isInterest=kind==="interests",limit=7;
   const options=isInterest?INTEREST_OPTIONS:LANGUAGE_OPTIONS;
   const chips=$(kind+"-chips"),list=$(kind+"-options"),search=$(kind+"-search");
   if(!chips||!list||!search)return;
@@ -1131,7 +1129,7 @@ function fill(){
       (typeof p[key]==="object"?JSON.stringify(p[key],null,2):String(p[key]));
   }
   for(const kind of ["interests","languages"]){
-    choiceState[kind]=Array.isArray(p[kind])?p[kind].filter(Boolean).slice(0,kind==="interests"?7:15):split(kind).slice(0,kind==="interests"?7:15);
+    choiceState[kind]=Array.isArray(p[kind])?p[kind].filter(Boolean).slice(0,7):split(kind).slice(0,7);
     renderChoice(kind);
   }
   if($("allow_followers"))$("allow_followers").checked=p.allow_followers===true;
@@ -1296,7 +1294,7 @@ async function savePublicProfile(e){
       marital_status:privatePublicData.marital_status,
       gender:privatePublicData.gender,
       interests:split("interests").slice(0,30),
-      languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),
+      languages:(split("languages").length?split("languages"):["ar"]).slice(0,7),
       social_links:social,
       featured_links:featured.slice(0,12),
       visibility:val("visibility")||"private",
