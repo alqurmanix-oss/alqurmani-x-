@@ -900,7 +900,9 @@ async function handleImage(inputId,kind,field,imgId,placeholderId,controlId){
     if(field==="avatar")avatarUrl=url;else coverUrl=url;
     showImage(url,imgId,placeholderId,controlId);
     updateLivePreview();
-    setStatus("تم رفع الصورة إلى مخزن الملفات العامة. اضغط «حفظ الملف العام» لتسجيل التغيير.","info");
+    setStatus("تم رفع الصورة. جارٍ ربطها بالملف وحفظ التغييرات تلقائيًا...","info");
+    const saved=await savePublicProfile({preventDefault(){}});
+    if(!saved)setStatus("الصورة موجودة في التخزين، لكن تعذر ربطها بالملف. لم تُحذف الصورة؛ أعد المحاولة بعد استعادة الاتصال.","err");
   }catch(e){
     setStatus(e.message||"تعذر رفع الصورة.","err");
   }
@@ -1101,12 +1103,21 @@ function genderLabel(value){
 async function initialize(){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
   client=window.supabase.createClient(IDENTITY_URL,IDENTITY_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
-  const auth=await client.auth.getSession();
-  if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
-  session=auth.data.session;
+  let auth=await client.auth.getSession();
+  let restoredSession=auth.data?.session||null;
+  // Restore the persisted central auth session when its access token needs refreshing.
+  // A missing local cache is not proof that the central AQX session has expired.
+  if(!restoredSession?.access_token){
+    const refreshed=await client.auth.refreshSession().catch(()=>null);
+    restoredSession=refreshed?.data?.session||null;
+  }
+  if(!restoredSession?.access_token){
+    throw new Error("CENTRAL_SESSION_CACHE_UNAVAILABLE");
+  }
+  session=restoredSession;
   user=session.user;
   const token=getSessionToken();
-  if(!token)throw new Error("AQX_SESSION_INVALID_OR_EXPIRED");
+  if(!token)throw new Error("CENTRAL_SESSION_HANDOFF_MISSING");
   {
     const check=await fetch(IDENTITY_API+"/v1/session/check",{
       method:"POST",
@@ -1221,8 +1232,10 @@ async function savePublicProfile(e){
     if(result.reward&&(result.reward.awarded===true||Number(result.reward.coins||result.reward.amount||0)>0)){
       showRewardModal(result.reward);
     }
+    return true;
   }catch(err){
     setStatus(err.message||"تعذر حفظ الملف العام.","err");
+    return false;
   }finally{
     btn.disabled=false;
     saveInFlight=false;
@@ -1240,7 +1253,9 @@ $("public-form").addEventListener("submit",e=>{
 
 initialize().catch(err=>{
   const message=String(err?.message||"");
-  if(/AQX_SESSION_INVALID_OR_EXPIRED|انتهت صلاحية جلسة AQX|جلسة AQX غير متاحة/.test(message)){
+  // Only an explicit invalid-session response from the central identity engine
+  // may end the login. Local storage/cache failures remain recoverable and preserve tokens.
+  if(message==="AQX_SESSION_INVALID_OR_EXPIRED"){
     forceLogout("session_expired");
     return;
   }
