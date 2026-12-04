@@ -1093,7 +1093,7 @@ async function initialize(){
   session=auth.data.session;
   user=session.user;
   const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
-  if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
+  if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
   const check=await fetch(IDENTITY_API+"/v1/session/check",{
     method:"POST",
     headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
