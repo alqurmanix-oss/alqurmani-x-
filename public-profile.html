@@ -1122,7 +1122,11 @@ const SOCIAL_PLATFORMS=[
 let socialValues={};
 let featuredValues=[];
 function socialInputValue(key,value){
-  return key==="email"&&String(value).startsWith("mailto:")?String(value).slice(7):String(value||"");
+  const raw=String(value||"");
+  if(key==="email"&&raw.startsWith("https://mail.google.com/mail/?view=cm&to=")){
+    try{return decodeURIComponent(raw.split("&to=")[1]||"");}catch{return "";}
+  }
+  return raw;
 }
 function renderSocialFields(){
   const host=$("social-fields"),select=$("social-platform-select");
@@ -1135,7 +1139,7 @@ function renderSocialFields(){
     input.dir="ltr";input.placeholder=key==="email"?"name@example.com":"https://";
     input.value=socialInputValue(key,socialValues[key]);
     input.addEventListener("input",()=>{
-      socialValues[key]=key==="email"?(input.value.trim()? "mailto:"+input.value.trim():""):input.value.trim();
+      socialValues[key]=key==="email"?(input.value.trim()? "https://mail.google.com/mail/?view=cm&to="+encodeURIComponent(input.value.trim()):""):input.value.trim();
       syncSocialHidden();
     });
     const remove=document.createElement("button");remove.type="button";remove.className="social-remove";remove.textContent="إزالة";
@@ -1156,17 +1160,17 @@ function renderFeaturedFields(){
   const host=$("featured-fields");if(!host)return;host.innerHTML="";
   featuredValues.slice(0,3).forEach((item,index)=>{
     const row=document.createElement("div");row.className="featured-row";
-    const title=document.createElement("input");title.type="text";title.maxLength=80;title.placeholder="اسم الرابط";title.value=item.title||"";
+    const title=document.createElement("input");title.type="text";title.maxLength=80;title.placeholder="اسم الرابط";title.value=item.label||item.title||"";
     const url=document.createElement("input");url.type="url";url.dir="ltr";url.placeholder="https://";url.value=item.url||"";
     const remove=document.createElement("button");remove.type="button";remove.textContent="إزالة";
-    title.addEventListener("input",()=>{featuredValues[index].title=title.value;syncFeaturedHidden();});
+    title.addEventListener("input",()=>{featuredValues[index].label=title.value;syncFeaturedHidden();});
     url.addEventListener("input",()=>{featuredValues[index].url=url.value;syncFeaturedHidden();});
     remove.addEventListener("click",()=>{featuredValues.splice(index,1);renderFeaturedFields();syncFeaturedHidden();});
     row.append(title,url,remove);host.appendChild(row);
   });
   $("add-featured-btn").hidden=featuredValues.length>=3;
 }
-function syncFeaturedHidden(){$("featured_links").value=JSON.stringify(featuredValues.filter(x=>x.title.trim()||x.url.trim()));}
+function syncFeaturedHidden(){$("featured_links").value=JSON.stringify(featuredValues.filter(x=>x.label.trim()||x.url.trim()));}
 $("add-featured-btn")?.addEventListener("click",()=>{
   if(featuredValues.length<3){featuredValues.push({title:"",url:""});renderFeaturedFields();syncFeaturedHidden();}
 });
@@ -1175,7 +1179,7 @@ function initLinkBuilders(){
   if(!socialValues||Array.isArray(socialValues)||typeof socialValues!=="object")socialValues={};
   try{featuredValues=JSON.parse(val("featured_links")||"[]");}catch{featuredValues=[];}
   if(!Array.isArray(featuredValues))featuredValues=[];
-  featuredValues=featuredValues.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")}));
+  featuredValues=featuredValues.slice(0,3).map(x=>({label:String(x.label||x.title||""),url:String(x.url||"")}));
   renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
 }
 initLinkBuilders();
@@ -1205,7 +1209,7 @@ function fill(){
     languages:"languages",website:"website_url",
     slug:"handle",visibility:"visibility"};
   try{socialValues=p.social_links&&typeof p.social_links==="object"?{...p.social_links}:{};}catch{socialValues={};}
-  try{featuredValues=Array.isArray(p.featured_links)?p.featured_links.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")})):[];}catch{featuredValues=[];}
+  try{featuredValues=Array.isArray(p.featured_links)?p.featured_links.slice(0,3).map(x=>({label:String(x.label||x.title||""),url:String(x.url||"")})):[];}catch{featuredValues=[];}
   renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
   for(const [id,key] of Object.entries(fields)){
     const el=$(id); if(!el||p[key]===undefined||p[key]===null)continue;
@@ -1348,9 +1352,9 @@ async function savePublicProfile(e){
     }
     for(const value of Object.values(social)){
       const url=typeof value==="string"?value:value?.url;
-      if(typeof url!=="string"||!( /^https:\/\//i.test(url) || /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(url)))throw new Error("تحقق من روابط التواصل والبريد الإلكتروني.");
+      if(typeof url!=="string"||!/^https:\/\//i.test(url))throw new Error("تحقق من روابط التواصل والبريد الإلكتروني.");
     }
-    if(featured.length>3||featured.some(x=>!x||typeof x!=="object"||typeof x.title!=="string"||!x.title.trim()||typeof x.url!=="string"||!/^https:\/\//i.test(x.url))){
+    if(featured.length>3||featured.some(x=>!x||typeof x!=="object"||typeof x.label!=="string"||!x.label.trim()||typeof x.url!=="string"||!/^https:\/\//i.test(x.url))){
       throw new Error("أكمل اسم ورابط كل رابط مميز، ويجب أن يبدأ الرابط بـ https://.");
     }
     const handle=val("slug")||generatedHandle();
