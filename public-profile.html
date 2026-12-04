@@ -880,6 +880,88 @@ function showRewardModal(reward){
   $("reward-modal")?.classList.add("show");
 }
 
+
+// Core form helpers (kept local to this page).
+function parseJson(id,fallback){
+  const raw=val(id);
+  if(!raw)return JSON.parse(fallback);
+  try{return JSON.parse(raw);}catch{throw new Error("صيغة البيانات في حقل "+id+" غير صحيحة.");}
+}
+function split(id){
+  return String($(id)?.value||"").split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
+}
+function effectiveHeadline(){
+  return val("headline")==="other"?val("headline_custom"):val("headline");
+}
+function generatedHandle(){
+  const base=("aqx-"+(user?.id||"user").replace(/[^a-z0-9]/gi,"").slice(0,10)+"-"+Math.random().toString(36).slice(2,7)).toLowerCase();
+  return base.slice(0,30);
+}
+function setStatus(message,type="info",url="",linkText=""){
+  const el=$("status"); if(!el)return;
+  el.textContent="";
+  el.className="status "+(type||"info");
+  const span=document.createElement("span"); span.textContent=message||""; el.appendChild(span);
+  if(url){
+    const a=document.createElement("a"); a.href=url; a.textContent=linkText||"فتح الرابط";
+    a.target="_blank"; a.rel="noopener noreferrer"; el.appendChild(a);
+  }
+}
+function fill(){
+  const p=pub||{};
+  const fields={display_name:"display_name",headline:"headline",organization_name:"organization_name",
+    location_label:"location_label",country_code:"country_code",city:"city",bio:"bio",interests:"interests",
+    languages:"languages",website:"website_url",social_links:"social_links",featured_links:"featured_links",
+    slug:"handle",visibility:"visibility"};
+  for(const [id,key] of Object.entries(fields)){
+    const el=$(id); if(!el||p[key]===undefined||p[key]===null)continue;
+    el.value=Array.isArray(p[key])?p[key].join("، "):
+      (typeof p[key]==="object"?JSON.stringify(p[key],null,2):String(p[key]));
+  }
+  if($("allow_followers"))$("allow_followers").checked=p.allow_followers===true;
+  if($("allow_messages"))$("allow_messages").checked=p.allow_messages===true;
+  avatarUrl=p.avatar_url||""; coverUrl=p.cover_url||"";
+  if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
+  if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
+  updateLivePreview();
+}
+function showImage(url,imgId,placeholderId,controlId){
+  const img=$(imgId),placeholder=$(placeholderId);
+  if(img){img.src=url;img.hidden=false;}
+  if(placeholder)placeholder.hidden=true;
+  $(controlId)?.classList.add("has-image");
+}
+function updateLivePreview(){
+  const name=val("display_name")||"اسمك المعروض";
+  $("live-name").textContent=name;
+  $("live-avatar-letter").textContent=name.trim().charAt(0)||"A";
+  $("live-headline").textContent=effectiveHeadline()||"المسمى المهني أو الصفة";
+  $("live-bio").textContent=val("bio")||"نبذتك التعريفية ستظهر هنا بشكل أنيق بمجرد كتابتها...";
+  $("live-visibility").textContent=val("visibility")==="public"?"عام":val("visibility")==="unlisted"?"غير مدرج":"خاص";
+  $("live-meta").textContent=[val("organization_name"),val("location_label")||val("city")].filter(Boolean).join(" · ");
+  $("live-tags").textContent=split("interests").join(" · ");
+  const slug=val("slug")||"";
+  $("live-slug-url").textContent=slug?location.origin+"/profile-preview.html?slug="+slug:"/profile-preview.html";
+  if(avatarUrl){$("live-avatar").src=avatarUrl;$("live-avatar").hidden=false;$("live-avatar-letter").hidden=true;}
+  if(coverUrl){$("live-cover").src=coverUrl;$("live-cover").hidden=false;}
+}
+function refreshProgress(){
+  const required=[val("display_name"),effectiveHeadline(),val("bio")];
+  const percent=Math.round(required.filter(Boolean).length/required.length*100);
+  $("public-percent").textContent=percent+"%";
+  $("public-bar").style.width=percent+"%";
+  $("public-hint").textContent=percent===100?"اكتملت الحقول الأساسية.":"استكمل الحقول الأساسية لإكمال ملفك العام.";
+}
+function ageFrom(date){
+  if(!date)return null; const d=new Date(date); if(Number.isNaN(d.getTime()))return null;
+  const now=new Date(); let age=now.getFullYear()-d.getFullYear();
+  if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;
+  return age>=0&&age<=130?age:null;
+}
+function maritalLabel(value){
+  return ({single:"أعزب",married:"متزوج",divorced:"مطلق",widowed:"أرمل",separated:"منفصل"})[value]||"";
+}
+
 async function initialize(){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
   client=window.supabase.createClient(IDENTITY_URL,IDENTITY_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
