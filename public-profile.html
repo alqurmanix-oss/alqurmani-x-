@@ -497,6 +497,14 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
   .field.full{grid-column:auto}
 }
 
+
+.marriage-results,.marriage-state{display:grid;gap:8px;margin-top:8px}
+.marriage-result,.marriage-request{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.marriage-result img,.marriage-request img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eee}
+.marriage-result button,.marriage-request button{margin-inline-start:auto;border:0;border-radius:10px;padding:9px 13px;background:var(--royal-grad);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.marriage-request button.secondary{background:#eee9f6;color:var(--ink)}
+.marriage-result small,.marriage-request small{display:block;color:var(--muted);font-size:12px}
+
 /* Keep the profile layout fixed to the viewport; prevent horizontal page drift. */
 html,body{width:100%;max-width:100%;overflow-x:clip}
 body{position:relative}
@@ -579,6 +587,14 @@ body{position:relative}
           <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100" placeholder="مثال: القاهرة / الرياض / دبي"></div>
           <div class="field"><label for="date_of_birth_display">تاريخ الميلاد</label><input id="date_of_birth_display" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
           <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
+          <div class="field full" id="marriage-link-field">
+            <label for="marriage-search">متزوج/ة من</label>
+            <input id="marriage-search" type="search" maxlength="120" autocomplete="off" placeholder="اكتب اسم المستخدم أو البريد الإلكتروني للبحث">
+            <div class="hint">لن يظهر البريد الإلكتروني. سيتم إرسال طلب تأكيد للطرف الآخر، ولن يظهر الارتباط إلا بعد موافقته.</div>
+            <div id="marriage-search-results" class="marriage-results" aria-live="polite"></div>
+            <div id="marriage-current" class="marriage-state"></div>
+            <div id="marriage-requests" class="marriage-state"></div>
+          </div>
           <div class="field"><label for="gender_display">النوع</label><input id="gender_display" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
         </div>
       </section>
@@ -881,6 +897,69 @@ async function loadPrivateReadOnly(){
   }catch{}
 }
 
+
+let marriageSearchTimer=0;
+function marriageNode(tag,text,className){
+  const el=document.createElement(tag); if(text!==undefined)el.textContent=text||"";
+  if(className)el.className=className; return el;
+}
+async function refreshMarriageState(){
+  const root=$("marriage-requests"), current=$("marriage-current");
+  if(!root||!current)return;
+  root.replaceChildren(); current.replaceChildren();
+  try{
+    const data=await callApi("marriage_state");
+    const requests=Array.isArray(data.requests)?data.requests:[];
+    const accepted=requests.find(x=>x.status==="accepted"&&x.person);
+    if(accepted)current.append(marriageNode("div","مرتبط/ة بـ "+(accepted.person.display_name||accepted.person.handle||"حساب AQX"),"marriage-request"));
+    for(const item of requests){
+      if(item.status!=="pending"||!item.person)continue;
+      const card=marriageNode("div",undefined,"marriage-request");
+      card.append(marriageNode("span",(item.person.display_name||item.person.handle||"حساب AQX")+(item.direction==="incoming"?" — طلب ارتباط وارد":" — طلبك قيد الانتظار")));
+      if(item.direction==="incoming"){
+        const accept=marriageNode("button","موافقة");
+        accept.addEventListener("click",async()=>{accept.disabled=true;try{await callApi("marriage_respond",{request_id:item.id,decision:"accepted"});setStatus("تم قبول طلب الارتباط.","ok");await refreshMarriageState();}catch(e){setStatus(e.message||"تعذر قبول الطلب.","err");accept.disabled=false;}});
+        const reject=marriageNode("button","رفض","secondary");
+        reject.addEventListener("click",async()=>{reject.disabled=true;try{await callApi("marriage_respond",{request_id:item.id,decision:"rejected"});setStatus("تم رفض طلب الارتباط.","info");await refreshMarriageState();}catch(e){setStatus(e.message||"تعذر رفض الطلب.","err");reject.disabled=false;}});
+        card.append(accept,reject);
+      }
+      root.append(card);
+    }
+  }catch(e){root.textContent="تعذر تحميل طلبات الارتباط الآن.";}
+}
+async function searchMarriageAccounts(query){
+  const root=$("marriage-search-results"); if(!root)return;
+  root.replaceChildren();
+  if(query.trim().length<3)return;
+  try{
+    const result=await callApi("marriage_search",{query:query.trim()});
+    const candidates=Array.isArray(result.candidates)?result.candidates:[];
+    if(!candidates.length){root.textContent="لا توجد حسابات عامة مطابقة.";return;}
+    for(const person of candidates){
+      const row=marriageNode("div",undefined,"marriage-result");
+      if(person.avatar_url){const img=document.createElement("img");img.src=person.avatar_url;img.alt="";row.append(img);}
+      const label=marriageNode("span",person.display_name||person.handle||"حساب AQX");
+      if(person.headline)label.append(marriageNode("small",person.headline));
+      const choose=marriageNode("button","إرسال طلب");
+      choose.addEventListener("click",async()=>{
+        choose.disabled=true;
+        try{
+          await callApi("marriage_create",{target_user_id:person.user_id});
+          root.replaceChildren(marriageNode("div","تم إرسال طلب التأكيد. سيظهر الارتباط بعد موافقة الطرف الآخر.","marriage-request"));
+          $("marriage-search").value="";
+          await refreshMarriageState();
+        }catch(e){setStatus(e.message||"تعذر إرسال الطلب.","err");choose.disabled=false;}
+      });
+      row.append(label,choose);root.append(row);
+    }
+  }catch(e){root.textContent=e.message||"تعذر البحث عن الحسابات.";}
+}
+$("marriage-search")?.addEventListener("input",()=>{
+  clearTimeout(marriageSearchTimer);
+  const query=$("marriage-search").value;
+  marriageSearchTimer=setTimeout(()=>searchMarriageAccounts(query),350);
+});
+
 function showRewardModal(reward){
   if(!reward)return;
   const coins=reward.coins??reward.amount??reward.qarman_coin;
@@ -1014,6 +1093,7 @@ async function initialize(){
   document.documentElement.classList.remove("aqx-session-pending");
   // Optional private fields load in the background and never block public-profile editing or saving.
   loadPrivateReadOnly().then(()=>refreshProgress()).catch(()=>{});
+  refreshMarriageState().catch(()=>{});
 }
 
 // Tab navigation: switch the visible panel without submitting the form.
