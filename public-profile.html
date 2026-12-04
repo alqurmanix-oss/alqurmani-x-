@@ -516,6 +516,20 @@ body{position:relative}
   .workspace>*{min-width:0;max-width:100%}
 }
 
+
+/* Searchable multi-select chips for profile interests and languages. */
+.choice-picker{border:1px solid var(--line);border-radius:15px;background:#fff;padding:10px;display:grid;gap:9px}
+.choice-picker>input{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;outline:none}
+.choice-picker>input:focus{border-color:var(--royal)}
+.choice-chips{display:flex;flex-wrap:wrap;gap:7px;min-height:4px}
+.choice-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #ded5f1;background:#f5f0ff;color:#493477;border-radius:999px;padding:7px 10px;font-size:13px;font-weight:700}
+.choice-chip button{border:0;background:transparent;color:inherit;font-size:17px;line-height:1;cursor:pointer;padding:0}
+.choice-options{display:flex;flex-wrap:wrap;gap:7px;max-height:180px;overflow:auto}
+.choice-option{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
+.choice-option[aria-pressed="true"]{background:#eee8fa;border-color:#a996d2;color:#493477}
+.choice-option:disabled{opacity:.4;cursor:not-allowed}
+.choice-empty{color:var(--muted);font-size:12px;padding:5px}
+
 </style>
 </head>
 <body>
@@ -631,8 +645,26 @@ body{position:relative}
             <textarea id="bio" maxlength="700" placeholder="اكتب نبذة مختصرة عنك، خبرتك، وما يميز حضورك..."></textarea>
             <span class="hint">حتى 700 حرف.</span>
           </div>
-          <div class="field"><label for="interests">الاهتمامات — افصل بفاصلة</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
-          <div class="field"><label for="languages">اللغات — افصل بفاصلة</label><textarea id="languages" placeholder="العربية، الإنجليزية"></textarea></div>
+          <div class="field full">
+            <label>الاهتمامات <span class="muted" id="interests-count">0 / 7</span></label>
+            <div class="choice-picker" id="interests-picker">
+              <div class="choice-chips" id="interests-chips" aria-live="polite"></div>
+              <input id="interests-search" type="search" autocomplete="off" placeholder="ابحث عن اهتمام أو اختر من القائمة...">
+              <div class="choice-options" id="interests-options"></div>
+              <span class="hint">اختر حتى 7 اهتمامات. كل اختيار يظهر كأيقونة قابلة للإزالة.</span>
+            </div>
+            <textarea id="interests" hidden aria-hidden="true"></textarea>
+          </div>
+          <div class="field full">
+            <label>اللغات</label>
+            <div class="choice-picker" id="languages-picker">
+              <div class="choice-chips" id="languages-chips" aria-live="polite"></div>
+              <input id="languages-search" type="search" autocomplete="off" placeholder="ابحث عن لغة أو اختر من القائمة...">
+              <div class="choice-options" id="languages-options"></div>
+              <span class="hint">اختر اللغات التي تتحدثها؛ كل لغة تظهر كأيقونة قابلة للإزالة.</span>
+            </div>
+            <textarea id="languages" hidden aria-hidden="true"></textarea>
+          </div>
         </div>
       </section>
 
@@ -1022,6 +1054,54 @@ function parseJson(id,fallback){
 function split(id){
   return String($(id)?.value||"").split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
 }
+const INTEREST_OPTIONS=[
+"ريادة الأعمال","إدارة الأعمال","الإدارة والقيادة","التسويق","التسويق الرقمي","التجارة الإلكترونية","المبيعات","خدمة العملاء","تطوير الأعمال","الاستثمار","التمويل","المحاسبة","الاقتصاد","الموارد البشرية","إدارة المشاريع","العمل الحر","الشركات الناشئة","العقارات","التجارة الدولية","القانون","السياسة العامة","العلاقات الدولية",
+"البرمجة","تطوير الويب","تطوير التطبيقات","الذكاء الاصطناعي","تعلم الآلة","علوم البيانات","تحليل البيانات","الأمن السيبراني","الحوسبة السحابية","قواعد البيانات","إنترنت الأشياء","الروبوتات","هندسة البرمجيات","الأجهزة والإلكترونيات","الألعاب","الواقع الافتراضي","الواقع المعزز","التقنية المالية","البلوك تشين",
+"التعليم","التدريب","البحث العلمي","العلوم","الرياضيات","الفيزياء","الكيمياء","الأحياء","الفلك","البيئة","الاستدامة","الطاقة المتجددة","الهندسة","الطب","الصحة العامة","الصيدلة","التمريض","التغذية","اللياقة البدنية","الرياضة","الصحة النفسية",
+"القراءة","الكتابة","التأليف","الشعر","الأدب","التاريخ","الجغرافيا","الفلسفة","علم النفس","علم الاجتماع","الثقافة","اللغات","الترجمة","التصوير الفوتوغرافي","التصميم الجرافيكي","تصميم UI/UX","الرسم","الفنون التشكيلية","الموسيقى","السينما","صناعة المحتوى","الإعلام","الصحافة","العلاقات العامة","الإعلان","الأنيميشن","المونتاج",
+"السفر","السياحة","الطيران","الطهي","القهوة","الأزياء","الجمال","الديكور","التصميم الداخلي","الزراعة","الحيوانات","العمل التطوعي","خدمة المجتمع","المبادرات الإنسانية","التنمية الذاتية","التخطيط الشخصي","الألعاب الذهنية","الشطرنج","السيارات","الطبيعة","التخييم","الصيد","البستنة","الأعمال اليدوية","الأبوة والأسرة"
+];
+const LANGUAGE_OPTIONS=[
+"العربية","الإنجليزية","الفرنسية","الإسبانية","الألمانية","الإيطالية","البرتغالية","الروسية","الصينية (الماندرين)","اليابانية","الكورية","الهندية","الأردية","الفارسية","التركية","الهولندية","السويدية","النرويجية","الدنماركية","الفنلندية","البولندية","التشيكية","السلوفاكية","المجرية","الرومانية","البلغارية","اليونانية","الأوكرانية","العبرية","السواحيلية","الأمهرية","الصومالية","الأفريقانية","الزولو","الهوسا","اليوروبا","الإندونيسية","الملايوية","التايلاندية","الفيتنامية","الفلبينية (تاغالوغ)","البنغالية","التاميلية","التيلوغوية","الماراثية","الغوجاراتية","البنجابية","الكانادا","المالايالامية","السنهالية","النيبالية","البشتوية","الكردية","الأذرية","الأوزبكية","الكازاخية","الأرمنية","الجورجية","الألبانية","الصربية","الكرواتية","البوسنية","السلوفينية","الليتوانية","اللاتفية","الإستونية","الأيسلندية","الأيرلندية","الويلزية","الكتالونية","الباسكية","الجاليكية","اللاتينية","اللغة الإشارة"
+];
+const choiceState={interests:[],languages:[]};
+function renderChoice(kind){
+  const isInterest=kind==="interests",limit=isInterest?7:15;
+  const options=isInterest?INTEREST_OPTIONS:LANGUAGE_OPTIONS;
+  const chips=$(kind+"-chips"),list=$(kind+"-options"),search=$(kind+"-search");
+  if(!chips||!list||!search)return;
+  const selected=choiceState[kind],query=search.value.trim().toLocaleLowerCase("ar");
+  chips.innerHTML="";
+  selected.forEach(value=>{
+    const chip=document.createElement("span");chip.className="choice-chip";
+    const label=document.createElement("span");label.textContent=value;
+    const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","إزالة "+value);
+    remove.addEventListener("click",()=>{choiceState[kind]=selected.filter(x=>x!==value);syncChoice(kind);});
+    chip.append(label,remove);chips.appendChild(chip);
+  });
+  list.innerHTML="";
+  const matches=options.filter(x=>x.toLocaleLowerCase("ar").includes(query)&&!selected.includes(x)).slice(0,60);
+  matches.forEach(value=>{
+    const button=document.createElement("button");button.type="button";button.className="choice-option";button.textContent="+ "+value;
+    button.disabled=selected.length>=limit;
+    button.addEventListener("click",()=>{if(!choiceState[kind].includes(value)&&choiceState[kind].length<limit){choiceState[kind].push(value);syncChoice(kind);search.focus();}});
+    list.appendChild(button);
+  });
+  if(!matches.length){const empty=document.createElement("span");empty.className="choice-empty";empty.textContent="لا توجد نتائج مطابقة.";list.appendChild(empty);}
+  if(isInterest)$("interests-count").textContent=selected.length+" / 7";
+  $(kind).value=selected.join("\n");
+}
+function syncChoice(kind){renderChoice(kind);}
+function initChoicePickers(){
+  for(const kind of ["interests","languages"]){
+    $(kind+"-search")?.addEventListener("input",()=>renderChoice(kind));
+    $(kind+"-search")?.addEventListener("keydown",event=>{
+      if(event.key==="Enter"){event.preventDefault();const first=$(kind+"-options")?.querySelector("button:not(:disabled)");first?.click();}
+    });
+  }
+}
+initChoicePickers();
+
 function effectiveHeadline(){
   return val("headline")==="other"?val("headline_custom"):val("headline");
 }
@@ -1049,6 +1129,10 @@ function fill(){
     const el=$(id); if(!el||p[key]===undefined||p[key]===null)continue;
     el.value=Array.isArray(p[key])?p[key].join("، "):
       (typeof p[key]==="object"?JSON.stringify(p[key],null,2):String(p[key]));
+  }
+  for(const kind of ["interests","languages"]){
+    choiceState[kind]=Array.isArray(p[kind])?p[kind].filter(Boolean).slice(0,kind==="interests"?7:15):split(kind).slice(0,kind==="interests"?7:15);
+    renderChoice(kind);
   }
   if($("allow_followers"))$("allow_followers").checked=p.allow_followers===true;
   if($("allow_messages"))$("allow_messages").checked=p.allow_messages===true;
