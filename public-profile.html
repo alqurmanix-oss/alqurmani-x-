@@ -1011,8 +1011,7 @@ async function savePublicProfile(e){
     btn.disabled=false;
   }
 }
-$("save").addEventListener("click",savePublicProfile);
-$("public-form").addEventListener("submit",e=>{e.preventDefault();});
+$("public-form").addEventListener("submit",savePublicProfile);
 
 initialize().catch(err=>{
   const message=String(err?.message||"");
