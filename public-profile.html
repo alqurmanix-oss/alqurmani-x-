@@ -980,12 +980,19 @@ required.forEach(id=>{
   el.addEventListener("change",updateLivePreview);
 });
 
+function getSessionToken(){
+  const raw=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+  return raw.replace(/^"+|"+$/g,"").trim();
+}
+
 function authHeaders(){
-  return {
+  const headers={
     apikey:KEY,
-    "Authorization":"Bearer "+session.access_token,
-    "x-aqx-session":localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||""
+    "Authorization":"Bearer "+session.access_token
   };
+  const token=getSessionToken();
+  if(token)headers["x-aqx-session"]=token;
+  return headers;
 }
 
 function extractApiError(response,result,fallback){
@@ -1052,23 +1059,24 @@ $("avatar-file").addEventListener("change",()=>handleImage("avatar-file","avatar
 $("cover-file").addEventListener("change",()=>handleImage("cover-file","cover","cover","cover-preview","cover-placeholder","cover-control"));
 
 async function loadPrivateReadOnly(){
-  const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
-  const response=await fetch(PRIVATE_PROFILE_API,{
-    method:"GET",
-    headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},
-    cache:"no-store",
-    credentials:"omit"
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.success!==true||result.exists!==true||!result.profile)throw new Error("تعذر تحميل بيانات الملف الشخصي الأساسية.");
-  const personal=result.profile;
-  const age=ageFrom(personal.date_of_birth);
-  const allowed=["single","married","divorced","widowed","separated"];
-  const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
-  privatePublicData={age,marital_status:marital};
-  $("age").value=age===null?"غير مسجل":String(age);
-  $("marital_status").value=maritalLabel(marital)||"غير مسجل";
-  privateDataLoaded=true;
+  try{
+    const response=await fetch(PRIVATE_PROFILE_API,{
+      method:"GET",
+      headers:authHeaders(),
+      cache:"no-store",
+      credentials:"omit"
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.success!==true||result.exists!==true||!result.profile)return;
+    const personal=result.profile;
+    const age=ageFrom(personal.date_of_birth);
+    const allowed=["single","married","divorced","widowed","separated"];
+    const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
+    privatePublicData={age,marital_status:marital};
+    $("age").value=age===null?"غير مسجل":String(age);
+    $("marital_status").value=maritalLabel(marital)||"غير مسجل";
+    privateDataLoaded=true;
+  }catch{}
 }
 
 function showRewardModal(reward){
@@ -1092,20 +1100,22 @@ async function initialize(){
   if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
   session=auth.data.session;
   user=session.user;
-  const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
-  if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
-  const check=await fetch(IDENTITY_API+"/v1/session/check",{
-    method:"POST",
-    headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
-    body:"{}",
-    cache:"no-store",
-    credentials:"omit"
-  });
-  const state=await check.json().catch(()=>({}));
-  if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
+  const token=getSessionToken();
+  if(token){
+    const check=await fetch(IDENTITY_API+"/v1/session/check",{
+      method:"POST",
+      headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
+      body:"{}",
+      cache:"no-store",
+      credentials:"omit"
+    });
+    const state=await check.json().catch(()=>({}));
+    if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.");
+  }
   centralSessionVerified=true;
   const result=await callApi("me");
   pub=result.profile||{};
+  privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null};
   fill();
   await loadPrivateReadOnly();
   $("save").disabled=false;
@@ -1118,8 +1128,7 @@ $("public-form").addEventListener("submit",async e=>{
   const btn=$("save");
   btn.disabled=true;
   try{
-    if(!centralSessionVerified)throw new Error("لم يتم التحقق من جلسة AQX المركزية.");
-    if(!privateDataLoaded)throw new Error("تعذر التحقق من بيانات الملف الشخصي الأساسية.");
+    if(!session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
     const social=parseJson("social_links","{}"),featured=parseJson("featured_links","[]");
     if(!social||Array.isArray(social)||typeof social!=="object"||!Array.isArray(featured)){
       throw new Error("روابط التواصل يجب أن تكون كائن JSON والروابط المميزة قائمة JSON.");
