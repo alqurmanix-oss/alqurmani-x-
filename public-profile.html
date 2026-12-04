@@ -586,6 +586,7 @@ body{position:relative}
         <button type="button" class="tab" data-tab="availability">حالة التوافر</button>
         <button type="button" class="tab" data-tab="reviews">التقييمات والمراجعات</button>
         <button type="button" class="tab" data-tab="privacy">الخصوصية والتفاعل</button>
+        <button type="button" class="tab" data-tab="domain">النطاق الشخصي المدفوع</button>
       </nav>
 
       <section class="tab-panel active" data-panel="identity">
@@ -725,6 +726,26 @@ body{position:relative}
         <div class="section-head"><h2>التقييمات والمراجعات والتوصيات</h2></div>
         <label class="check"><input id="reviews_enabled" type="checkbox"> السماح للزوار بإضافة تقييمات ومراجعات وتوصيات</label>
         <p class="hint">عند إيقاف الخيار، تكون التقييمات مغلقة على ملفك. هذا الإعداد يحفظ تفضيلك؛ استقبال المراجعات وعرضها يحتاج واجهة المراجعات المخصصة.</p>
+      </section>
+
+      <section class="tab-panel" data-panel="domain">
+        <div class="section-head"><h2>النطاق الشخصي المدفوع</h2><span class="muted">عنوان مستقل باسمك على AQX</span></div>
+        <div class="note">
+          امتلك نطاقًا فرعيًا خاصًا بملفك العام، مثل <b dir="ltr">mohamed.alqurmanix.com</b>، ليكون عنوانًا سهلًا لمشاركته والوصول إلى ملفك.
+        </div>
+        <div class="field full">
+          <label for="personal-domain-name">الاسم المطلوب للنطاق</label>
+          <div class="share-link-row" dir="ltr">
+            <input id="personal-domain-name" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="mohamed" aria-describedby="personal-domain-preview">
+            <span class="btn sm readonly" aria-hidden="true">.alqurmanix.com</span>
+          </div>
+          <div id="personal-domain-preview" class="hint" dir="ltr">mohamed.alqurmanix.com</div>
+        </div>
+        <div class="note">
+          <b>خدمة مدفوعة</b>
+          <div class="hint">يتم تحديد السعر ومدة الاشتراك، وفحص توافر الاسم، وإتمام الدفع قبل تفعيل النطاق. كتابة الاسم هنا للمعاينة فقط ولا تحجزه أو تفعّله.</div>
+        </div>
+        <div class="status info show" role="status">طلب النطاق والدفع والتفعيل سيتم ربطها بمحرك الخدمة بعد اعتماد تفاصيل الباقات وآلية الحجز.</div>
       </section>
 
       <section class="tab-panel" data-panel="privacy">
@@ -1366,6 +1387,15 @@ async function initialize(){
   loadPrivateReadOnly().then(()=>refreshProgress()).catch(()=>{});
   refreshMarriageState().catch(()=>{});
 }
+
+// Personal paid-domain preview only; no reservation, payment, or activation is performed here.
+const personalDomainInput=$("personal-domain-name");
+const personalDomainPreview=$("personal-domain-preview");
+personalDomainInput?.addEventListener("input",()=>{
+  const clean=personalDomainInput.value.toLowerCase().replace(/[^a-z0-9-]/g,"").replace(/^-+|-+$/g,"").slice(0,30);
+  if(personalDomainInput.value!==clean)personalDomainInput.value=clean;
+  if(personalDomainPreview)personalDomainPreview.textContent=(clean||"yourname")+".alqurmanix.com";
+});
 
 // Tab navigation: switch the visible panel without submitting the form.
 document.querySelectorAll(".tabs [data-tab]").forEach(button=>{
