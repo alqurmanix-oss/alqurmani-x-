@@ -750,33 +750,15 @@ let client,user,session,pub={},avatarUrl="",coverUrl="",
     privatePublicData={age:null,marital_status:null},
     privateDataLoaded=false,centralSessionVerified=false;
 
-const IDLE_LIMIT_MS=15*60*1000,
-      IDLE_ACTIVITY_KEY="aqx_public_profile_last_activity_v1",
-      LOGIN_URL="https://id.alqurmanix.com/login.html";
-let idleTimer=null,logoutStarted=false,lastActivityAt=Date.now();
-
-function readLastActivity(){
-  try{
-    const stored=Number(localStorage.getItem(IDLE_ACTIVITY_KEY));
-    if(Number.isFinite(stored)&&stored>0)lastActivityAt=Math.max(lastActivityAt,stored);
-  }catch{}
-  return lastActivityAt;
-}
-
-function markActivity(){
-  if(logoutStarted)return;
-  lastActivityAt=Date.now();
-  try{localStorage.setItem(IDLE_ACTIVITY_KEY,String(lastActivityAt));}catch{}
-}
-
+let logoutStarted=false;
 async function forceLogout(reason="session_expired"){
   if(logoutStarted)return;
   logoutStarted=true;
-  if(idleTimer)clearInterval(idleTimer);
   document.documentElement.classList.add("aqx-session-pending");
-  document.querySelector(".session-loader b").textContent="انتهت الجلسة. جارٍ تحويلك لتسجيل الدخول...";
+  const loader=document.querySelector(".session-loader b");
+  if(loader)loader.textContent="انتهت الجلسة. جارٍ تحويلك لتسجيل الدخول...";
   document.querySelectorAll("button,input,textarea,select").forEach(el=>el.disabled=true);
-  try{localStorage.removeItem(SESSION_KEY);localStorage.removeItem(IDLE_ACTIVITY_KEY);}catch{}
+  try{localStorage.removeItem(SESSION_KEY);}catch{}
   try{sessionStorage.removeItem(SESSION_KEY);}catch{}
   try{
     if(client?.auth?.signOut){
@@ -786,260 +768,8 @@ async function forceLogout(reason="session_expired"){
       ]);
     }
   }catch{}
-  location.replace(LOGIN_URL+"?reason="+encodeURIComponent(reason));
+  location.replace("https://id.alqurmanix.com/login.html?reason="+encodeURIComponent(reason));
 }
-
-function startIdleEnforcement(){
-  markActivity();
-  const activityEvents=["pointerdown","keydown","touchstart","scroll","click"];
-  activityEvents.forEach(name=>document.addEventListener(name,markActivity,{passive:true,capture:true}));
-  window.addEventListener("storage",event=>{
-    if(event.key===IDLE_ACTIVITY_KEY){
-      const value=Number(event.newValue);
-      if(Number.isFinite(value)&&value>lastActivityAt)lastActivityAt=value;
-    }
-    if(event.key===SESSION_KEY&&event.newValue===null)forceLogout("session_expired");
-  });
-  const enforce=()=>{
-    if(logoutStarted)return;
-    if(Date.now()-readLastActivity()>=IDLE_LIMIT_MS)forceLogout("idle_timeout");
-  };
-  idleTimer=setInterval(enforce,1000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)enforce();});
-  window.addEventListener("pageshow",enforce);
-}
-
-function setStatus(msg,type,linkUrl,linkLabel){
-  const el=$("status");
-  el.textContent=msg;
-  if(linkUrl){
-    const a=document.createElement("a");
-    a.href=linkUrl;
-    a.target="_blank";
-    a.rel="noopener noreferrer";
-    a.textContent=linkLabel||"فتح المعاينة ↗";
-    el.appendChild(document.createTextNode(" "));
-    el.appendChild(a);
-  }
-  el.className="status show "+type;
-}
-
-function generatedHandle(){
-  return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29);
-}
-
-function ageFrom(date){
-  if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;
-  const d=new Date(date+"T00:00:00");
-  if(Number.isNaN(d.getTime()))return null;
-  const now=new Date();
-  let age=now.getFullYear()-d.getFullYear();
-  if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;
-  return age>=0&&age<=130?age:null;
-}
-
-function maritalLabel(value){
-  return ({single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"})[value]||"";
-}
-
-function switchTab(name){
-  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
-  document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name));
-}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
-
-$("headline").addEventListener("change",()=>{
-  $("headline_custom").hidden=$("headline").value!=="other";
-  if($("headline").value!=="other")$("headline_custom").value="";
-  refreshProgress();
-  updateLivePreview();
-});
-$("headline_custom").addEventListener("input",()=>{refreshProgress();updateLivePreview();});
-
-$("close-reward")?.addEventListener("click",()=>$("reward-modal")?.classList.remove("show"));
-$("reward-modal")?.addEventListener("click",e=>{if(e.target===$("reward-modal"))$("reward-modal").classList.remove("show")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("reward-modal")?.classList.remove("show")});
-
-const countries=[["EG","مصر"],["SA","السعودية"],["AE","الإمارات العربية المتحدة"],["KW","الكويت"],["QA","قطر"],["BH","البحرين"],["OM","عُمان"],["JO","الأردن"],["LB","لبنان"],["SY","سوريا"],["IQ","العراق"],["PS","فلسطين"],["YE","اليمن"],["MA","المغرب"],["DZ","الجزائر"],["TN","تونس"],["LY","ليبيا"],["SD","السودان"],["US","الولايات المتحدة"],["CA","كندا"],["MX","المكسيك"],["BR","البرازيل"],["AR","الأرجنتين"],["CL","تشيلي"],["CO","كولومبيا"],["PE","بيرو"],["GB","المملكة المتحدة"],["IE","أيرلندا"],["FR","فرنسا"],["DE","ألمانيا"],["IT","إيطاليا"],["ES","إسبانيا"],["PT","البرتغال"],["NL","هولندا"],["BE","بلجيكا"],["CH","سويسرا"],["AT","النمسا"],["PL","بولندا"],["CZ","التشيك"],["SK","سلوفاكيا"],["HU","المجر"],["RO","رومانيا"],["BG","بلغاريا"],["GR","اليونان"],["CY","قبرص"],["SE","السويد"],["NO","النرويج"],["DK","الدنمارك"],["FI","فنلندا"],["IS","آيسلندا"],["UA","أوكرانيا"],["RU","روسيا"],["TR","تركيا"],["GE","جورجيا"],["AM","أرمينيا"],["AZ","أذربيجان"],["CN","الصين"],["JP","اليابان"],["KR","كوريا الجنوبية"],["IN","الهند"],["PK","باكستان"],["BD","بنغلاديش"],["LK","سريلانكا"],["NP","نيبال"],["AF","أفغانستان"],["IR","إيران"],["TH","تايلاند"],["VN","فيتنام"],["MY","ماليزيا"],["SG","سنغافورة"],["ID","إندونيسيا"],["PH","الفلبين"],["AU","أستراليا"],["NZ","نيوزيلندا"],["ZA","جنوب أفريقيا"],["NG","نيجيريا"],["GH","غانا"],["KE","كينيا"],["ET","إثيوبيا"],["TZ","تنزانيا"],["UG","أوغندا"],["CD","الكونغو الديمقراطية"],["CM","الكاميرون"],["SN","السنغال"],["ML","مالي"],["AO","أنغولا"],["MZ","موزمبيق"],["ZM","زامبيا"],["ZW","زيمبابوي"],["BW","بوتسوانا"],["NA","ناميبيا"],["MG","مدغشقر"],["MU","موريشيوس"],["CU","كوبا"],["DO","جمهورية الدومينيكان"],["JM","جامايكا"],["CR","كوستاريكا"],["PA","بنما"],["GT","غواتيمالا"],["HN","هندوراس"],["UY","أوروغواي"],["PY","باراغواي"],["BO","بوليفيا"],["EC","الإكوادور"],["FJ","فيجي"],["KZ","كازاخستان"],["UZ","أوزبكستان"],["TM","تركمانستان"],["KG","قيرغيزستان"],["TJ","طاجيكستان"],["MN","منغوليا"],["AL","ألبانيا"],["BA","البوسنة والهرسك"],["HR","كرواتيا"],["ME","الجبل الأسود"],["MK","مقدونيا الشمالية"],["RS","صربيا"],["SI","سلوفينيا"],["MD","مولدوفا"],["BY","بيلاروس"],["EE","إستونيا"],["LV","لاتفيا"],["LT","ليتوانيا"],["LI","ليختنشتاين"],["MC","موناكو"],["AD","أندورا"],["XK","كوسوفو"],["TW","تايوان"],["SO","الصومال"],["MR","موريتانيا"],["DJ","جيبوتي"],["KM","جزر القمر"],["SS","جنوب السودان"],["ER","إريتريا"],["RW","رواندا"],["BI","بوروندي"],["CG","جمهورية الكونغو"],["CI","ساحل العاج"],["BF","بوركينا فاسو"],["GM","غامبيا"],["GN","غينيا"],["GW","غينيا بيساو"],["SL","سيراليون"],["LR","ليبيريا"],["TG","توغو"],["BJ","بنين"],["GA","الغابون"],["GQ","غينيا الاستوائية"],["CF","أفريقيا الوسطى"],["TD","تشاد"],["NE","النيجر"],["CV","الرأس الأخضر"],["SC","سيشل"],["ST","ساو تومي وبرينسيب"],["SZ","إسواتيني"],["LS","ليسوتو"],["BS","الباهاما"],["BB","بربادوس"],["BZ","بليز"],["SV","السلفادور"],["NI","نيكاراغوا"],["PR","بورتوريكو"],["GY","غيانا"],["SR","سورينام"],["WS","ساموا"],["TO","تونغا"],["VU","فانواتو"],["SB","جزر سليمان"],["KI","كيريباتي"],["MH","جزر مارشال"],["FM","ميكرونيزيا"],["PW","بالاو"],["NR","ناورو"],["TV","توفالو"],["AG","أنتيغوا وباربودا"],["AI","أنغويلا"],["AW","أروبا"],["AX","جزر آلاند"],["BQ","بونير وسانت أوستاتيوس وسابا"],["BV","جزيرة بوفيه"],["CC","جزر كوكوس"],["CK","جزر كوك"],["CW","كوراساو"],["CX","جزيرة كريسماس"],["FK","جزر فوكلاند"],["FO","جزر فارو"],["GF","غويانا الفرنسية"],["GG","غيرنزي"],["GL","غرينلاند"],["GP","غوادلوب"],["GS","جورجيا الجنوبية وجزر ساندويتش الجنوبية"],["GU","غوام"],["HK","هونغ كونغ"],["IM","جزيرة مان"],["IO","إقليم المحيط الهندي البريطاني"],["JE","جيرزي"],["KY","جزر كايمان"],["MO","ماكاو"],["MQ","مارتينيك"],["MS","مونتسرات"],["NC","كاليدونيا الجديدة"],["NF","جزيرة نورفولك"],["NU","نيوي"],["PF","بولينيزيا الفرنسية"],["PM","سان بيير وميكلون"],["PN","جزر بيتكيرن"],["RE","ريونيون"],["SH","سانت هيلينا"],["SJ","سفالبارد ويان ماين"],["SX","سينت مارتن"],["TC","جزر توركس وكايكوس"],["TF","الأقاليم الفرنسية الجنوبية"],["TK","توكيلاو"],["UM","جزر الولايات المتحدة النائية"],["VG","جزر العذراء البريطانية"],["VI","جزر العذراء الأمريكية"],["WF","واليس وفوتونا"],["YT","مايوت"]];
-const countrySelect=$("country_code");
-const seenCountries=new Set();
-countries.forEach(([code,name])=>{
-  if(seenCountries.has(code))return;
-  seenCountries.add(code);
-  const option=document.createElement("option");
-  option.value=code;
-  option.textContent=name;
-  countrySelect.appendChild(option);
-});
-
-function split(id){return val(id).split(",").map(x=>x.trim()).filter(Boolean)}
-function parseJson(id,fallback){try{return JSON.parse(val(id)||fallback)}catch{throw new Error("صيغة JSON غير صحيحة في "+id)}}
-function setImage(id,has){$(id).classList.toggle("has-image",!!has)}
-function showImage(url,imgId,placeholderId,controlId){
-  if(!url)return;
-  $(imgId).src=url;
-  $(imgId).hidden=false;
-  $(placeholderId).hidden=true;
-  setImage(controlId,true);
-}
-
-function effectiveHeadline(){
-  return val("headline")==="other"?val("headline_custom"):val("headline");
-}
-
-function updateLivePreview(){
-  const name=val("display_name")||"اسمك المعروض";
-  const headline=effectiveHeadline()||"المسمى المهني أو الصفة";
-  const org=val("organization_name");
-  const city=val("city");
-  const countryOpt=$("country_code").selectedOptions?.[0];
-  const countryName=$("country_code").value&&countryOpt?countryOpt.textContent:"";
-  const loc=[city,countryName].filter(Boolean).join("، ")||val("location_label");
-  const bio=val("bio")||"نبذتك التعريفية ستظهر هنا بشكل أنيق بمجرد كتابتها...";
-  const visMap={private:"خاص — أنا فقط",unlisted:"غير مدرج — بالرابط",public:"عام — متاح للجميع"};
-  const handle=val("slug")||generatedHandle()||"my-public-profile";
-  const sharePath="/profile-preview.html?slug="+encodeURIComponent(handle);
-  const fullShareUrl=(location.origin&&location.origin!=="null"?location.origin:"")+sharePath;
-
-  $("live-name").textContent=name;
-  $("live-headline").textContent=org?headline+" • "+org:headline;
-  $("live-bio").textContent=bio;
-  $("live-visibility").textContent=visMap[val("visibility")]||"خاص";
-  $("live-slug-url").textContent=sharePath;
-  $("bio-counter").textContent=($("bio").value||"").length+" / 700";
-
-  const metaEl=$("live-meta");
-  metaEl.textContent="";
-  if(loc){
-    const s=document.createElement("span");
-    s.textContent="📍 "+loc;
-    metaEl.appendChild(s);
-  }
-  if(val("website")){
-    const s=document.createElement("span");
-    s.textContent="🔗 موقع إلكتروني";
-    metaEl.appendChild(s);
-  }
-
-  const tagsEl=$("live-tags");
-  tagsEl.textContent="";
-  split("interests").slice(0,5).forEach(tag=>{
-    const span=document.createElement("span");
-    span.className="preview-tag";
-    span.textContent=tag;
-    tagsEl.appendChild(span);
-  });
-
-  if(avatarUrl){
-    $("live-avatar").src=avatarUrl;
-    $("live-avatar").hidden=false;
-    $("live-avatar-letter").hidden=true;
-  }else{
-    $("live-avatar").hidden=true;
-    $("live-avatar-letter").hidden=false;
-    $("live-avatar-letter").textContent=name.charAt(0)||"A";
-  }
-  if(coverUrl){
-    $("live-cover").src=coverUrl;
-    $("live-cover").hidden=false;
-  }else{
-    $("live-cover").hidden=true;
-  }
-
-  const openBtn=$("open-preview-btn");
-  if(handle){
-    openBtn.href=fullShareUrl;
-    openBtn.hidden=false;
-  }
-}
-
-$("copy-link-btn")?.addEventListener("click",async()=>{
-  const handle=val("slug")||generatedHandle();
-  if(!handle)return;
-  const shareUrl=(location.origin&&location.origin!=="null"?location.origin:"")+"/profile-preview.html?slug="+encodeURIComponent(handle);
-  try{
-    await navigator.clipboard.writeText(shareUrl);
-    setStatus("تم نسخ رابط ملفك العام بنجاح.","info");
-  }catch{
-    setStatus("انسخ الرابط من الحقل: "+shareUrl,"info");
-  }
-});
-
-// Quick JSON helpers for social & featured links
-document.querySelectorAll("[data-add-social]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    const key=btn.dataset.addSocial;
-    let obj={};
-    try{obj=JSON.parse(val("social_links")||"{}")}catch{obj={}}
-    if(!obj||Array.isArray(obj)||typeof obj!=="object")obj={};
-    if(!obj[key])obj[key]="https://"+key+".com/";
-    $("social_links").value=JSON.stringify(obj,null,2);
-    $("social_links").focus();
-  });
-});
-
-$("add-featured-btn")?.addEventListener("click",()=>{
-  let arr=[];
-  try{arr=JSON.parse(val("featured_links")||"[]")}catch{arr=[]}
-  if(!Array.isArray(arr))arr=[];
-  arr.push({title:"رابط مميز",url:"https://"});
-  $("featured_links").value=JSON.stringify(arr,null,2);
-  $("featured_links").focus();
-});
-
-function fill(){
-  const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",bio:"bio"};
-  for(const [id,key] of Object.entries(map))$(id).value=pub[key]||"";
-  const savedHeadline=String(pub.headline||"");
-  if(savedHeadline&&![...$("headline").options].some(o=>o.value===savedHeadline)){
-    $("headline").value="other";
-    $("headline_custom").value=savedHeadline;
-    $("headline_custom").hidden=false;
-  }else{
-    $("headline").value=savedHeadline;
-    $("headline_custom").hidden=true;
-    $("headline_custom").value="";
-  }
-  $("slug").value=pub.handle||generatedHandle();
-  $("visibility").value=pub.visibility||"private";
-  $("age").value="";
-  $("marital_status").value="";
-  $("interests").value=(pub.interests||[]).join(", ");
-  $("languages").value=(pub.languages||[]).filter(x=>String(x).toLowerCase()!=="ar").join(", ");
-  $("social_links").value=JSON.stringify(pub.social_links||{},null,2);
-  $("featured_links").value=JSON.stringify(pub.featured_links||[],null,2);
-  $("allow_followers").checked=pub.allow_followers===true;
-  $("allow_messages").checked=pub.allow_messages===true;
-  avatarUrl=pub.avatar_url||"";
-  coverUrl=pub.cover_url||"";
-  $("updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";
-  if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
-  if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
-  updateLivePreview();
-}
-
-const required=["display_name","headline","bio","country_code","city","interests","languages"];
-function completion(){
-  const done=required.filter(id=>id==="headline"?!!effectiveHeadline():!!val(id)).length;
-  return Math.round(done/required.length*100);
-}
-function refreshProgress(){
-  const p=completion();
-  $("public-percent").textContent=p+"%";
-  $("public-bar").style.width=p+"%";
-  $("public-hint").textContent=p===100?"اكتملت الحقول الأساسية للملف العام":"استكمل الحقول الأساسية للوصول إلى 100%";
-  return p;
-}
-required.forEach(id=>{
-  const el=$(id);
-  el.addEventListener("input",()=>{refreshProgress();updateLivePreview();});
-  el.addEventListener("change",()=>{refreshProgress();updateLivePreview();});
-});
-["organization_name","location_label","website","slug","visibility"].forEach(id=>{
-  const el=$(id);
-  el.addEventListener("input",updateLivePreview);
-  el.addEventListener("change",updateLivePreview);
-});
 
 function getSessionToken(){
   const raw=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
@@ -1078,6 +808,31 @@ async function callApi(action,payload={}){
     throw new Error(extractApiError(response,result,"تعذر الاتصال بمحرك الملف العام."));
   }
   return result;
+}
+
+function startEngineSessionMonitor(){
+  let lastActivitySentAt=0,monitorStarted=false;
+  const reportActivity=()=>{
+    if(logoutStarted)return;
+    const now=Date.now();
+    if(now-lastActivitySentAt<4000)return;
+    lastActivitySentAt=now;
+    callApi("activity").catch(()=>{});
+  };
+  ["pointerdown","keydown","touchstart","scroll","click"].forEach(name=>{
+    document.addEventListener(name,reportActivity,{passive:true,capture:true});
+  });
+  const checkEngine=()=>{
+    if(logoutStarted||document.hidden)return;
+    callApi("session_status").catch(()=>{});
+  };
+  if(!monitorStarted){
+    monitorStarted=true;
+    window.setInterval(checkEngine,10000);
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden)checkEngine();
+  });
 }
 
 async function uploadImage(inputId,kind){
