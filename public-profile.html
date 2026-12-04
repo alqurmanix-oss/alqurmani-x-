@@ -52,6 +52,16 @@ body{
     linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-pearl) 100%);
   -webkit-font-smoothing:antialiased;
 }
+
+html.aqx-session-pending,html.aqx-session-pending body{overflow:hidden!important}
+html.aqx-session-pending body>*:not(#aqx-session-guard){display:none!important}
+#aqx-session-guard{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#650b12,#b31322 55%,#35060b);color:#fff;text-align:center;font-family:'Cairo',Tahoma,Arial,sans-serif}
+html.aqx-session-pending #aqx-session-guard{display:flex}
+#aqx-session-guard .guard-card{width:min(440px,100%);padding:30px 24px;border:1px solid rgba(255,255,255,.28);border-radius:22px;background:rgba(35,0,4,.35);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#aqx-session-guard h1{margin:0 0 12px;font-size:24px}
+#aqx-session-guard p{margin:0 0 20px;line-height:1.9;color:#ffe5e7}
+#aqx-session-guard button{border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#8c101b;font:800 15px 'Cairo',Tahoma,Arial;cursor:pointer}
+
 [hidden]{display:none!important}
 
 
@@ -543,6 +553,7 @@ body{position:relative}
 </style>
 </head>
 <body>
+<div id="aqx-session-guard" role="alert" aria-live="assertive"><div class="guard-card"><h1>تعذر التحقق من جلسة AQX</h1><p id="aqx-session-guard-message">لا توجد جلسة دخول صالحة. سيتم تحويلك إلى تسجيل الدخول.</p><button type="button" onclick="location.replace('https://id.alqurmanix.com/login.html?reason=session_required')">الانتقال لتسجيل الدخول</button></div></div>
 <main class="page">
   <header class="top">
     <div class="brand">
@@ -834,6 +845,8 @@ async function forceLogout(reason="session_expired"){
   if(logoutStarted)return;
   logoutStarted=true;
   document.documentElement.classList.add("aqx-session-pending");
+  const guardMessage=document.getElementById("aqx-session-guard-message");
+  if(guardMessage)guardMessage.textContent="لا توجد جلسة دخول صالحة أو انتهت صلاحيتها. جارٍ إنهاء الدخول وتحويلك إلى صفحة تسجيل الدخول.";
   document.querySelectorAll("button,input,textarea,select").forEach(el=>el.disabled=true);
   try{localStorage.removeItem(SESSION_KEY);}catch{}
   try{sessionStorage.removeItem(SESSION_KEY);}catch{}
@@ -845,7 +858,7 @@ async function forceLogout(reason="session_expired"){
       ]);
     }
   }catch{}
-  location.replace("https://id.alqurmanix.com/login.html?reason="+encodeURIComponent(reason));
+  setTimeout(()=>location.replace("https://id.alqurmanix.com/login.html?reason="+encodeURIComponent(reason)),900);
 }
 
 function getSessionToken(){
@@ -1505,8 +1518,9 @@ initialize().catch(err=>{
     forceLogout("session_expired");
     return;
   }
-  document.documentElement.classList.remove("aqx-session-pending");
-  setStatus(message||"تعذر تهيئة صفحة الملف العام.","err");
+  // Fail closed: never expose the profile UI unless the central session was verified.
+  forceLogout(message==="CENTRAL_SESSION_HANDOFF_MISSING"?"session_handoff_missing":
+    message==="CENTRAL_SESSION_CACHE_UNAVAILABLE"?"session_required":"session_verification_failed");
 });
 })();
 </script>
