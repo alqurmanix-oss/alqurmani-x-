@@ -799,7 +799,9 @@ async function callApi(action,payload={}){
   const result=await response.json().catch(()=>({}));
   const isOk=response.ok&&(result.success===true||result.ok===true||(result.success===undefined&&result.profile!==undefined));
   if(!isOk){
-    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
+    // A gateway/API-key 401 is not proof that the central AQX session expired.
+    // End the session only when the identity/profile engine explicitly confirms it.
+    if(result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
     console.error("AQX Profile API error:",response.status,result);
     throw new Error(extractApiError(response,result,"تعذر الاتصال بمحرك الملف العام."));
   }
@@ -884,7 +886,8 @@ async function uploadImage(inputId,kind){
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||(result.success!==true&&result.ok!==true&&!result.url)||!result.url){
-    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
+    // Do not destroy the central login on a transient storage/gateway 401.
+    if(result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
     console.error("AQX Upload API error:",response.status,result);
     throw new Error(extractApiError(response,result,"تعذر رفع الصورة."));
   }
