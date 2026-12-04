@@ -687,7 +687,7 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
       </section>
 
       <div class="actions">
-        <button class="btn primary" type="submit" id="save" disabled>حفظ الملف العام</button>
+        <button class="btn primary" type="button" id="save" disabled>حفظ الملف العام</button>
         <span class="hint" id="updated"></span>
       </div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -944,7 +944,7 @@ async function initialize(){
   document.documentElement.classList.remove("aqx-session-pending");
 }
 
-$("public-form").addEventListener("submit",async e=>{
+async function savePublicProfile(e){
   e.preventDefault();
   const btn=$("save");
   btn.disabled=true;
@@ -968,12 +968,13 @@ $("public-form").addEventListener("submit",async e=>{
     const website=val("website");
     if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
     const country=val("country_code").toUpperCase();
-    const headline=effectiveHeadline();
-    if(!headline)throw new Error("اختر المسمى المهني أو اكتب مسمى آخر.");
+    const headline=effectiveHeadline()||"";
 
+    const displayName=val("display_name");
+    if(!displayName)throw new Error("اكتب الاسم المعروض أولًا ثم اضغط حفظ.");
     const payload={
       handle,
-      display_name:val("display_name"),
+      display_name:displayName,
       headline,
       organization_name:val("organization_name"),
       location_label:val("location_label"),
@@ -1009,7 +1010,9 @@ $("public-form").addEventListener("submit",async e=>{
   }finally{
     btn.disabled=false;
   }
-});
+}
+$("save").addEventListener("click",savePublicProfile);
+$("public-form").addEventListener("submit",e=>{e.preventDefault();});
 
 initialize().catch(err=>{
   const message=String(err?.message||"");
