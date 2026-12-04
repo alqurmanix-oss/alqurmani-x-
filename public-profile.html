@@ -529,6 +529,13 @@ body{position:relative}
 .choice-option[aria-pressed="true"]{background:#eee8fa;border-color:#a996d2;color:#493477}
 .choice-option:disabled{opacity:.4;cursor:not-allowed}
 .choice-empty{color:var(--muted);font-size:12px;padding:5px}
+.featured-fields{display:grid;gap:10px;margin:10px 0}
+.featured-row,.social-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;width:100%}
+.featured-row input,.social-row input,.choice-picker select{min-width:0;width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;background:#fff}
+.featured-row button,.social-remove{border:1px solid #ead7d7;background:#fff7f7;color:#9b3d3d;border-radius:10px;padding:8px 11px;font:inherit;cursor:pointer}
+.social-row{grid-template-columns:120px minmax(0,1fr) auto;background:#faf8fd;border:1px solid var(--line);border-radius:12px;padding:8px}
+.social-row strong{font-size:13px}
+@media(max-width:520px){.featured-row,.social-row{grid-template-columns:1fr}.social-row strong{padding:3px 2px}}
 
 </style>
 </head>
@@ -643,7 +650,6 @@ body{position:relative}
           <div class="field full">
             <label for="bio"><span>نبذة تعريفية عامة</span><span class="muted" id="bio-counter">0 / 700</span></label>
             <textarea id="bio" maxlength="700" placeholder="اكتب نبذة مختصرة عنك، خبرتك، وما يميز حضورك..."></textarea>
-            <span class="hint">حتى 700 حرف.</span>
           </div>
           <div class="field full">
             <label>الاهتمامات <span class="muted" id="interests-count">0 / 7</span></label>
@@ -667,27 +673,33 @@ body{position:relative}
       </section>
 
       <section class="tab-panel" data-panel="links">
-        <div class="section-head"><h2>الروابط والمواقع</h2><span class="muted">لا تضف إلا روابط تثق بها</span></div>
+        <div class="section-head"><h2>الروابط والمواقع</h2></div>
         <div class="grid">
-          <div class="field full"><label for="website">الموقع الإلكتروني</label><input id="website" type="url" maxlength="300" placeholder="https://example.com"></div>
-          <div class="field">
-            <label for="social_links">روابط التواصل الاجتماعي بصيغة JSON</label>
-            <div class="helper-row">
-              <button type="button" class="btn sm" data-add-social="linkedin">+ LinkedIn</button>
-              <button type="button" class="btn sm" data-add-social="x">+ X</button>
-              <button type="button" class="btn sm" data-add-social="instagram">+ Instagram</button>
-              <button type="button" class="btn sm" data-add-social="github">+ GitHub</button>
-            </div>
-            <textarea id="social_links" class="code-area" spellcheck="false">{}</textarea>
-            <span class="hint">مثال: {"instagram":"https://...","linkedin":"https://..."}</span>
+          <div class="field full">
+            <label for="website">الموقع الإلكتروني</label>
+            <input id="website" type="url" maxlength="300" placeholder="https://example.com">
           </div>
-          <div class="field">
-            <label for="featured_links">روابط مميزة بصيغة JSON</label>
-            <div class="helper-row">
-              <button type="button" class="btn sm" id="add-featured-btn">+ إضافة رابط مميز</button>
+          <div class="field full">
+            <label>روابط التواصل الاجتماعي</label>
+            <div class="choice-picker" id="social-picker">
+              <select id="social-platform-select" aria-label="اختر منصة لإضافة رابط">
+                <option value="">+ إضافة منصة</option>
+                <option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option>
+                <option value="x">X</option><option value="instagram">Instagram</option>
+                <option value="youtube">YouTube</option><option value="telegram">Telegram</option>
+                <option value="whatsapp">WhatsApp</option><option value="github">GitHub</option>
+                <option value="yahoo">Yahoo</option><option value="email">البريد الإلكتروني</option>
+                <option value="snapchat">Snapchat</option>
+              </select>
+              <div id="social-fields" class="choice-options"></div>
             </div>
-            <textarea id="featured_links" class="code-area" spellcheck="false">[]</textarea>
-            <span class="hint">قائمة JSON من الروابط التي تريد إبرازها (مثال: [{"title":"موقعي","url":"https://..."}]).</span>
+            <textarea id="social_links" hidden aria-hidden="true">{}</textarea>
+          </div>
+          <div class="field full">
+            <label>روابط مميزة</label>
+            <div id="featured-fields" class="featured-fields"></div>
+            <button type="button" class="btn sm" id="add-featured-btn">+ إضافة رابط مميز</button>
+            <textarea id="featured_links" hidden aria-hidden="true">[]</textarea>
           </div>
         </div>
       </section>
@@ -1091,6 +1103,9 @@ function renderChoice(kind){
 }
 function syncChoice(kind){renderChoice(kind);}
 function initChoicePickers(){
+  try{socialValues=p.social_links&&typeof p.social_links==="object"?{...p.social_links}:{};}catch{socialValues={};}
+  try{featuredValues=Array.isArray(p.featured_links)?p.featured_links.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")})):[];}catch{featuredValues=[];}
+  renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
   for(const kind of ["interests","languages"]){
     $(kind+"-search")?.addEventListener("input",()=>renderChoice(kind));
     $(kind+"-search")?.addEventListener("keydown",event=>{
@@ -1098,7 +1113,76 @@ function initChoicePickers(){
     });
   }
 }
+
 initChoicePickers();
+
+// Visual social-link and featured-link builders; JSON remains internal for the API.
+const SOCIAL_PLATFORMS=[
+  ["facebook","Facebook"],["linkedin","LinkedIn"],["x","X"],["instagram","Instagram"],
+  ["youtube","YouTube"],["telegram","Telegram"],["whatsapp","WhatsApp"],["github","GitHub"],
+  ["yahoo","Yahoo"],["email","البريد الإلكتروني"],["snapchat","Snapchat"]
+];
+let socialValues={};
+let featuredValues=[];
+function socialInputValue(key,value){
+  return key==="email"&&String(value).startsWith("mailto:")?String(value).slice(7):String(value||"");
+}
+function renderSocialFields(){
+  const host=$("social-fields"),select=$("social-platform-select");
+  if(!host||!select)return;
+  host.innerHTML="";
+  SOCIAL_PLATFORMS.filter(([key])=>Object.prototype.hasOwnProperty.call(socialValues,key)).forEach(([key,label])=>{
+    const row=document.createElement("div");row.className="social-row";
+    const name=document.createElement("strong");name.textContent=label;
+    const input=document.createElement("input");input.type=key==="email"?"email":"url";
+    input.dir="ltr";input.placeholder=key==="email"?"name@example.com":"https://";
+    input.value=socialInputValue(key,socialValues[key]);
+    input.addEventListener("input",()=>{
+      socialValues[key]=key==="email"?(input.value.trim()? "mailto:"+input.value.trim():""):input.value.trim();
+      syncSocialHidden();
+    });
+    const remove=document.createElement("button");remove.type="button";remove.className="social-remove";remove.textContent="إزالة";
+    remove.addEventListener("click",()=>{delete socialValues[key];renderSocialFields();syncSocialHidden();});
+    row.append(name,input,remove);host.appendChild(row);
+  });
+  const available=SOCIAL_PLATFORMS.filter(([key])=>!Object.prototype.hasOwnProperty.call(socialValues,key));
+  select.innerHTML="";
+  const first=document.createElement("option");first.value="";first.textContent=available.length?"+ إضافة منصة":"تمت إضافة كل المنصات";select.appendChild(first);
+  available.forEach(([key,label])=>{const option=document.createElement("option");option.value=key;option.textContent=label;select.appendChild(option);});
+}
+function syncSocialHidden(){$("social_links").value=JSON.stringify(socialValues);}
+$("social-platform-select")?.addEventListener("change",event=>{
+  const key=event.target.value;if(!key)return;
+  socialValues[key]="";renderSocialFields();syncSocialHidden();
+});
+function renderFeaturedFields(){
+  const host=$("featured-fields");if(!host)return;host.innerHTML="";
+  featuredValues.slice(0,3).forEach((item,index)=>{
+    const row=document.createElement("div");row.className="featured-row";
+    const title=document.createElement("input");title.type="text";title.maxLength=80;title.placeholder="اسم الرابط";title.value=item.title||"";
+    const url=document.createElement("input");url.type="url";url.dir="ltr";url.placeholder="https://";url.value=item.url||"";
+    const remove=document.createElement("button");remove.type="button";remove.textContent="إزالة";
+    title.addEventListener("input",()=>{featuredValues[index].title=title.value;syncFeaturedHidden();});
+    url.addEventListener("input",()=>{featuredValues[index].url=url.value;syncFeaturedHidden();});
+    remove.addEventListener("click",()=>{featuredValues.splice(index,1);renderFeaturedFields();syncFeaturedHidden();});
+    row.append(title,url,remove);host.appendChild(row);
+  });
+  $("add-featured-btn").hidden=featuredValues.length>=3;
+}
+function syncFeaturedHidden(){$("featured_links").value=JSON.stringify(featuredValues.filter(x=>x.title.trim()||x.url.trim()));}
+$("add-featured-btn")?.addEventListener("click",()=>{
+  if(featuredValues.length<3){featuredValues.push({title:"",url:""});renderFeaturedFields();syncFeaturedHidden();}
+});
+function initLinkBuilders(){
+  try{socialValues=JSON.parse(val("social_links")||"{}");}catch{socialValues={};}
+  if(!socialValues||Array.isArray(socialValues)||typeof socialValues!=="object")socialValues={};
+  try{featuredValues=JSON.parse(val("featured_links")||"[]");}catch{featuredValues=[];}
+  if(!Array.isArray(featuredValues))featuredValues=[];
+  featuredValues=featuredValues.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")}));
+  renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
+}
+initLinkBuilders();
+
 
 function effectiveHeadline(){
   return val("headline")==="other"?val("headline_custom"):val("headline");
@@ -1121,7 +1205,7 @@ function fill(){
   const p=pub||{};
   const fields={display_name:"display_name",headline:"headline",organization_name:"organization_name",
     location_label:"location_label",country_code:"country_code",city:"city",bio:"bio",interests:"interests",
-    languages:"languages",website:"website_url",social_links:"social_links",featured_links:"featured_links",
+    languages:"languages",website:"website_url",
     slug:"handle",visibility:"visibility"};
   for(const [id,key] of Object.entries(fields)){
     const el=$(id); if(!el||p[key]===undefined||p[key]===null)continue;
@@ -1264,10 +1348,10 @@ async function savePublicProfile(e){
     }
     for(const value of Object.values(social)){
       const url=typeof value==="string"?value:value?.url;
-      if(typeof url!=="string"||!/^https:\/\//i.test(url))throw new Error("كل روابط التواصل يجب أن تبدأ بـ https://.");
+      if(typeof url!=="string"||!( /^https:\/\//i.test(url) || /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(url)))throw new Error("تحقق من روابط التواصل والبريد الإلكتروني.");
     }
-    if(featured.some(x=>!x||typeof x!=="object"||typeof x.url!=="string"||!/^https:\/\//i.test(x.url))){
-      throw new Error("تحقق من روابط القائمة المميزة، ويجب أن تبدأ بـ https://.");
+    if(featured.length>3||featured.some(x=>!x||typeof x!=="object"||typeof x.title!=="string"||!x.title.trim()||typeof x.url!=="string"||!/^https:\/\//i.test(x.url))){
+      throw new Error("أكمل اسم ورابط كل رابط مميز، ويجب أن يبدأ الرابط بـ https://.");
     }
     const handle=val("slug")||generatedHandle();
     if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle)){
