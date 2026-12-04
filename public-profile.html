@@ -1233,6 +1233,7 @@ function fill(){
     el.value=Array.isArray(p[key])?p[key].join("، "):
       (typeof p[key]==="object"?JSON.stringify(p[key],null,2):String(p[key]));
   }
+  if(!$("slug").value)$("slug").value=generatedHandle();
   for(const kind of ["interests","languages"]){
     choiceState[kind]=Array.isArray(p[kind])?p[kind].filter(Boolean).slice(0,7):split(kind).slice(0,7);
     renderChoice(kind);
