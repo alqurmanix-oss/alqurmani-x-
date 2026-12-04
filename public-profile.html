@@ -988,6 +988,12 @@ function authHeaders(){
   };
 }
 
+function extractApiError(response,result,fallback){
+  const msg=result?.error||result?.message||result?.msg||result?.error_description||result?.details;
+  if(msg)return String(msg)+(response&&!response.ok?" (HTTP "+response.status+")":"");
+  return response&&!response.ok?(fallback+" (HTTP "+response.status+")"):fallback;
+}
+
 async function callApi(action,payload={}){
   const response=await fetch(PROFILE_API,{
     method:"POST",
@@ -997,7 +1003,11 @@ async function callApi(action,payload={}){
     credentials:"omit"
   });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر الاتصال بمحرك الملف العام.");
+  const isOk=response.ok&&(result.success===true||result.ok===true||(result.success===undefined&&result.profile!==undefined));
+  if(!isOk){
+    console.error("AQX Profile API error:",response.status,result);
+    throw new Error(extractApiError(response,result,"تعذر الاتصال بمحرك الملف العام."));
+  }
   return result;
 }
 
@@ -1018,7 +1028,10 @@ async function uploadImage(inputId,kind){
     credentials:"omit"
   });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.success!==true||!result.url)throw new Error(result.error||"تعذر رفع الصورة.");
+  if(!response.ok||(result.success!==true&&result.ok!==true&&!result.url)||!result.url){
+    console.error("AQX Upload API error:",response.status,result);
+    throw new Error(extractApiError(response,result,"تعذر رفع الصورة."));
+  }
   $(inputId).value="";
   return result.url;
 }
