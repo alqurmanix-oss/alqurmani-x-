@@ -1,148 +1,1053 @@
 <!doctype html>
 <html lang="ar" dir="rtl" class="aqx-session-pending">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5fb">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7f2">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
 <title>حضورك العام | AQX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#24223b;--muted:#77758d;--line:#e8e2ef;--purple:#7654b7;--blue:#559bd5;--bg:#f7f5fb}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#e9e1f7,transparent 38%),radial-gradient(ellipse at 0 30%,#e5f2fa,transparent 36%),var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
-.page{width:min(1080px,calc(100% - 24px));margin:22px auto 50px}.top,.brand,.actions,.barline,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(140deg,#8b65cb,#4e9ed4);display:grid;place-items:center;color:#fff;font-weight:900}.muted,.hint{color:var(--muted)}.muted{font-size:12px}.hint{font-size:12px;line-height:1.8}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#7655b7,#579bd2);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:wait}.btn[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
-.hero,.panel,.progress-card{background:#ffffffed;border:1px solid var(--line);border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 34px #43335b0b}.hero{background:linear-gradient(115deg,#fff,#f3effb 58%,#edf7fc)}.hero h1{margin:7px 0;font-size:clamp(24px,4vw,34px)}.hero p{line-height:1.8;color:var(--muted);margin:6px 0}.eyebrow{font-size:11px;color:var(--purple);font-weight:800;letter-spacing:.5px}
-.progress-track{height:10px;background:#eeeaf4;border-radius:99px;overflow:hidden;margin-top:9px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7655b7,#5a9bd8);border-radius:99px;transition:width .25s}.progress-num{font-size:19px;font-weight:900;color:var(--purple);font-variant-numeric:tabular-nums}
-.tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:5px 0 12px;scrollbar-width:thin;scrollbar-color:#cbb9e5 transparent}.tab{flex:0 0 auto;min-width:150px;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#fff;color:#625d74;border-radius:13px;padding:11px 16px;cursor:pointer;font-weight:700}.tab.active{background:#eee7f8;border-color:#cbb9e5;color:#583b91}.tab-panel{display:none}.tab-panel.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:7px;margin:9px 0}.field label{font-size:13px;font-weight:700;color:#55536b}.field input,.field textarea,.field select{width:100%;min-width:0;border:1px solid #ded8e9;background:#fff;color:var(--ink);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9878ca;box-shadow:0 0 0 3px #8a6bc51a}.field textarea{min-height:100px;resize:vertical}.full{grid-column:1/-1}.actions{justify-content:flex-start;margin-top:14px}.section-head h2{font-size:19px;margin:0}.status{display:none;padding:12px;border-radius:11px;margin-top:12px;line-height:1.7;font-size:13px}.status.show{display:block}.status.ok{background:#eaf7ef;color:#17663f}.status.err{background:#fff0ef;color:#9a3333}.status.info{background:#edf5fb;color:#315e83}
-.image-control{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:92px;min-height:92px;border-radius:14px;overflow:hidden;background:#f3eff9;border:1px dashed #cbb9e5}.image-control.round{border-radius:50%;width:112px;height:112px;min-width:112px;min-height:112px}.image-control.wide{display:flex;width:100%;min-height:150px}.image-control img{display:block;width:100%;height:100%;max-height:180px;object-fit:cover}.image-control.round img{width:112px;height:112px;border-radius:50%}.image-control img[hidden]{display:none}.image-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}.image-action{position:absolute;inset:auto 7px 7px auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#7654b7;color:#fff;border:2px solid #fff;font-size:23px;line-height:1;font-weight:700;cursor:pointer;box-shadow:0 2px 9px #24133b35}.image-action .edit-icon{display:none;font-size:17px}.image-control.has-image .image-action .add-icon{display:none}.image-control.has-image .image-action .edit-icon{display:block}.image-placeholder{font-size:12px;color:#76678e;padding:16px;text-align:center}.check{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:13px;color:#55536b}.check input{width:18px;height:18px;accent-color:var(--purple)}.readonly{background:#f5f2f9!important;color:#6e6680!important}.note{border:1px solid #e5dfed;background:#faf8fd;border-radius:13px;padding:13px;line-height:1.8;margin:10px 0}
-.modal{position:fixed;inset:0;background:#1713299c;display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}.modal.show{display:flex}.modal-card{max-width:430px;width:100%;background:#fff;border-radius:23px;padding:26px;text-align:center;box-shadow:0 24px 80px #0003}.coin{font-size:29px;font-weight:900;color:#916a2d;margin:12px 0}.modal-card p{color:var(--muted);line-height:1.8}
-footer{text-align:center;color:#9290a2;font-size:11px;padding:20px}html.aqx-session-pending .page{display:none}[hidden]{display:none!important}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.page{width:calc(100% - 16px)}.hero,.panel,.progress-card{padding:14px}.top{align-items:flex-start}.field.full{grid-column:auto}}
+:root{
+  color-scheme:light;
+  --bg-ivory:#fcfaf6;
+  --bg-pearl:#f6f2fa;
+  --surface:#ffffff;
+  --surface-glass:rgba(255,255,255,.88);
+  --surface-soft:#faf8fc;
+  --ink:#1e1b2e;
+  --ink-soft:#4a4563;
+  --muted:#78738e;
+  --line:#e8e1f0;
+  --line-gold:rgba(194,151,72,.28);
+  --royal:#6742b3;
+  --royal-deep:#492b88;
+  --royal-soft:#f1ebfb;
+  --sapphire:#4588c9;
+  --gold:#b98a3b;
+  --gold-light:#f5ebd6;
+  --gold-grad:linear-gradient(125deg,#c99b49,#e3c37f,#a8792c);
+  --royal-grad:linear-gradient(125deg,#6641b3 0%,#5368c8 55%,#438cc9 100%);
+  --shadow-sm:0 6px 20px rgba(42,30,74,.05);
+  --shadow-md:0 16px 44px rgba(42,30,74,.08);
+  --shadow-lg:0 26px 70px rgba(42,30,74,.11);
+  --radius-xl:26px;
+  --radius-lg:20px;
+  --radius-md:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Cairo',Tahoma,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse 75% 50% at 92% -4%, rgba(216,184,118,.18), transparent 55%),
+    radial-gradient(ellipse 65% 55% at 4% 12%, rgba(124,86,194,.13), transparent 52%),
+    radial-gradient(ellipse 60% 45% at 80% 88%, rgba(69,136,201,.11), transparent 55%),
+    linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-pearl) 100%);
+  -webkit-font-smoothing:antialiased;
+}
+html.aqx-session-pending .page{display:none}
+[hidden]{display:none!important}
+
+/* Ambient session loader while verifying AQX session */
+.session-loader{
+  display:none;
+  position:fixed;
+  inset:0;
+  place-items:center;
+  background:linear-gradient(180deg,#fcfaf6,#f5f0fa);
+  z-index:1000;
+  text-align:center;
+  padding:24px;
+}
+html.aqx-session-pending .session-loader{display:grid}
+.loader-orb{
+  width:62px;height:62px;border-radius:20px;
+  background:var(--royal-grad);
+  display:grid;place-items:center;
+  color:#fff;font-weight:900;font-size:20px;letter-spacing:.5px;
+  margin:0 auto 14px;
+  box-shadow:0 14px 34px rgba(103,66,179,.28);
+  animation:pulseOrb 1.6s ease-in-out infinite;
+}
+@keyframes pulseOrb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.page{
+  width:min(1180px, calc(100% - 28px));
+  margin:22px auto 60px;
+  animation:fadeUp .45s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Top Bar */
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  padding:12px 18px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow-sm);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:46px;height:46px;border-radius:15px;
+  background:var(--royal-grad);
+  display:grid;place-items:center;
+  color:#fff;font-weight:900;font-size:16px;letter-spacing:.6px;
+  box-shadow:0 10px 22px rgba(103,66,179,.25), inset 0 1px 1px rgba(255,255,255,.35);
+}
+.brand b{font-size:15px;font-weight:800;color:var(--ink)}
+.muted,.hint{color:var(--muted)}
+.muted{font-size:12.5px}
+.hint{font-size:12.5px;line-height:1.75}
+
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  padding:10px 16px;
+  border-radius:13px;
+  text-decoration:none;
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.btn:hover:not(:disabled){
+  transform:translateY(-1px);
+  border-color:#d2c5e6;
+  box-shadow:0 8px 20px rgba(58,41,94,.08);
+}
+.btn.primary{
+  background:var(--royal-grad);
+  border:0;
+  color:#fff;
+  padding:12px 24px;
+  box-shadow:0 12px 26px rgba(103,66,179,.28);
+}
+.btn.primary:hover:not(:disabled){
+  box-shadow:0 16px 32px rgba(103,66,179,.36);
+}
+.btn.gold-outline{
+  border-color:var(--line-gold);
+  background:linear-gradient(180deg,#fff,#fdf8ed);
+  color:#7e5a1d;
+}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
+
+/* Luxury Hero */
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(212,175,103,.16), transparent 42%),
+    radial-gradient(circle at 88% 85%, rgba(103,66,179,.10), transparent 45%),
+    linear-gradient(120deg, #ffffff 0%, #fbf9fe 52%, #f4f8fd 100%);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  padding:28px 28px 24px;
+  margin:16px 0;
+  box-shadow:var(--shadow-md);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:linear-gradient(90deg, transparent, #c99b49, #7c56c2, #4588c9, transparent);
+  opacity:.75;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.35fr .9fr;
+  gap:22px;
+  align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 12px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#f8f3e6,#f2ecfc);
+  border:1px solid var(--line-gold);
+  font-size:11.5px;
+  color:var(--royal-deep);
+  font-weight:800;
+  letter-spacing:.6px;
+}
+.eyebrow-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 3px rgba(185,138,59,.2);
+}
+.hero h1{
+  margin:12px 0 8px;
+  font-size:clamp(24px,3.6vw,35px);
+  font-weight:900;
+  line-height:1.3;
+  background:linear-gradient(125deg,#1e1b2e 10%,#5c3aa6 65%,#3473b0 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.hero p{
+  line-height:1.85;
+  color:var(--ink-soft);
+  margin:0;
+  font-size:14.5px;
+}
+
+/* Progress Card inside Hero */
+.progress-card{
+  background:rgba(255,255,255,.92);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:18px 20px;
+  box-shadow:var(--shadow-sm);
+}
+.barline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barline b{font-size:14.5px;font-weight:800}
+.progress-num{
+  font-size:24px;
+  font-weight:900;
+  background:var(--royal-grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+.progress-track{
+  height:11px;
+  background:#eee9f6;
+  border-radius:999px;
+  overflow:hidden;
+  margin:10px 0 8px;
+  box-shadow:inset 0 1px 3px rgba(30,27,46,.06);
+}
+.progress-fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#b98a3b 0%,#7852c4 52%,#4588c9 100%);
+  border-radius:999px;
+  transition:width .35s cubic-bezier(.22,1,.36,1);
+}
+
+/* Main Workspace Layout: Form + Live Luxury Preview */
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(300px,.9fr);
+  gap:18px;
+  align-items:start;
+}
+
+.panel{
+  background:var(--surface-glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  padding:22px;
+  box-shadow:var(--shadow-md);
+}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:8px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 2px 14px;
+  margin-bottom:14px;
+  border-bottom:1px solid var(--line);
+  scrollbar-width:thin;
+  scrollbar-color:#cbb9e5 transparent;
+}
+.tab{
+  flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  white-space:nowrap;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink-soft);
+  border-radius:14px;
+  padding:10px 16px;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:700;
+  transition:all .18s ease;
+}
+.tab:hover{border-color:#cbb9e5;color:var(--royal-deep)}
+.tab.active{
+  background:linear-gradient(135deg,#f4eefb,#eef4fc);
+  border-color:#b89fe0;
+  color:var(--royal-deep);
+  box-shadow:0 6px 16px rgba(103,66,179,.11);
+}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeUp .25s ease}
+
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.section-head h2{font-size:19px;font-weight:800;margin:0;color:var(--ink)}
+
+/* Form Fields */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px;margin:4px 0}
+.field label{font-size:13px;font-weight:700;color:var(--ink-soft);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field input,.field textarea,.field select{
+  width:100%;
+  min-width:0;
+  border:1px solid #dfd7ec;
+  background:#fff;
+  color:var(--ink);
+  border-radius:13px;
+  padding:12px 14px;
+  font:inherit;
+  font-size:14px;
+  outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:#8a6bc5;
+  box-shadow:0 0 0 4px rgba(122,90,194,.12);
+}
+.field textarea{min-height:106px;resize:vertical;line-height:1.7}
+.field textarea.code-area{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left}
+.full{grid-column:1/-1}
+.readonly{background:#f5f2fa!important;color:#6b6482!important;cursor:not-allowed}
+
+/* Image Controls */
+.image-control{
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:104px;min-height:104px;
+  border-radius:18px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#f6f2fb,#eef4fb);
+  border:1.5px dashed #c4b1e3;
+  transition:border-color .2s ease;
+}
+.image-control:hover{border-color:var(--royal)}
+.image-control.round{border-radius:50%;width:124px;height:124px;min-width:124px;min-height:124px}
+.image-control.wide{display:flex;width:100%;min-height:175px}
+.image-control img{display:block;width:100%;height:100%;max-height:210px;object-fit:cover}
+.image-control.round img{width:124px;height:124px;border-radius:50%}
+.image-control img[hidden]{display:none}
+.image-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}
+.image-action{
+  position:absolute;inset:auto 8px 8px auto;
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--royal-grad);
+  color:#fff;
+  border:2.5px solid #fff;
+  font-size:21px;line-height:1;font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(36,19,59,.28);
+  transition:transform .16s ease;
+}
+.image-action:hover{transform:scale(1.08)}
+.image-action .edit-icon{display:none;font-size:16px}
+.image-control.has-image .image-action .add-icon{display:none}
+.image-control.has-image .image-action .edit-icon{display:block}
+.image-placeholder{font-size:12.5px;color:#73658f;padding:18px;text-align:center;font-weight:600}
+
+/* Checkboxes & Notes */
+.check{
+  display:flex;align-items:center;gap:10px;
+  margin:10px 0;padding:11px 14px;
+  border-radius:13px;
+  background:#faf8fd;
+  border:1px solid var(--line);
+  font-size:13.5px;font-weight:600;color:var(--ink-soft);
+  cursor:pointer;
+}
+.check input{width:18px;height:18px;accent-color:var(--royal);cursor:pointer}
+.note{
+  border:1px solid var(--line-gold);
+  background:linear-gradient(135deg,#fdfaf3,#faf8fe);
+  border-radius:14px;
+  padding:14px 16px;
+  line-height:1.85;
+  margin:12px 0;
+}
+
+/* Quick link builder helpers */
+.helper-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
+/* Actions & Status */
+.actions{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+}
+.status{
+  display:none;
+  padding:14px 16px;
+  border-radius:14px;
+  margin-top:14px;
+  line-height:1.8;
+  font-size:13.5px;
+  font-weight:600;
+  border:1px solid transparent;
+}
+.status.show{display:block;animation:fadeUp .22s ease}
+.status.ok{background:#ebf9f1;border-color:#bde6cd;color:#145c38}
+.status.err{background:#fff1f0;border-color:#f4c5c2;color:#932b2b}
+.status.info{background:#edf5fc;border-color:#c4ddf4;color:#265680}
+.status a{color:inherit;font-weight:800;text-decoration:underline;margin-inline:6px}
+
+/* Live Luxury Preview Card */
+.preview-sticky{position:sticky;top:18px}
+.preview-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.preview-banner{
+  position:relative;
+  height:126px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(217,183,115,.45), transparent 55%),
+    linear-gradient(130deg,#ede4fa 0%,#e5effb 55%,#f7eedc 100%);
+  overflow:hidden;
+}
+.preview-banner img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.preview-vis-badge{
+  position:absolute;top:12px;left:12px;
+  padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  font-size:11.5px;font-weight:800;color:var(--royal-deep);
+}
+.preview-body{padding:0 20px 22px;margin-top:-44px;position:relative}
+.preview-avatar-wrap{
+  width:88px;height:88px;border-radius:50%;
+  background:linear-gradient(135deg,#fff,#f3ecfc);
+  border:4px solid #fff;
+  box-shadow:0 10px 24px rgba(42,30,74,.16);
+  overflow:hidden;
+  display:grid;place-items:center;
+  font-size:28px;font-weight:900;color:var(--royal);
+}
+.preview-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.preview-name{margin:12px 0 2px;font-size:19px;font-weight:900;color:var(--ink)}
+.preview-headline{font-size:13.5px;font-weight:700;color:var(--royal);margin-bottom:6px}
+.preview-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.preview-bio{
+  font-size:13px;line-height:1.75;color:var(--ink-soft);
+  background:#faf8fd;border:1px solid var(--line);
+  border-radius:14px;padding:12px;margin:10px 0;
+  word-break:break-word;
+}
+.preview-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.preview-tag{
+  font-size:11.5px;font-weight:700;
+  padding:4px 10px;border-radius:999px;
+  background:var(--royal-soft);color:var(--royal-deep);
+}
+.preview-slug-box{
+  margin-top:14px;padding:10px 12px;
+  border-radius:13px;
+  background:linear-gradient(135deg,#fcfaf4,#f7f4fc);
+  border:1px solid var(--line-gold);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.preview-slug-text{
+  font-size:12px;color:var(--ink-soft);direction:ltr;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Reward Modal */
+.modal{
+  position:fixed;inset:0;
+  background:rgba(28,22,48,.48);
+  backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+  padding:18px;z-index:9999;
+}
+.modal.show{display:flex;animation:fadeUp .24s ease}
+.modal-card{
+  max-width:440px;width:100%;
+  background:linear-gradient(180deg,#fff,#fdfaf4);
+  border:1px solid var(--line-gold);
+  border-radius:26px;
+  padding:30px 26px;
+  text-align:center;
+  box-shadow:0 28px 85px rgba(24,16,44,.25);
+}
+.coin{
+  font-size:28px;font-weight:900;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin:12px 0;
+}
+.modal-card p{color:var(--muted);line-height:1.8}
+
+footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
+
+@media(max-width:960px){
+  .hero-grid,.workspace{grid-template-columns:1fr}
+  .preview-sticky{position:static}
+}
+@media(max-width:680px){
+  .grid{grid-template-columns:1fr}
+  .page{width:calc(100% - 16px);margin-top:14px}
+  .hero,.panel{padding:16px}
+  .field.full{grid-column:auto}
+}
 </style>
 </head>
 <body>
+<div class="session-loader" aria-live="polite">
+  <div>
+    <div class="loader-orb">AQX</div>
+    <b>جاري التحقق من جلسة AQX وتجهيز ملفك العام...</b>
+  </div>
+</div>
+
 <main class="page">
-<header class="top"><div class="brand"><div class="logo">AQX</div><div><b>الحساب الموحد AQX</b><div class="muted">مساحتك للتعريف بنفسك</div></div></div><a class="btn" href="dashboard-aqx.html">العودة للوحة التحكم</a></header>
-<section class="hero"><div class="eyebrow">AQX PUBLIC PROFILE</div><h1>🌐 اصنع حضورك… ودع العالم يتعرّف إليك</h1><p>قدّم أفضل ما لديك، وشارك اهتماماتك وإنجازاتك وروابطك المهمة. اختر التفاصيل التي تعبّر عنك، وابنِ حضورًا يفتح لك آفاقًا جديدة للتواصل والفرص.</p></section>
-<section class="progress-card"><div class="barline"><b>اكتمال الملف العام</b><span class="progress-num" id="public-percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="public-bar"></div></div><div class="hint" id="public-hint">استكمل الحقول الأساسية لإكمال ملفك العام.</div></section>
-<form id="public-form" class="panel">
-<nav class="tabs" aria-label="أقسام إعداد الحضور العام">
-<button type="button" class="tab active" data-tab="identity">الهوية العامة</button>
-<button type="button" class="tab" data-tab="appearance">الصورة والغلاف</button>
-<button type="button" class="tab" data-tab="about">النبذة والاهتمامات</button>
-<button type="button" class="tab" data-tab="links">الروابط والمواقع</button>
-<button type="button" class="tab" data-tab="privacy">الخصوصية والتفاعل</button>
-</nav>
-<section class="tab-panel active" data-panel="identity">
-<div class="section-head"><h2>الهوية العامة</h2><span class="muted">المعلومات التي تختار إظهارها للزوار</span></div>
-<div class="grid">
-<div class="field"><label for="display_name">الاسم المعروض في ملفك العام</label><input id="display_name" maxlength="80" autocomplete="nickname"></div>
-<div class="field"><label for="headline">المسمى المهني أو الصفة التعريفية</label><select id="headline"><option value="">اختر المسمى أو الصفة</option><optgroup label="العمل والإدارة"><option>رائد أعمال</option><option>مؤسس شركة</option><option>شريك مؤسس</option><option>مدير تنفيذي</option><option>مدير عام</option><option>مدير مشروع</option><option>مدير عمليات</option><option>مدير تسويق</option><option>مدير موارد بشرية</option><option>مدير مالي</option><option>مدير مبيعات</option><option>رئيس قسم</option><option>استشاري أعمال</option><option>موظف إداري</option></optgroup><optgroup label="التقنية والهندسة"><option>مهندس برمجيات</option><option>مطور مواقع وتطبيقات</option><option>مطور واجهات أمامية</option><option>مطور واجهات خلفية</option><option>مهندس ذكاء اصطناعي</option><option>عالم بيانات</option><option>محلل بيانات</option><option>مهندس شبكات</option><option>مهندس أمن سيبراني</option><option>مهندس نظم</option><option>مهندس كهرباء</option><option>مهندس مدني</option><option>مهندس معماري</option><option>مهندس ميكانيكا</option><option>فني تقني</option><option>باحث تقني</option></optgroup><optgroup label="التعليم والبحث"><option>طالب</option><option>باحث أكاديمي</option><option>باحث علمي</option><option>أستاذ جامعي</option><option>معيد جامعي</option><option>معلم</option><option>مدرب</option><option>مدرس خصوصي</option><option>أخصائي تعليم</option></optgroup><optgroup label="الطب والصحة"><option>طبيب</option><option>طبيب أسنان</option><option>صيدلي</option><option>ممرض</option><option>أخصائي علاج طبيعي</option><option>أخصائي تغذية</option><option>أخصائي نفسي</option><option>ممارس رعاية صحية</option><option>فني مختبرات</option></optgroup><optgroup label="المال والقانون"><option>محاسب</option><option>مراجع حسابات</option><option>محلل مالي</option><option>خبير استثمار</option><option>مصرفي</option><option>محامٍ</option><option>مستشار قانوني</option><option>باحث قانوني</option></optgroup><optgroup label="الإبداع والإعلام"><option>مصمم جرافيك</option><option>مصمم UI/UX</option><option>مصمم منتجات</option><option>كاتب محتوى</option><option>محرر</option><option>صحفي</option><option>إعلامي</option><option>صانع محتوى</option><option>مصور</option><option>منتج مرئي</option><option>مخرج</option><option>فنان</option><option>مترجم</option></optgroup><optgroup label="التجارة والخدمات"><option>مسؤول مبيعات</option><option>مسؤول خدمة عملاء</option><option>مسؤول علاقات عامة</option><option>مسؤول تسويق رقمي</option><option>مسؤول تجارة إلكترونية</option><option>تاجر</option><option>صاحب متجر</option><option>حرفي</option><option>فني صيانة</option><option>عامل مهني</option><option>مستشار</option><option>مستقل</option></optgroup><optgroup label="القطاع العام والمجتمع"><option>موظف حكومي</option><option>دبلوماسي</option><option>موظف قطاع عام</option><option>موظف قطاع خاص</option><option>ناشط مجتمعي</option><option>متطوع</option><option>متقاعد</option><option>باحث عن عمل</option></optgroup><option value="other">مسمى آخر</option></select><input id="headline_custom" maxlength="160" placeholder="اكتب المسمى أو الصفة" hidden></div>
-<div class="field"><label for="organization_name">جهة العمل أو المؤسسة</label><input id="organization_name" maxlength="120"></div>
-<div class="field"><label for="location_label">الموقع الجغرافي المختصر</label><input id="location_label" maxlength="120" placeholder="مثال: الشرق الأوسط"></div>
-<div class="field"><label for="country_code">الدولة</label><select id="country_code" autocomplete="country"><option value="">اختر الدولة</option></select></div>
-<div class="field"><label for="city">المدينة</label><input id="city" maxlength="100"></div>
-<div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب من الملف الشخصي"></div>
-<div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب من الملف الشخصي"></div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">AQX</div>
+      <div>
+        <b>الحساب الموحد AQX</b>
+        <div class="muted">مساحتك الفاخرة للتعريف بنفسك أمام العالم</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn gold-outline" id="open-preview-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>معاينة الصفحة العامة ↗</a>
+      <a class="btn" href="dashboard-aqx.html">العودة للوحة التحكم</a>
+    </div>
+  </header>
 
-</div>
-</section>
-<section class="tab-panel" data-panel="appearance">
-<div class="section-head"><h2>الصورة والغلاف</h2><span class="muted">صور الملف العام فقط</span></div>
-<div class="grid">
-<div class="field"><label>الصورة العامة</label><div class="image-control round" id="avatar-control"><img id="avatar-preview" alt="معاينة الصورة العامة" hidden><span class="image-placeholder" id="avatar-placeholder">الصورة العامة</span><input class="image-file" id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp"><label class="image-action" for="avatar-file" aria-label="إضافة أو تغيير الصورة العامة"><span class="add-icon">+</span><span class="edit-icon">✎</span></label></div><span class="hint">JPG أو PNG أو WebP حتى 3MB.</span></div>
-<div class="field full"><label>غلاف الملف العام</label><div class="image-control wide" id="cover-control"><img id="cover-preview" alt="معاينة غلاف الملف العام" hidden><span class="image-placeholder" id="cover-placeholder">إضافة غلاف الملف العام</span><input class="image-file" id="cover-file" type="file" accept="image/jpeg,image/png,image/webp"><label class="image-action" for="cover-file" aria-label="إضافة أو تغيير غلاف الملف العام"><span class="add-icon">+</span><span class="edit-icon">✎</span></label></div><span class="hint">الغلاف اختياري، ويظهر في معاينة الملف العام عند دعمه من صفحة العرض.</span></div>
-</div>
-</section>
-<section class="tab-panel" data-panel="about">
-<div class="section-head"><h2>النبذة والاهتمامات</h2><span class="muted">اكتب ما تريد مشاركته فقط</span></div>
-<div class="grid">
-<div class="field full"><label for="bio">نبذة تعريفية عامة</label><textarea id="bio" maxlength="700" placeholder="اكتب نبذة مختصرة عنك..."></textarea><span class="hint">حتى 700 حرف.</span></div>
-<div class="field"><label for="interests">الاهتمامات — افصل بفاصلة</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
-<div class="field"><label for="languages">اللغات — افصل بفاصلة</label><textarea id="languages" placeholder="العربية، الإنجليزية"></textarea></div>
-</div>
-</section>
-<section class="tab-panel" data-panel="links">
-<div class="section-head"><h2>الروابط والمواقع</h2><span class="muted">لا تضف إلا روابط تثق بها</span></div>
-<div class="grid">
-<div class="field full"><label for="website">الموقع الإلكتروني</label><input id="website" type="url" maxlength="300" placeholder="https://"></div>
-<div class="field"><label for="social_links">روابط التواصل الاجتماعي بصيغة JSON</label><textarea id="social_links" spellcheck="false">{}</textarea><span class="hint">مثال: {"instagram":"https://...","linkedin":"https://..."}</span></div>
-<div class="field"><label for="featured_links">روابط مميزة بصيغة JSON</label><textarea id="featured_links" spellcheck="false">[]</textarea><span class="hint">قائمة JSON من الروابط التي تريد إبرازها.</span></div>
-</div>
-</section>
-<section class="tab-panel" data-panel="privacy">
-<div class="section-head"><h2>الخصوصية والتفاعل</h2><span class="muted">تحكم في إتاحة الملف والتواصل</span></div>
-<div class="field"><label for="slug">رابط ملفك العام</label><input id="slug" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" placeholder="my-public-profile"><span class="hint">أحرف إنجليزية صغيرة وأرقام ونقطة وشرطة، من 3 إلى 30 رمزًا.</span></div>
-<div class="field"><label for="visibility">من يمكنه مشاهدة الملف؟</label><select id="visibility"><option value="private">خاص — أنا فقط</option><option value="unlisted">غير مدرج — بالرابط فقط</option><option value="public">عام — متاح للجميع</option></select></div>
-<label class="check"><input id="allow_followers" type="checkbox"> السماح بالمتابعة</label>
-<label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
-<div class="note hint">اختيار «خاص» يمنع إتاحة الملف للزوار. اختيار «غير مدرج» يتيح الوصول بالرابط فقط. اختيار «عام» يجعل الملف قابلًا للاكتشاف وفق آليات العرض المعتمدة في AQX.</div>
-</section>
-<div class="actions"><button class="btn primary" type="submit" id="save" disabled>حفظ الملف العام</button><span class="hint" id="updated"></span></div>
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>AQX PUBLIC PROFILE</div>
+        <h1>اصنع حضورك… ودع العالم يتعرّف إليك</h1>
+        <p>قدّم أفضل ما لديك، وشارك اهتماماتك وإنجازاتك وروابطك المهمة في واجهة تعكس قيمتك وهويتك، وتفتح لك آفاقًا جديدة للتواصل والفرص.</p>
+      </div>
+      <div class="progress-card">
+        <div class="barline">
+          <b>اكتمال الملف العام</b>
+          <span class="progress-num" id="public-percent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="public-bar"></div></div>
+        <div class="hint" id="public-hint">استكمل الحقول الأساسية لإكمال ملفك العام.</div>
+      </div>
+    </div>
+  </section>
 
-</form>
-<div id="status" class="status" role="status" aria-live="polite"></div>
-<footer>حضورك، هويتك، واختياراتك — أنت من يحدد ما يراه الآخرون.</footer>
+  <div class="workspace">
+    <form id="public-form" class="panel">
+      <nav class="tabs" aria-label="أقسام إعداد الحضور العام">
+        <button type="button" class="tab active" data-tab="identity">الهوية العامة</button>
+        <button type="button" class="tab" data-tab="appearance">الصورة والغلاف</button>
+        <button type="button" class="tab" data-tab="about">النبذة والاهتمامات</button>
+        <button type="button" class="tab" data-tab="links">الروابط والمواقع</button>
+        <button type="button" class="tab" data-tab="privacy">الخصوصية والتفاعل</button>
+      </nav>
+
+      <section class="tab-panel active" data-panel="identity">
+        <div class="section-head"><h2>الهوية العامة</h2><span class="muted">المعلومات التي تختار إظهارها للزوار</span></div>
+        <div class="grid">
+          <div class="field"><label for="display_name">الاسم المعروض في ملفك العام</label><input id="display_name" maxlength="80" autocomplete="nickname" placeholder="مثال: أحمد القاسمي"></div>
+          <div class="field">
+            <label for="headline">المسمى المهني أو الصفة التعريفية</label>
+            <select id="headline">
+              <option value="">اختر المسمى أو الصفة</option>
+              <optgroup label="العمل والإدارة"><option>رائد أعمال</option><option>مؤسس شركة</option><option>شريك مؤسس</option><option>مدير تنفيذي</option><option>مدير عام</option><option>مدير مشروع</option><option>مدير عمليات</option><option>مدير تسويق</option><option>مدير موارد بشرية</option><option>مدير مالي</option><option>مدير مبيعات</option><option>رئيس قسم</option><option>استشاري أعمال</option><option>موظف إداري</option></optgroup>
+              <optgroup label="التقنية والهندسة"><option>مهندس برمجيات</option><option>مطور مواقع وتطبيقات</option><option>مطور واجهات أمامية</option><option>مطور واجهات خلفية</option><option>مهندس ذكاء اصطناعي</option><option>عالم بيانات</option><option>محلل بيانات</option><option>مهندس شبكات</option><option>مهندس أمن سيبراني</option><option>مهندس نظم</option><option>مهندس كهرباء</option><option>مهندس مدني</option><option>مهندس معماري</option><option>مهندس ميكانيكا</option><option>فني تقني</option><option>باحث تقني</option></optgroup>
+              <optgroup label="التعليم والبحث"><option>طالب</option><option>باحث أكاديمي</option><option>باحث علمي</option><option>أستاذ جامعي</option><option>معيد جامعي</option><option>معلم</option><option>مدرب</option><option>مدرس خصوصي</option><option>أخصائي تعليم</option></optgroup>
+              <optgroup label="الطب والصحة"><option>طبيب</option><option>طبيب أسنان</option><option>صيدلي</option><option>ممرض</option><option>أخصائي علاج طبيعي</option><option>أخصائي تغذية</option><option>أخصائي نفسي</option><option>ممارس رعاية صحية</option><option>فني مختبرات</option></optgroup>
+              <optgroup label="المال والقانون"><option>محاسب</option><option>مراجع حسابات</option><option>محلل مالي</option><option>خبير استثمار</option><option>مصرفي</option><option>محامٍ</option><option>مستشار قانوني</option><option>باحث قانوني</option></optgroup>
+              <optgroup label="الإبداع والإعلام"><option>مصمم جرافيك</option><option>مصمم UI/UX</option><option>مصمم منتجات</option><option>كاتب محتوى</option><option>محرر</option><option>صحفي</option><option>إعلامي</option><option>صانع محتوى</option><option>مصور</option><option>منتج مرئي</option><option>مخرج</option><option>فنان</option><option>مترجم</option></optgroup>
+              <optgroup label="التجارة والخدمات"><option>مسؤول مبيعات</option><option>مسؤول خدمة عملاء</option><option>مسؤول علاقات عامة</option><option>مسؤول تسويق رقمي</option><option>مسؤول تجارة إلكترونية</option><option>تاجر</option><option>صاحب متجر</option><option>حرفي</option><option>فني صيانة</option><option>عامل مهني</option><option>مستشار</option><option>مستقل</option></optgroup>
+              <optgroup label="القطاع العام والمجتمع"><option>موظف حكومي</option><option>دبلوماسي</option><option>موظف قطاع عام</option><option>موظف قطاع خاص</option><option>ناشط مجتمعي</option><option>متطوع</option><option>متقاعد</option><option>باحث عن عمل</option></optgroup>
+              <option value="other">مسمى آخر</option>
+            </select>
+            <input id="headline_custom" maxlength="160" placeholder="اكتب المسمى أو الصفة" hidden>
+          </div>
+          <div class="field"><label for="organization_name">جهة العمل أو المؤسسة</label><input id="organization_name" maxlength="120" placeholder="اسم الشركة أو المؤسسة"></div>
+          <div class="field"><label for="location_label">الموقع الجغرافي المختصر</label><input id="location_label" maxlength="120" placeholder="مثال: الشرق الأوسط"></div>
+          <div class="field"><label for="country_code">الدولة</label><select id="country_code" autocomplete="country"><option value="">اختر الدولة</option></select></div>
+          <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100" placeholder="مثال: القاهرة / الرياض / دبي"></div>
+          <div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب من الملف الشخصي"></div>
+          <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب من الملف الشخصي"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="appearance">
+        <div class="section-head"><h2>الصورة والغلاف</h2><span class="muted">صور الملف العام فقط</span></div>
+        <div class="grid">
+          <div class="field">
+            <label>الصورة العامة</label>
+            <div class="image-control round" id="avatar-control">
+              <img id="avatar-preview" alt="معاينة الصورة العامة" hidden>
+              <span class="image-placeholder" id="avatar-placeholder">الصورة العامة</span>
+              <input class="image-file" id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp">
+              <label class="image-action" for="avatar-file" aria-label="إضافة أو تغيير الصورة العامة"><span class="add-icon">+</span><span class="edit-icon">✎</span></label>
+            </div>
+            <span class="hint">JPG أو PNG أو WebP حتى 3MB.</span>
+          </div>
+          <div class="field full">
+            <label>غلاف الملف العام</label>
+            <div class="image-control wide" id="cover-control">
+              <img id="cover-preview" alt="معاينة غلاف الملف العام" hidden>
+              <span class="image-placeholder" id="cover-placeholder">إضافة غلاف الملف العام</span>
+              <input class="image-file" id="cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+              <label class="image-action" for="cover-file" aria-label="إضافة أو تغيير غلاف الملف العام"><span class="add-icon">+</span><span class="edit-icon">✎</span></label>
+            </div>
+            <span class="hint">الغلاف اختياري، ويظهر في معاينة الملف العام عند دعمه من صفحة العرض.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="about">
+        <div class="section-head"><h2>النبذة والاهتمامات</h2><span class="muted">اكتب ما تريد مشاركته فقط</span></div>
+        <div class="grid">
+          <div class="field full">
+            <label for="bio"><span>نبذة تعريفية عامة</span><span class="muted" id="bio-counter">0 / 700</span></label>
+            <textarea id="bio" maxlength="700" placeholder="اكتب نبذة مختصرة عنك، خبرتك، وما يميز حضورك..."></textarea>
+            <span class="hint">حتى 700 حرف.</span>
+          </div>
+          <div class="field"><label for="interests">الاهتمامات — افصل بفاصلة</label><textarea id="interests" placeholder="تقنية، تعليم، أعمال"></textarea></div>
+          <div class="field"><label for="languages">اللغات — افصل بفاصلة</label><textarea id="languages" placeholder="العربية، الإنجليزية"></textarea></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="links">
+        <div class="section-head"><h2>الروابط والمواقع</h2><span class="muted">لا تضف إلا روابط تثق بها</span></div>
+        <div class="grid">
+          <div class="field full"><label for="website">الموقع الإلكتروني</label><input id="website" type="url" maxlength="300" placeholder="https://example.com"></div>
+          <div class="field">
+            <label for="social_links">روابط التواصل الاجتماعي بصيغة JSON</label>
+            <div class="helper-row">
+              <button type="button" class="btn sm" data-add-social="linkedin">+ LinkedIn</button>
+              <button type="button" class="btn sm" data-add-social="x">+ X</button>
+              <button type="button" class="btn sm" data-add-social="instagram">+ Instagram</button>
+              <button type="button" class="btn sm" data-add-social="github">+ GitHub</button>
+            </div>
+            <textarea id="social_links" class="code-area" spellcheck="false">{}</textarea>
+            <span class="hint">مثال: {"instagram":"https://...","linkedin":"https://..."}</span>
+          </div>
+          <div class="field">
+            <label for="featured_links">روابط مميزة بصيغة JSON</label>
+            <div class="helper-row">
+              <button type="button" class="btn sm" id="add-featured-btn">+ إضافة رابط مميز</button>
+            </div>
+            <textarea id="featured_links" class="code-area" spellcheck="false">[]</textarea>
+            <span class="hint">قائمة JSON من الروابط التي تريد إبرازها (مثال: [{"title":"موقعي","url":"https://..."}]).</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="privacy">
+        <div class="section-head"><h2>الخصوصية والتفاعل</h2><span class="muted">تحكم في إتاحة الملف والتواصل</span></div>
+        <div class="field">
+          <label for="slug">رابط ملفك العام</label>
+          <input id="slug" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" placeholder="my-public-profile" dir="ltr">
+          <span class="hint">أحرف إنجليزية صغيرة وأرقام ونقطة وشرطة، من 3 إلى 30 رمزًا.</span>
+        </div>
+        <div class="field">
+          <label for="visibility">من يمكنه مشاهدة الملف؟</label>
+          <select id="visibility">
+            <option value="private">خاص — أنا فقط</option>
+            <option value="unlisted">غير مدرج — بالرابط فقط</option>
+            <option value="public">عام — متاح للجميع</option>
+          </select>
+        </div>
+        <label class="check"><input id="allow_followers" type="checkbox"> السماح بالمتابعة</label>
+        <label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
+        <div class="note hint">اختيار «خاص» يمنع إتاحة الملف للزوار. اختيار «غير مدرج» يتيح الوصول بالرابط فقط. اختيار «عام» يجعل الملف قابلًا للاكتشاف وفق آليات العرض المعتمدة في AQX.</div>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" type="submit" id="save" disabled>حفظ الملف العام</button>
+        <span class="hint" id="updated"></span>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <aside class="preview-sticky" aria-label="معاينة فورية لبطاقة الملف العام">
+      <div class="preview-card">
+        <div class="preview-banner">
+          <img id="live-cover" alt="" hidden>
+          <span class="preview-vis-badge" id="live-visibility">خاص</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-avatar-wrap">
+            <img id="live-avatar" alt="" hidden>
+            <span id="live-avatar-letter">A</span>
+          </div>
+          <h3 class="preview-name" id="live-name">اسمك المعروض</h3>
+          <div class="preview-headline" id="live-headline">المسمى المهني أو الصفة</div>
+          <div class="preview-meta" id="live-meta"></div>
+          <div class="preview-bio" id="live-bio">نبذتك التعريفية ستظهر هنا بشكل أنيق بمجرد كتابتها...</div>
+          <div class="preview-tags" id="live-tags"></div>
+          <div class="preview-slug-box">
+            <span class="preview-slug-text" id="live-slug-url">/profile-preview.html</span>
+            <button type="button" class="btn sm gold-outline" id="copy-link-btn">نسخ الرابط</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>حضورك، هويتك، واختياراتك — أنت من يحدد ما يراه الآخرون.</footer>
 </main>
-<div class="modal" id="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-title"><div class="modal-card"><div style="font-size:42px">🎉</div><h2 id="reward-title">أحسنت! اكتمل ملفك العام</h2><p id="reward-message">تم استكمال متطلبات الملف العام.</p><div class="coin" id="reward-coin">0.00000000 قرماني كوين</div><div class="hint" id="reward-points"></div><button class="btn primary" type="button" id="close-reward">متابعة</button></div></div>
+
+<div class="modal" id="reward-modal" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+  <div class="modal-card">
+    <div style="font-size:46px">🎉</div>
+    <h2 id="reward-title">أحسنت! اكتمل ملفك العام</h2>
+    <p id="reward-message">تم استكمال متطلبات الملف العام.</p>
+    <div class="coin" id="reward-coin">0.00000000 قرماني كوين</div>
+    <div class="hint" id="reward-points"></div>
+    <button class="btn primary" type="button" id="close-reward" style="margin-top:16px">متابعة</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (()=>{"use strict";
-const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",SESSION_KEY="aqx_session_token",$=id=>document.getElementById(id),val=id=>($(id)?.value||"").trim();
-let client,user,session,pub={},avatarUrl="",coverUrl="",privatePublicData={age:null,marital_status:null},privateDataLoaded=false,centralSessionVerified=false;
-function setStatus(msg,type){$("status").textContent=msg;$("status").className="status show "+type}
-function generatedHandle(){return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29)}
-function ageFrom(date){if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;const d=new Date(date+"T00:00:00");if(Number.isNaN(d.getTime()))return null;const now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age>=0&&age<=130?age:null}
-function maritalLabel(value){return ({single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"})[value]||""}
-function switchTab(name){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name))}
+const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",
+      KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+      IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",
+      PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",
+      PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",
+      SESSION_KEY="aqx_session_token",
+      $=id=>document.getElementById(id),
+      val=id=>($(id)?.value||"").trim();
+
+let client,user,session,pub={},avatarUrl="",coverUrl="",
+    privatePublicData={age:null,marital_status:null},
+    privateDataLoaded=false,centralSessionVerified=false;
+
+function setStatus(msg,type,linkUrl,linkLabel){
+  const el=$("status");
+  el.textContent=msg;
+  if(linkUrl){
+    const a=document.createElement("a");
+    a.href=linkUrl;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent=linkLabel||"فتح المعاينة ↗";
+    el.appendChild(document.createTextNode(" "));
+    el.appendChild(a);
+  }
+  el.className="status show "+type;
+}
+
+function generatedHandle(){
+  return "u"+String(user?.id||"").replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,29);
+}
+
+function ageFrom(date){
+  if(typeof date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return null;
+  const d=new Date(date+"T00:00:00");
+  if(Number.isNaN(d.getTime()))return null;
+  const now=new Date();
+  let age=now.getFullYear()-d.getFullYear();
+  if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;
+  return age>=0&&age<=130?age:null;
+}
+
+function maritalLabel(value){
+  return ({single:"أعزب / عزباء",married:"متزوج / متزوجة",divorced:"مطلق / مطلقة",widowed:"أرمل / أرملة",separated:"منفصل / منفصلة"})[value]||"";
+}
+
+function switchTab(name){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("active",p.dataset.panel===name));
+}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
- $("headline").addEventListener("change",()=>{$("headline_custom").hidden=$("headline").value!=="other";if($("headline").value!=="other")$("headline_custom").value="";});
+
+$("headline").addEventListener("change",()=>{
+  $("headline_custom").hidden=$("headline").value!=="other";
+  if($("headline").value!=="other")$("headline_custom").value="";
+  refreshProgress();
+  updateLivePreview();
+});
+$("headline_custom").addEventListener("input",()=>{refreshProgress();updateLivePreview();});
+
 $("close-reward")?.addEventListener("click",()=>$("reward-modal")?.classList.remove("show"));
+$("reward-modal")?.addEventListener("click",e=>{if(e.target===$("reward-modal"))$("reward-modal").classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("reward-modal")?.classList.remove("show")});
+
 const countries=[["EG","مصر"],["SA","السعودية"],["AE","الإمارات العربية المتحدة"],["KW","الكويت"],["QA","قطر"],["BH","البحرين"],["OM","عُمان"],["JO","الأردن"],["LB","لبنان"],["SY","سوريا"],["IQ","العراق"],["PS","فلسطين"],["YE","اليمن"],["MA","المغرب"],["DZ","الجزائر"],["TN","تونس"],["LY","ليبيا"],["SD","السودان"],["US","الولايات المتحدة"],["CA","كندا"],["MX","المكسيك"],["BR","البرازيل"],["AR","الأرجنتين"],["CL","تشيلي"],["CO","كولومبيا"],["PE","بيرو"],["GB","المملكة المتحدة"],["IE","أيرلندا"],["FR","فرنسا"],["DE","ألمانيا"],["IT","إيطاليا"],["ES","إسبانيا"],["PT","البرتغال"],["NL","هولندا"],["BE","بلجيكا"],["CH","سويسرا"],["AT","النمسا"],["PL","بولندا"],["CZ","التشيك"],["SK","سلوفاكيا"],["HU","المجر"],["RO","رومانيا"],["BG","بلغاريا"],["GR","اليونان"],["CY","قبرص"],["SE","السويد"],["NO","النرويج"],["DK","الدنمارك"],["FI","فنلندا"],["IS","آيسلندا"],["UA","أوكرانيا"],["RU","روسيا"],["TR","تركيا"],["GE","جورجيا"],["AM","أرمينيا"],["AZ","أذربيجان"],["CN","الصين"],["JP","اليابان"],["KR","كوريا الجنوبية"],["IN","الهند"],["PK","باكستان"],["BD","بنغلاديش"],["LK","سريلانكا"],["NP","نيبال"],["AF","أفغانستان"],["IR","إيران"],["TH","تايلاند"],["VN","فيتنام"],["MY","ماليزيا"],["SG","سنغافورة"],["ID","إندونيسيا"],["PH","الفلبين"],["AU","أستراليا"],["NZ","نيوزيلندا"],["ZA","جنوب أفريقيا"],["NG","نيجيريا"],["GH","غانا"],["KE","كينيا"],["ET","إثيوبيا"],["TZ","تنزانيا"],["UG","أوغندا"],["CD","الكونغو الديمقراطية"],["CM","الكاميرون"],["SN","السنغال"],["ML","مالي"],["AO","أنغولا"],["MZ","موزمبيق"],["ZM","زامبيا"],["ZW","زيمبابوي"],["BW","بوتسوانا"],["NA","ناميبيا"],["MG","مدغشقر"],["MU","موريشيوس"],["CU","كوبا"],["DO","جمهورية الدومينيكان"],["JM","جامايكا"],["CR","كوستاريكا"],["PA","بنما"],["GT","غواتيمالا"],["HN","هندوراس"],["UY","أوروغواي"],["PY","باراغواي"],["BO","بوليفيا"],["EC","الإكوادور"],["FJ","فيجي"],["KZ","كازاخستان"],["UZ","أوزبكستان"],["TM","تركمانستان"],["KG","قيرغيزستان"],["TJ","طاجيكستان"],["MN","منغوليا"],["AL","ألبانيا"],["BA","البوسنة والهرسك"],["HR","كرواتيا"],["ME","الجبل الأسود"],["MK","مقدونيا الشمالية"],["RS","صربيا"],["SI","سلوفينيا"],["MD","مولدوفا"],["BY","بيلاروس"],["EE","إستونيا"],["LV","لاتفيا"],["LT","ليتوانيا"],["LI","ليختنشتاين"],["MC","موناكو"],["AD","أندورا"],["XK","كوسوفو"],["TW","تايوان"],["SO","الصومال"],["MR","موريتانيا"],["DJ","جيبوتي"],["KM","جزر القمر"],["SS","جنوب السودان"],["ER","إريتريا"],["RW","رواندا"],["BI","بوروندي"],["CG","جمهورية الكونغو"],["CI","ساحل العاج"],["BF","بوركينا فاسو"],["GM","غامبيا"],["GN","غينيا"],["GW","غينيا بيساو"],["SL","سيراليون"],["LR","ليبيريا"],["TG","توغو"],["BJ","بنين"],["GA","الغابون"],["GQ","غينيا الاستوائية"],["CF","أفريقيا الوسطى"],["TD","تشاد"],["NE","النيجر"],["CV","الرأس الأخضر"],["SC","سيشل"],["ST","ساو تومي وبرينسيب"],["SZ","إسواتيني"],["LS","ليسوتو"],["BS","الباهاما"],["BB","بربادوس"],["BZ","بليز"],["SV","السلفادور"],["NI","نيكاراغوا"],["PR","بورتوريكو"],["GY","غيانا"],["SR","سورينام"],["WS","ساموا"],["TO","تونغا"],["VU","فانواتو"],["SB","جزر سليمان"],["KI","كيريباتي"],["MH","جزر مارشال"],["FM","ميكرونيزيا"],["PW","بالاو"],["NR","ناورو"],["TV","توفالو"],["AG","أنتيغوا وباربودا"],["AI","أنغويلا"],["AW","أروبا"],["AX","جزر آلاند"],["BQ","بونير وسانت أوستاتيوس وسابا"],["BV","جزيرة بوفيه"],["CC","جزر كوكوس"],["CK","جزر كوك"],["CW","كوراساو"],["CX","جزيرة كريسماس"],["FK","جزر فوكلاند"],["FO","جزر فارو"],["GF","غويانا الفرنسية"],["GG","غيرنزي"],["GL","غرينلاند"],["GP","غوادلوب"],["GS","جورجيا الجنوبية وجزر ساندويتش الجنوبية"],["GU","غوام"],["HK","هونغ كونغ"],["IM","جزيرة مان"],["IO","إقليم المحيط الهندي البريطاني"],["JE","جيرزي"],["KY","جزر كايمان"],["MO","ماكاو"],["MQ","مارتينيك"],["MS","مونتسرات"],["NC","كاليدونيا الجديدة"],["NF","جزيرة نورفولك"],["NU","نيوي"],["PF","بولينيزيا الفرنسية"],["PM","سان بيير وميكلون"],["PN","جزر بيتكيرن"],["RE","ريونيون"],["SH","سانت هيلينا"],["SJ","سفالبارد ويان ماين"],["SX","سينت مارتن"],["TC","جزر توركس وكايكوس"],["TF","الأقاليم الفرنسية الجنوبية"],["TK","توكيلاو"],["UM","جزر الولايات المتحدة النائية"],["VG","جزر العذراء البريطانية"],["VI","جزر العذراء الأمريكية"],["WF","واليس وفوتونا"],["YT","مايوت"]];
- const countrySelect=$("country_code");const seenCountries=new Set();countries.forEach(([code,name])=>{if(seenCountries.has(code))return;seenCountries.add(code);const option=document.createElement("option");option.value=code;option.textContent=name;countrySelect.appendChild(option)});
- function split(id){return val(id).split(",").map(x=>x.trim()).filter(Boolean)}
+const countrySelect=$("country_code");
+const seenCountries=new Set();
+countries.forEach(([code,name])=>{
+  if(seenCountries.has(code))return;
+  seenCountries.add(code);
+  const option=document.createElement("option");
+  option.value=code;
+  option.textContent=name;
+  countrySelect.appendChild(option);
+});
+
+function split(id){return val(id).split(",").map(x=>x.trim()).filter(Boolean)}
 function parseJson(id,fallback){try{return JSON.parse(val(id)||fallback)}catch{throw new Error("صيغة JSON غير صحيحة في "+id)}}
 function setImage(id,has){$(id).classList.toggle("has-image",!!has)}
-function showImage(url,imgId,placeholderId,controlId){if(!url)return;$(imgId).src=url;$(imgId).hidden=false;$(placeholderId).hidden=true;setImage(controlId,true)}
+function showImage(url,imgId,placeholderId,controlId){
+  if(!url)return;
+  $(imgId).src=url;
+  $(imgId).hidden=false;
+  $(placeholderId).hidden=true;
+  setImage(controlId,true);
+}
+
+function effectiveHeadline(){
+  return val("headline")==="other"?val("headline_custom"):val("headline");
+}
+
+function updateLivePreview(){
+  const name=val("display_name")||"اسمك المعروض";
+  const headline=effectiveHeadline()||"المسمى المهني أو الصفة";
+  const org=val("organization_name");
+  const city=val("city");
+  const countryOpt=$("country_code").selectedOptions?.[0];
+  const countryName=$("country_code").value&&countryOpt?countryOpt.textContent:"";
+  const loc=[city,countryName].filter(Boolean).join("، ")||val("location_label");
+  const bio=val("bio")||"نبذتك التعريفية ستظهر هنا بشكل أنيق بمجرد كتابتها...";
+  const visMap={private:"خاص — أنا فقط",unlisted:"غير مدرج — بالرابط",public:"عام — متاح للجميع"};
+  const handle=val("slug")||generatedHandle()||"my-public-profile";
+  const sharePath="/profile-preview.html?slug="+encodeURIComponent(handle);
+  const fullShareUrl=(location.origin&&location.origin!=="null"?location.origin:"")+sharePath;
+
+  $("live-name").textContent=name;
+  $("live-headline").textContent=org?headline+" • "+org:headline;
+  $("live-bio").textContent=bio;
+  $("live-visibility").textContent=visMap[val("visibility")]||"خاص";
+  $("live-slug-url").textContent=sharePath;
+  $("bio-counter").textContent=($("bio").value||"").length+" / 700";
+
+  const metaEl=$("live-meta");
+  metaEl.textContent="";
+  if(loc){
+    const s=document.createElement("span");
+    s.textContent="📍 "+loc;
+    metaEl.appendChild(s);
+  }
+  if(val("website")){
+    const s=document.createElement("span");
+    s.textContent="🔗 موقع إلكتروني";
+    metaEl.appendChild(s);
+  }
+
+  const tagsEl=$("live-tags");
+  tagsEl.textContent="";
+  split("interests").slice(0,5).forEach(tag=>{
+    const span=document.createElement("span");
+    span.className="preview-tag";
+    span.textContent=tag;
+    tagsEl.appendChild(span);
+  });
+
+  if(avatarUrl){
+    $("live-avatar").src=avatarUrl;
+    $("live-avatar").hidden=false;
+    $("live-avatar-letter").hidden=true;
+  }else{
+    $("live-avatar").hidden=true;
+    $("live-avatar-letter").hidden=false;
+    $("live-avatar-letter").textContent=name.charAt(0)||"A";
+  }
+  if(coverUrl){
+    $("live-cover").src=coverUrl;
+    $("live-cover").hidden=false;
+  }else{
+    $("live-cover").hidden=true;
+  }
+
+  const openBtn=$("open-preview-btn");
+  if(handle){
+    openBtn.href=fullShareUrl;
+    openBtn.hidden=false;
+  }
+}
+
+$("copy-link-btn")?.addEventListener("click",async()=>{
+  const handle=val("slug")||generatedHandle();
+  if(!handle)return;
+  const shareUrl=(location.origin&&location.origin!=="null"?location.origin:"")+"/profile-preview.html?slug="+encodeURIComponent(handle);
+  try{
+    await navigator.clipboard.writeText(shareUrl);
+    setStatus("تم نسخ رابط ملفك العام بنجاح.","info");
+  }catch{
+    setStatus("انسخ الرابط من الحقل: "+shareUrl,"info");
+  }
+});
+
+// Quick JSON helpers for social & featured links
+document.querySelectorAll("[data-add-social]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const key=btn.dataset.addSocial;
+    let obj={};
+    try{obj=JSON.parse(val("social_links")||"{}")}catch{obj={}}
+    if(!obj||Array.isArray(obj)||typeof obj!=="object")obj={};
+    if(!obj[key])obj[key]="https://"+key+".com/";
+    $("social_links").value=JSON.stringify(obj,null,2);
+    $("social_links").focus();
+  });
+});
+
+$("add-featured-btn")?.addEventListener("click",()=>{
+  let arr=[];
+  try{arr=JSON.parse(val("featured_links")||"[]")}catch{arr=[]}
+  if(!Array.isArray(arr))arr=[];
+  arr.push({title:"رابط مميز",url:"https://"});
+  $("featured_links").value=JSON.stringify(arr,null,2);
+  $("featured_links").focus();
+});
+
 function fill(){
- const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",bio:"bio"};
- for(const [id,key] of Object.entries(map))$(id).value=pub[key]||"";
-  const savedHeadline=String(pub.headline||"");if(savedHeadline&&![...$("headline").options].some(o=>o.value===savedHeadline)){$("headline").value="other";$("headline_custom").value=savedHeadline;$("headline_custom").hidden=false}else{$("headline").value=savedHeadline;$("headline_custom").hidden=true;$("headline_custom").value=""}
- $("slug").value=pub.handle||generatedHandle();$("visibility").value=pub.visibility||"private";
- $("age").value="";$("marital_status").value="";
- $("interests").value=(pub.interests||[]).join(", ");
- $("languages").value=(pub.languages||[]).filter(x=>String(x).toLowerCase()!=="ar").join(", ");
- $("social_links").value=JSON.stringify(pub.social_links||{},null,2);
- $("featured_links").value=JSON.stringify(pub.featured_links||[],null,2);
- $("allow_followers").checked=pub.allow_followers===true;$("allow_messages").checked=pub.allow_messages===true;
- avatarUrl=pub.avatar_url||"";coverUrl=pub.cover_url||"";
- $("updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";
- if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
- if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
+  const map={display_name:"display_name",headline:"headline",organization_name:"organization_name",location_label:"location_label",country_code:"country_code",city:"city",website:"website_url",bio:"bio"};
+  for(const [id,key] of Object.entries(map))$(id).value=pub[key]||"";
+  const savedHeadline=String(pub.headline||"");
+  if(savedHeadline&&![...$("headline").options].some(o=>o.value===savedHeadline)){
+    $("headline").value="other";
+    $("headline_custom").value=savedHeadline;
+    $("headline_custom").hidden=false;
+  }else{
+    $("headline").value=savedHeadline;
+    $("headline_custom").hidden=true;
+    $("headline_custom").value="";
+  }
+  $("slug").value=pub.handle||generatedHandle();
+  $("visibility").value=pub.visibility||"private";
+  $("age").value="";
+  $("marital_status").value="";
+  $("interests").value=(pub.interests||[]).join(", ");
+  $("languages").value=(pub.languages||[]).filter(x=>String(x).toLowerCase()!=="ar").join(", ");
+  $("social_links").value=JSON.stringify(pub.social_links||{},null,2);
+  $("featured_links").value=JSON.stringify(pub.featured_links||[],null,2);
+  $("allow_followers").checked=pub.allow_followers===true;
+  $("allow_messages").checked=pub.allow_messages===true;
+  avatarUrl=pub.avatar_url||"";
+  coverUrl=pub.cover_url||"";
+  $("updated").textContent=pub.updated_at?"آخر تحديث: "+new Date(pub.updated_at).toLocaleString("ar-EG"):"";
+  if(avatarUrl)showImage(avatarUrl,"avatar-preview","avatar-placeholder","avatar-control");
+  if(coverUrl)showImage(coverUrl,"cover-preview","cover-placeholder","cover-control");
+  updateLivePreview();
 }
+
 const required=["display_name","headline","bio","country_code","city","interests","languages"];
-function completion(){return Math.round(required.filter(id=>!!val(id)).length/required.length*100)}
-function refreshProgress(){const p=completion();$("public-percent").textContent=p+"%";$("public-bar").style.width=p+"%";$("public-hint").textContent=p===100?"اكتملت الحقول الأساسية للملف العام":"استكمل الحقول الأساسية للوصول إلى 100%";return p}
-required.forEach(id=>{const el=$(id);el.addEventListener("input",refreshProgress);el.addEventListener("change",refreshProgress)});
-function authHeaders(){return {"Authorization":"Bearer "+session.access_token,"x-aqx-session":localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||""}}
-async function callApi(action,payload={}){const response=await fetch(PROFILE_API,{method:"POST",headers:{...authHeaders(),"Content-Type":"application/json"},body:JSON.stringify({action,...payload}),cache:"no-store",credentials:"omit"});const result=await response.json().catch(()=>({}));if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر الاتصال بمحرك الملف العام.");return result}
-async function uploadImage(inputId,kind){
- const file=$(inputId).files?.[0];if(!file)return "";
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<1||file.size>3145728)throw new Error("اختر صورة JPG أو PNG أو WebP لا تتجاوز 3MB.");
- const form=new FormData();form.append("file",file,file.name||kind);form.append("kind",kind);
- const response=await fetch(PROFILE_API,{method:"POST",headers:authHeaders(),body:form,cache:"no-store",credentials:"omit"});
- const result=await response.json().catch(()=>({}));if(!response.ok||result.success!==true||!result.url)throw new Error(result.error||"تعذر رفع الصورة.");
- $(inputId).value="";return result.url;
+function completion(){
+  const done=required.filter(id=>id==="headline"?!!effectiveHeadline():!!val(id)).length;
+  return Math.round(done/required.length*100);
 }
+function refreshProgress(){
+  const p=completion();
+  $("public-percent").textContent=p+"%";
+  $("public-bar").style.width=p+"%";
+  $("public-hint").textContent=p===100?"اكتملت الحقول الأساسية للملف العام":"استكمل الحقول الأساسية للوصول إلى 100%";
+  return p;
+}
+required.forEach(id=>{
+  const el=$(id);
+  el.addEventListener("input",()=>{refreshProgress();updateLivePreview();});
+  el.addEventListener("change",()=>{refreshProgress();updateLivePreview();});
+});
+["organization_name","location_label","website","slug","visibility"].forEach(id=>{
+  const el=$(id);
+  el.addEventListener("input",updateLivePreview);
+  el.addEventListener("change",updateLivePreview);
+});
+
+function authHeaders(){
+  return {
+    apikey:KEY,
+    "Authorization":"Bearer "+session.access_token,
+    "x-aqx-session":localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||""
+  };
+}
+
+async function callApi(action,payload={}){
+  const response=await fetch(PROFILE_API,{
+    method:"POST",
+    headers:{...authHeaders(),"Content-Type":"application/json"},
+    body:JSON.stringify({action,...payload}),
+    cache:"no-store",
+    credentials:"omit"
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر الاتصال بمحرك الملف العام.");
+  return result;
+}
+
+async function uploadImage(inputId,kind){
+  const file=$(inputId).files?.[0];
+  if(!file)return "";
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<1||file.size>3145728){
+    throw new Error("اختر صورة JPG أو PNG أو WebP لا تتجاوز 3MB.");
+  }
+  const form=new FormData();
+  form.append("file",file,file.name||kind);
+  form.append("kind",kind);
+  const response=await fetch(PROFILE_API,{
+    method:"POST",
+    headers:authHeaders(),
+    body:form,
+    cache:"no-store",
+    credentials:"omit"
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true||!result.url)throw new Error(result.error||"تعذر رفع الصورة.");
+  $(inputId).value="";
+  return result.url;
+}
+
 async function handleImage(inputId,kind,field,imgId,placeholderId,controlId){
- try{const url=await uploadImage(inputId,kind);if(!url)return;if(field==="avatar")avatarUrl=url;else coverUrl=url;showImage(url,imgId,placeholderId,controlId);setStatus("تم رفع الصورة إلى مخزن الملفات العامة. اضغط «حفظ الملف العام» لتسجيل التغيير.","info")}
- catch(e){setStatus(e.message||"تعذر رفع الصورة.","err")}
+  try{
+    const url=await uploadImage(inputId,kind);
+    if(!url)return;
+    if(field==="avatar")avatarUrl=url;else coverUrl=url;
+    showImage(url,imgId,placeholderId,controlId);
+    updateLivePreview();
+    setStatus("تم رفع الصورة إلى مخزن الملفات العامة. اضغط «حفظ الملف العام» لتسجيل التغيير.","info");
+  }catch(e){
+    setStatus(e.message||"تعذر رفع الصورة.","err");
+  }
 }
 $("avatar-file").addEventListener("change",()=>handleImage("avatar-file","avatar","avatar","avatar-preview","avatar-placeholder","avatar-control"));
 $("cover-file").addEventListener("change",()=>handleImage("cover-file","cover","cover","cover-preview","cover-placeholder","cover-control"));
+
 async function loadPrivateReadOnly(){
   const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
-  const response=await fetch(PRIVATE_PROFILE_API,{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},cache:"no-store",credentials:"omit"});
+  const response=await fetch(PRIVATE_PROFILE_API,{
+    method:"GET",
+    headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},
+    cache:"no-store",
+    credentials:"omit"
+  });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.success!==true||result.exists!==true||!result.profile)throw new Error("PRIVATE_PROFILE_LOAD_FAILED");
+  if(!response.ok||result.success!==true||result.exists!==true||!result.profile)throw new Error("تعذر تحميل بيانات الملف الشخصي الأساسية.");
   const personal=result.profile;
   const age=ageFrom(personal.date_of_birth);
   const allowed=["single","married","divorced","widowed","separated"];
@@ -151,44 +1056,123 @@ async function loadPrivateReadOnly(){
   $("age").value=age===null?"غير مسجل":String(age);
   $("marital_status").value=maritalLabel(marital)||"غير مسجل";
   privateDataLoaded=true;
- }
- async function initialize(){
- if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
- client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
- const auth=await client.auth.getSession();if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
- session=auth.data.session;user=session.user;
- const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
- const check=await fetch(IDENTITY_API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
- const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");centralSessionVerified=true;
- const result=await callApi("me");pub=result.profile||{};fill();await loadPrivateReadOnly();$("save").disabled=false;refreshProgress();
 }
+
+function showRewardModal(reward){
+  if(!reward)return;
+  const coins=reward.coins??reward.amount??reward.qarman_coin;
+  const points=reward.points??reward.score;
+  if(reward.title)$("reward-title").textContent=reward.title;
+  if(reward.message)$("reward-message").textContent=reward.message;
+  if(coins!==undefined&&coins!==null){
+    const num=Number(coins);
+    $("reward-coin").textContent=(Number.isFinite(num)?num.toFixed(8):String(coins))+" قرماني كوين";
+  }
+  $("reward-points").textContent=points!==undefined&&points!==null?("النقاط المكتسبة: "+points):"";
+  $("reward-modal")?.classList.add("show");
+}
+
+async function initialize(){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
+  client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+  const auth=await client.auth.getSession();
+  if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+  session=auth.data.session;
+  user=session.user;
+  const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+  if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
+  const check=await fetch(IDENTITY_API+"/v1/session/check",{
+    method:"POST",
+    headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
+    body:"{}",
+    cache:"no-store",
+    credentials:"omit"
+  });
+  const state=await check.json().catch(()=>({}));
+  if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");
+  centralSessionVerified=true;
+  const result=await callApi("me");
+  pub=result.profile||{};
+  fill();
+  await loadPrivateReadOnly();
+  $("save").disabled=false;
+  refreshProgress();
+  document.documentElement.classList.remove("aqx-session-pending");
+}
+
 $("public-form").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("save");btn.disabled=true;
- try{
-  if(!privateDataLoaded)throw new Error("PRIVATE_PROFILE_LOAD_FAILED");
-  const social=parseJson("social_links","{}"),featured=parseJson("featured_links","[]");
-  if(!social||Array.isArray(social)||typeof social!=="object"||!Array.isArray(featured))throw new Error("روابط التواصل يجب أن تكون كائن JSON والروابط المميزة قائمة JSON.");
-  for(const value of Object.values(social)){const url=typeof value==="string"?value:value?.url;if(typeof url!=="string"||!/^https:\/\//i.test(url))throw new Error("كل روابط التواصل يجب أن تبدأ بـ https://.")}
-  if(featured.some(x=>!x||typeof x!=="object"||typeof x.url!=="string"||!/^https:\/\//i.test(x.url)))throw new Error("تحقق من روابط القائمة المميزة، ويجب أن تبدأ بـ https://.");
-  const handle=val("slug")||generatedHandle();
-  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle))throw new Error("رابط الملف يجب أن يكون من 3 إلى 30 رمزًا إنجليزيًا صغيرًا أو رقمًا أو نقطة أو شرطة.");
-  const website=val("website");if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
-  const country=val("country_code").toUpperCase();
-  const headline=val("headline")==="other"?val("headline_custom"):val("headline");if(!headline)throw new Error("اختر المسمى المهني أو اكتب مسمى آخر.");
-   const payload={handle,display_name:val("display_name"),headline,organization_name:val("organization_name"),location_label:val("location_label"),country_code:country,city:val("city"),website_url:website,bio:val("bio"),age:privatePublicData.age,marital_status:privatePublicData.marital_status,interests:split("interests").slice(0,30),languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),social_links:social,featured_links:featured.slice(0,12),visibility:val("visibility")||"private",allow_followers:$("allow_followers").checked,allow_messages:$("allow_messages").checked,avatar_url:avatarUrl||null,cover_url:coverUrl||null};
-  const result=await callApi("save",{profile:payload});pub=result.profile||payload;
-  pub.handle=handle;$("updated").textContent="تم الحفظ الآن";
-  const shareUrl=location.origin+"/profile-preview.html?slug="+encodeURIComponent(handle);
-  setStatus("تم حفظ الملف العام في قاعدة البيانات المستقلة بنجاح. "+(payload.visibility==="private"?"المعاينة الخاصة جاهزة؛ اجعل الظهور «عام» أو «غير مدرج» لتفعيل رابط المشاركة.":"رابط المشاركة: "+shareUrl),"ok");refreshProgress();
- }catch(err){const messages={PROFILE_HANDLE_TAKEN:"هذا المعرّف مستخدم بالفعل. اختر اسمًا آخر للرابط.",INVALID_PROFILE_FIELDS:"تحقق من معرّف الملف والاسم الظاهر.",INVALID_AGE:"العمر المحفوظ غير صالح.",INVALID_MARITAL_STATUS:"الحالة الاجتماعية غير صالحة."};setStatus("تعذر الحفظ: "+(messages[err.message]||err.message||"خطأ غير معروف"),"err")}
- finally{btn.disabled=!privateDataLoaded}
+  e.preventDefault();
+  const btn=$("save");
+  btn.disabled=true;
+  try{
+    if(!centralSessionVerified)throw new Error("لم يتم التحقق من جلسة AQX المركزية.");
+    if(!privateDataLoaded)throw new Error("تعذر التحقق من بيانات الملف الشخصي الأساسية.");
+    const social=parseJson("social_links","{}"),featured=parseJson("featured_links","[]");
+    if(!social||Array.isArray(social)||typeof social!=="object"||!Array.isArray(featured)){
+      throw new Error("روابط التواصل يجب أن تكون كائن JSON والروابط المميزة قائمة JSON.");
+    }
+    for(const value of Object.values(social)){
+      const url=typeof value==="string"?value:value?.url;
+      if(typeof url!=="string"||!/^https:\/\//i.test(url))throw new Error("كل روابط التواصل يجب أن تبدأ بـ https://.");
+    }
+    if(featured.some(x=>!x||typeof x!=="object"||typeof x.url!=="string"||!/^https:\/\//i.test(x.url))){
+      throw new Error("تحقق من روابط القائمة المميزة، ويجب أن تبدأ بـ https://.");
+    }
+    const handle=val("slug")||generatedHandle();
+    if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle)){
+      throw new Error("رابط الملف يجب أن يكون من 3 إلى 30 رمزًا إنجليزيًا صغيرًا أو رقمًا أو نقطة أو شرطة.");
+    }
+    const website=val("website");
+    if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
+    const country=val("country_code").toUpperCase();
+    const headline=effectiveHeadline();
+    if(!headline)throw new Error("اختر المسمى المهني أو اكتب مسمى آخر.");
+
+    const payload={
+      handle,
+      display_name:val("display_name"),
+      headline,
+      organization_name:val("organization_name"),
+      location_label:val("location_label"),
+      country_code:country,
+      city:val("city"),
+      website_url:website,
+      bio:val("bio"),
+      age:privatePublicData.age,
+      marital_status:privatePublicData.marital_status,
+      interests:split("interests").slice(0,30),
+      languages:(split("languages").length?split("languages"):["ar"]).slice(0,15),
+      social_links:social,
+      featured_links:featured.slice(0,12),
+      visibility:val("visibility")||"private",
+      allow_followers:$("allow_followers").checked,
+      allow_messages:$("allow_messages").checked,
+      avatar_url:avatarUrl||null,
+      cover_url:coverUrl||null
+    };
+
+    const result=await callApi("save",{profile:payload});
+    pub=result.profile||payload;
+    pub.handle=pub.handle||handle;
+    $("updated").textContent="تم الحفظ: "+new Date().toLocaleTimeString("ar-EG");
+    const shareUrl=location.origin+"/profile-preview.html?slug="+encodeURIComponent(pub.handle);
+    updateLivePreview();
+    setStatus("تم حفظ الملف العام بنجاح في القاعدة والمحرك.", "ok", shareUrl, "معاينة الملف العام ↗");
+    if(result.reward&&(result.reward.awarded===true||Number(result.reward.coins||result.reward.amount||0)>0)){
+      showRewardModal(result.reward);
+    }
+  }catch(err){
+    setStatus(err.message||"تعذر حفظ الملف العام.","err");
+  }finally{
+    btn.disabled=false;
+  }
 });
-initialize().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
- console.error("AQX public profile:",err);
- document.documentElement.classList.remove("aqx-session-pending");
- if(!centralSessionVerified){document.querySelectorAll("#public-form input, #public-form select, #public-form textarea, #save").forEach(el=>el.disabled=true);}
- setStatus("تعذر تحميل بيانات الصفحة بعد التحقق من جلسة AQX. لم يتم تسجيل الخروج ولم يتم تفعيل الحفظ.","err");
+
+initialize().catch(err=>{
+  document.documentElement.classList.remove("aqx-session-pending");
+  setStatus(err.message||"تعذر تهيئة صفحة الملف العام.","err");
 });
 })();
 </script>
-</body></html>
+</body>
+</html>
