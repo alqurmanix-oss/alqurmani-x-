@@ -1,58 +1,56 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>AQX Session Bridge</title></head>
+<head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>AQX Session Handoff</title></head>
 <body>
 <script>
 "use strict";
 (function(){
-  const TRUSTED_PARENT = "https://domains.alqurmanix.com";
-  const SESSION_KEYS = ["aqx_session_token","aqx_session"];
-  function read(store,key){ try{return store.getItem(key)||"";}catch{return "";} }
-  function stores(){return [window.sessionStorage,window.localStorage];}
-  function findSession(){
-    for(const key of SESSION_KEYS){
-      for(const store of stores()){
+  const TARGET_ORIGIN = "https://domains.alqurmanix.com";
+  function read(store,key){try{return store.getItem(key)||"";}catch{return "";}}
+  function parse(value){try{return JSON.parse(value);}catch{return null;}}
+  function getSession(){
+    for(const store of [localStorage,sessionStorage]){
+      for(const key of ["aqx_session_token","aqx_session"]){
         const value=read(store,key);
-        if(value && value.length>=30 && value.length<=200) return value;
+        if(value.length>=30&&value.length<=200)return value;
       }
     }
     return "";
   }
-  function parse(value){try{return JSON.parse(value);}catch{return null;}}
-  function findAccessToken(){
-    for(const key of ["aqx_access_token","aqx_auth_session"]){
-      for(const store of stores()){
+  function getAccessToken(){
+    for(const store of [localStorage,sessionStorage]){
+      for(const key of ["aqx_access_token","aqx_auth_session"]){
         const value=read(store,key);
-        if(value && value.split(".").length===3) return value;
-        const parsed=parse(value);
-        const token=parsed?.access_token||parsed?.currentSession?.access_token;
-        if(typeof token==="string" && token.split(".").length===3) return token;
+        if(value.split(".").length===3)return value;
+        const data=parse(value);
+        const token=data?.access_token||data?.currentSession?.access_token;
+        if(typeof token==="string"&&token.split(".").length===3)return token;
       }
-    }
-    for(const store of stores()){
       try{
         for(let i=0;i<store.length;i++){
           const key=store.key(i)||"";
-          if(!key.includes("auth-token")) continue;
-          const parsed=parse(read(store,key));
-          const token=parsed?.access_token||parsed?.currentSession?.access_token;
-          if(typeof token==="string" && token.split(".").length===3) return token;
+          if(!key.includes("auth-token"))continue;
+          const data=parse(read(store,key));
+          const token=data?.access_token||data?.currentSession?.access_token||"";
+          if(typeof token==="string"&&token.split(".").length===3)return token;
         }
       }catch{}
     }
     return "";
   }
-  window.addEventListener("message",function(event){
-    if(event.origin!==TRUSTED_PARENT || event.source!==window.parent) return;
-    if(event.data?.type!=="AQX_DOMAIN_SESSION_REQUEST") return;
-    const accessToken=findAccessToken();
-    const aqxSession=findSession();
-    window.parent.postMessage({
+  function send(){
+    if(!window.opener||window.opener.closed)return;
+    const accessToken=getAccessToken();
+    const aqxSession=getSession();
+    window.opener.postMessage({
       type:"AQX_DOMAIN_SESSION_RESPONSE",
       accessToken,
-      aqxSession
-    },TRUSTED_PARENT);
-  });
+      aqxSession,
+      error:(!accessToken||!aqxSession)?"AQX_SESSION_NOT_FOUND":null
+    },TARGET_ORIGIN);
+    setTimeout(()=>window.close(),250);
+  }
+  if(window.opener)send();
 })();
 </script>
 </body>
