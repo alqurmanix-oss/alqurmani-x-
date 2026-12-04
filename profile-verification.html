@@ -149,11 +149,10 @@ $("submit").addEventListener("click",async()=>{
 });
 init().catch(e=>{
  const message=String(e?.message||"");
- if(!centralSessionVerified){
-  location.replace("https://id.alqurmanix.com/dashboard-aqx.html");
-  return;
- }
  document.documentElement.classList.remove("pending");
+ if(!centralSessionVerified){
+  document.querySelectorAll("button, input, select, textarea").forEach(el=>el.disabled=true);
+ }
  $("requests").textContent=message||"تعذر تحميل بيانات التوثيق.";
  show("تم التحقق من الجلسة، لكن تعذر تحميل بيانات التوثيق: "+(message||"خطأ غير معروف"),"err");
 });
