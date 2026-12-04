@@ -815,7 +815,7 @@ function startEngineSessionMonitor(){
     lastActivitySentAt=now;
     callApi("activity").catch(()=>{});
   };
-  ["pointerdown","keydown","touchstart","scroll","click"].forEach(name=>{
+  ["pointerdown","keydown","touchstart","scroll","click","input","change","focusin","wheel"].forEach(name=>{
     document.addEventListener(name,reportActivity,{passive:true,capture:true});
   });
   const checkEngine=()=>{
@@ -826,8 +826,19 @@ function startEngineSessionMonitor(){
     monitorStarted=true;
     window.setInterval(checkEngine,5000);
   }
+  // Returning from the native file picker, download manager, or another app
+  // is activity; never clear the central session on pagehide/unload.
+  window.addEventListener("focus",reportActivity,{passive:true});
+  window.addEventListener("pageshow",reportActivity,{passive:true});
   document.addEventListener("visibilitychange",()=>{
-    if(!document.hidden)checkEngine();
+    if(!document.hidden)reportActivity();
+  });
+  ["avatar-file","cover-file"].forEach(id=>{
+    const input=$(id);
+    if(input){
+      input.addEventListener("click",reportActivity,{passive:true});
+      input.addEventListener("change",reportActivity,{passive:true});
+    }
   });
 }
 
