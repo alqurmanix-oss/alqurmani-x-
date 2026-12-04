@@ -919,7 +919,7 @@ async function loadPrivateReadOnly(){
       credentials:"omit"
     });
     const result=await response.json().catch(()=>({}));
-    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED"){await forceLogout("session_expired");return;}
+    if(result?.error==="AQX_SESSION_INVALID_OR_EXPIRED"){await forceLogout("session_expired");return;}
     if(!response.ok||result.success!==true||result.exists!==true||!result.profile)return;
     const personal=result.profile;
     const birthDate=typeof personal.date_of_birth==="string"?personal.date_of_birth.slice(0,10):"";
