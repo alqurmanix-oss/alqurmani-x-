@@ -736,7 +736,9 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
 <script>
 (()=>{"use strict";
 const IDENTITY_URL="https://fkiokwwztbyztleeuwks.supabase.co",
-      KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+      IDENTITY_KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+      PUBLIC_PROFILE_KEY="sb_publishable_FIeuZ33u-X1jojEz3d58PQ_4kqUR7mk",
+      PRIVATE_PROFILE_KEY="sb_publishable_-vL2lpQRWSupma_GkDmMIg_fC9oDZWZ",
       IDENTITY_API=IDENTITY_URL+"/functions/v1/aqx-identity",
       PROFILE_API="https://morfyjrfzqaccqwvpujo.supabase.co/functions/v1/aqx-public-profile-api",
       PRIVATE_PROFILE_API="https://vvbwajpgovhcjmmjvexs.supabase.co/functions/v1/aqx-profile-initial",
@@ -987,7 +989,7 @@ function getSessionToken(){
 
 function authHeaders(){
   const headers={
-    apikey:KEY,
+    apikey:PUBLIC_PROFILE_KEY,
     "Authorization":"Bearer "+session.access_token
   };
   const token=getSessionToken();
@@ -1062,7 +1064,7 @@ async function loadPrivateReadOnly(){
   try{
     const response=await fetch(PRIVATE_PROFILE_API,{
       method:"GET",
-      headers:authHeaders(),
+      headers:{...authHeaders(),apikey:PRIVATE_PROFILE_KEY},
       cache:"no-store",
       credentials:"omit"
     });
@@ -1095,7 +1097,7 @@ function showRewardModal(reward){
 
 async function initialize(){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
-  client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+  client=window.supabase.createClient(IDENTITY_URL,IDENTITY_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
   const auth=await client.auth.getSession();
   if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
   session=auth.data.session;
@@ -1104,7 +1106,7 @@ async function initialize(){
   if(token){
     const check=await fetch(IDENTITY_API+"/v1/session/check",{
       method:"POST",
-      headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
+      headers:{apikey:IDENTITY_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
       body:"{}",
       cache:"no-store",
       credentials:"omit"
