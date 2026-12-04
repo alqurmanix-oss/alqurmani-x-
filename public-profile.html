@@ -1172,7 +1172,7 @@ function renderFeaturedFields(){
 }
 function syncFeaturedHidden(){$("featured_links").value=JSON.stringify(featuredValues.filter(x=>x.label.trim()||x.url.trim()));}
 $("add-featured-btn")?.addEventListener("click",()=>{
-  if(featuredValues.length<3){featuredValues.push({title:"",url:""});renderFeaturedFields();syncFeaturedHidden();}
+  if(featuredValues.length<3){featuredValues.push({label:"",url:""});renderFeaturedFields();syncFeaturedHidden();}
 });
 function initLinkBuilders(){
   try{socialValues=JSON.parse(val("social_links")||"{}");}catch{socialValues={};}
