@@ -399,6 +399,9 @@ html.aqx-session-pending #aqx-session-guard{display:flex}
 .status.ok{background:#ebf9f1;border-color:#bde6cd;color:#145c38}
 .status.err{background:#fff1f0;border-color:#f4c5c2;color:#932b2b}
 .status.info{background:#edf5fc;border-color:#c4ddf4;color:#265680}
+.status.checking{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px;border:0;background:transparent}
+.status.checking::before{content:"";width:19px;height:19px;border-radius:50%;border:2px solid transparent;border-top-color:#6742b3;border-right-color:#4588c9;border-bottom-color:#c99b49;border-left-color:#8a6bc5;animation:aqxDomainSpin .72s linear infinite}
+@keyframes aqxDomainSpin{to{transform:rotate(360deg);filter:hue-rotate(360deg)}}
 .status a{color:inherit;font-weight:800;text-decoration:underline;margin-inline:6px}
 
 /* Live Luxury Preview Card */
@@ -1414,6 +1417,11 @@ function setPersonalDomainStatus(message,type="info"){
   personalDomainStatus.textContent=message||"";
   personalDomainStatus.className="status"+(message?" show ":"")+(type||"info");
 }
+function setPersonalDomainChecking(){
+  if(!personalDomainStatus)return;
+  personalDomainStatus.textContent="";
+  personalDomainStatus.className="status show checking";
+}
 function normalizePersonalDomain(value){
   let raw=String(value||"").trim().toLowerCase();
   raw=raw.replace(/^https?:\/\//i,"").split(/[/?#]/)[0].replace(/:\d+$/,"");
@@ -1487,7 +1495,7 @@ personalDomainInput?.addEventListener("input",()=>{
     setPersonalDomainStatus("اكتب اسمًا صحيحًا من حروف إنجليزية وأرقام وشرطة داخلية فقط، أو اكتب الاسم كاملًا مع alqurmanix.com.","err");
     return;
   }
-  setPersonalDomainStatus("جارٍ البحث في مخزون نطاقات AQX…","info");
+  setPersonalDomainChecking();
   personalDomainTimer=setTimeout(()=>checkPersonalDomainAvailability(label,requestId),350);
 });
 personalDomainConfirm?.addEventListener("click",event=>{
