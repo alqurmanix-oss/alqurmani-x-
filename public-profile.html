@@ -1103,9 +1103,6 @@ function renderChoice(kind){
 }
 function syncChoice(kind){renderChoice(kind);}
 function initChoicePickers(){
-  try{socialValues=p.social_links&&typeof p.social_links==="object"?{...p.social_links}:{};}catch{socialValues={};}
-  try{featuredValues=Array.isArray(p.featured_links)?p.featured_links.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")})):[];}catch{featuredValues=[];}
-  renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
   for(const kind of ["interests","languages"]){
     $(kind+"-search")?.addEventListener("input",()=>renderChoice(kind));
     $(kind+"-search")?.addEventListener("keydown",event=>{
@@ -1207,6 +1204,9 @@ function fill(){
     location_label:"location_label",country_code:"country_code",city:"city",bio:"bio",interests:"interests",
     languages:"languages",website:"website_url",
     slug:"handle",visibility:"visibility"};
+  try{socialValues=p.social_links&&typeof p.social_links==="object"?{...p.social_links}:{};}catch{socialValues={};}
+  try{featuredValues=Array.isArray(p.featured_links)?p.featured_links.slice(0,3).map(x=>({title:String(x.title||""),url:String(x.url||"")})):[];}catch{featuredValues=[];}
+  renderSocialFields();syncSocialHidden();renderFeaturedFields();syncFeaturedHidden();
   for(const [id,key] of Object.entries(fields)){
     const el=$(id); if(!el||p[key]===undefined||p[key]===null)continue;
     el.value=Array.isArray(p[key])?p[key].join("، "):
@@ -1380,7 +1380,7 @@ async function savePublicProfile(e){
       interests:split("interests").slice(0,30),
       languages:(split("languages").length?split("languages"):["ar"]).slice(0,7),
       social_links:social,
-      featured_links:featured.slice(0,12),
+      featured_links:featured.slice(0,3),
       visibility:val("visibility")||"private",
       allow_followers:$("allow_followers").checked,
       allow_messages:$("allow_messages").checked,
