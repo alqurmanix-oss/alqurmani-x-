@@ -95,6 +95,7 @@ function render(data){
  const factRow=node("div","facts");
  if(Number.isInteger(data.age))factRow.append(node("span","fact","العمر: "+data.age));
  if(maritalLabels[data.marital_status])factRow.append(node("span","fact","الحالة الاجتماعية: "+maritalLabels[data.marital_status]));
+ if(data.marital_partner?.display_name)factRow.append(node("span","fact","متزوج/ة من: "+data.marital_partner.display_name));
  if(factRow.childElementCount){facts.append(factRow);root.append(facts)}
  if(data.interests?.length){const section=node("section","card");section.append(node("h3","","الاهتمامات"));data.interests.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
  if(data.languages?.length){const section=node("section","card");section.append(node("h3","","اللغات"));data.languages.forEach(x=>section.append(node("span","tag",x)));root.append(section)}
