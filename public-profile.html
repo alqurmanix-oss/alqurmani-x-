@@ -807,13 +807,33 @@ async function callApi(action,payload={}){
 }
 
 function startEngineSessionMonitor(){
-  let lastActivitySentAt=0,monitorStarted=false;
+  let lastActivitySentAt=0,monitorStarted=false,pickerHeartbeat=null,pickerStartedAt=0;
   const reportActivity=()=>{
     if(logoutStarted)return;
     const now=Date.now();
     if(now-lastActivitySentAt<4000)return;
     lastActivitySentAt=now;
     callApi("activity").catch(()=>{});
+  };
+  const stopPickerKeepAlive=()=>{
+    if(pickerHeartbeat)clearInterval(pickerHeartbeat);
+    pickerHeartbeat=null;
+    pickerStartedAt=0;
+  };
+  const startPickerKeepAlive=()=>{
+    stopPickerKeepAlive();
+    pickerStartedAt=Date.now();
+    reportActivity();
+    // Native file pickers may suspend page events. Keep the session alive
+    // only while a user-initiated picker is open, with a strict 14-minute cap.
+    pickerHeartbeat=window.setInterval(()=>{
+      if(logoutStarted||!pickerStartedAt||Date.now()-pickerStartedAt>=14*60*1000){
+        stopPickerKeepAlive();
+        return;
+      }
+      lastActivitySentAt=0;
+      reportActivity();
+    },60000);
   };
   ["pointerdown","keydown","touchstart","scroll","click","input","change","focusin","wheel"].forEach(name=>{
     document.addEventListener(name,reportActivity,{passive:true,capture:true});
@@ -828,16 +848,20 @@ function startEngineSessionMonitor(){
   }
   // Returning from the native file picker, download manager, or another app
   // is activity; never clear the central session on pagehide/unload.
-  window.addEventListener("focus",reportActivity,{passive:true});
-  window.addEventListener("pageshow",reportActivity,{passive:true});
+  const returnedToPage=()=>{
+    stopPickerKeepAlive();
+    reportActivity();
+  };
+  window.addEventListener("focus",returnedToPage,{passive:true});
+  window.addEventListener("pageshow",returnedToPage,{passive:true});
   document.addEventListener("visibilitychange",()=>{
-    if(!document.hidden)reportActivity();
+    if(!document.hidden)returnedToPage();
   });
   ["avatar-file","cover-file"].forEach(id=>{
     const input=$(id);
     if(input){
-      input.addEventListener("click",reportActivity,{passive:true});
-      input.addEventListener("change",reportActivity,{passive:true});
+      input.addEventListener("click",startPickerKeepAlive,{passive:true});
+      input.addEventListener("change",returnedToPage,{passive:true});
     }
   });
 }
@@ -1149,7 +1173,7 @@ async function savePublicProfile(e){
     }
     const website=val("website");
     if(website&&!/^https:\/\//i.test(website))throw new Error("اكتب رابط الموقع بصيغة https://.");
-    const country=val("country_code").toUpperCase();
+    const country=val("country_code");
     const headline=effectiveHeadline()||"";
 
     const displayName=val("display_name");
