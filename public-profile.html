@@ -530,6 +530,9 @@ body{position:relative}
 .choice-option:disabled{opacity:.4;cursor:not-allowed}
 .choice-empty{color:var(--muted);font-size:12px;padding:5px}
 .featured-fields{display:grid;gap:10px;margin:10px 0}
+.share-link-row{display:flex;gap:8px;align-items:center;width:100%}
+.share-link-row input{flex:1;min-width:0}
+@media(max-width:520px){.share-link-row{flex-direction:column;align-items:stretch}.share-link-row .btn{width:100%}}
 .featured-row,.social-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;width:100%}
 .featured-row input,.social-row input,.choice-picker select{min-width:0;width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;background:#fff}
 .featured-row button,.social-remove{border:1px solid #ead7d7;background:#fff7f7;color:#9b3d3d;border-radius:10px;padding:8px 11px;font:inherit;cursor:pointer}
@@ -611,7 +614,7 @@ body{position:relative}
           <div class="field full" id="marriage-link-field">
             <label for="marriage-search">متزوج/ة من</label>
             <input id="marriage-search" type="search" maxlength="120" autocomplete="off" placeholder="اكتب اسم المستخدم أو البريد الإلكتروني للبحث">
-            <div class="hint">لن يظهر البريد الإلكتروني. سيتم إرسال طلب تأكيد للطرف الآخر، ولن يظهر الارتباط إلا بعد موافقته.</div>
+            
             <div id="marriage-search-results" class="marriage-results" aria-live="polite"></div>
             <div id="marriage-current" class="marriage-state"></div>
             <div id="marriage-requests" class="marriage-state"></div>
@@ -705,23 +708,24 @@ body{position:relative}
       </section>
 
       <section class="tab-panel" data-panel="privacy">
-        <div class="section-head"><h2>الخصوصية والتفاعل</h2><span class="muted">تحكم في إتاحة الملف والتواصل</span></div>
-        <div class="field">
-          <label for="slug">رابط ملفك العام</label>
-          <input id="slug" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" placeholder="my-public-profile" dir="ltr">
-          <span class="hint">أحرف إنجليزية صغيرة وأرقام ونقطة وشرطة، من 3 إلى 30 رمزًا.</span>
+        <div class="section-head"><h2>الخصوصية والتفاعل</h2></div>
+        <input id="slug" type="hidden">
+        <div class="field full">
+          <label for="profile-share-url">رابط ملفك العام</label>
+          <div class="share-link-row">
+            <input id="profile-share-url" type="text" readonly aria-readonly="true" dir="ltr" class="readonly" value="">
+            <button type="button" class="btn sm gold-outline" id="copy-profile-link">نسخ الرابط</button>
+          </div>
         </div>
         <div class="field">
           <label for="visibility">من يمكنه مشاهدة الملف؟</label>
           <select id="visibility">
-            <option value="private">خاص — أنا فقط</option>
-            <option value="unlisted">غير مدرج — بالرابط فقط</option>
-            <option value="public">عام — متاح للجميع</option>
+            <option value="private">خاص</option>
+            <option value="public">عام</option>
           </select>
         </div>
         <label class="check"><input id="allow_followers" type="checkbox"> السماح بالمتابعة</label>
         <label class="check"><input id="allow_messages" type="checkbox"> السماح بالرسائل</label>
-        <div class="note hint">اختيار «خاص» يمنع إتاحة الملف للزوار. اختيار «غير مدرج» يتيح الوصول بالرابط فقط. اختيار «عام» يجعل الملف قابلًا للاكتشاف وفق آليات العرض المعتمدة في AQX.</div>
       </section>
 
       <div class="actions">
@@ -1184,6 +1188,19 @@ function initLinkBuilders(){
 }
 initLinkBuilders();
 
+$("copy-profile-link")?.addEventListener("click",async()=>{
+  const link=$("profile-share-url")?.value||"";
+  if(!link)return;
+  try{
+    await navigator.clipboard.writeText(link);
+    setStatus("تم نسخ رابط الملف العام.","ok");
+  }catch{
+    $("profile-share-url").focus();
+    $("profile-share-url").select();
+    setStatus("حدد الرابط الظاهر وانسخه.","info");
+  }
+});
+
 
 function effectiveHeadline(){
   return val("headline")==="other"?val("headline_custom"):val("headline");
@@ -1239,11 +1256,13 @@ function updateLivePreview(){
   $("live-avatar-letter").textContent=name.trim().charAt(0)||"A";
   $("live-headline").textContent=effectiveHeadline()||"المسمى المهني أو الصفة";
   $("live-bio").textContent=val("bio")||"نبذتك التعريفية ستظهر هنا بشكل أنيق بمجرد كتابتها...";
-  $("live-visibility").textContent=val("visibility")==="public"?"عام":val("visibility")==="unlisted"?"غير مدرج":"خاص";
+  $("live-visibility").textContent=val("visibility")==="public"?"عام":"خاص";
   $("live-meta").textContent=[val("organization_name"),val("location_label")||val("city")].filter(Boolean).join(" · ");
   $("live-tags").textContent=split("interests").join(" · ");
   const slug=val("slug")||"";
-  $("live-slug-url").textContent=slug?location.origin+"/profile-preview.html?slug="+slug:"/profile-preview.html";
+  const shareUrl=slug?location.origin+"/profile-preview.html?slug="+encodeURIComponent(slug):"";
+  if($("profile-share-url"))$("profile-share-url").value=shareUrl;
+  $("live-slug-url").textContent=shareUrl||"/profile-preview.html";
   if(avatarUrl){$("live-avatar").src=avatarUrl;$("live-avatar").hidden=false;$("live-avatar-letter").hidden=true;}
   if(coverUrl){$("live-cover").src=coverUrl;$("live-cover").hidden=false;}
 }
@@ -1358,6 +1377,8 @@ async function savePublicProfile(e){
       throw new Error("أكمل اسم ورابط كل رابط مميز، ويجب أن يبدأ الرابط بـ https://.");
     }
     const handle=val("slug")||generatedHandle();
+    $("slug").value=handle;
+    if($("profile-share-url"))$("profile-share-url").value=location.origin+"/profile-preview.html?slug="+encodeURIComponent(handle);
     if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(handle)){
       throw new Error("رابط الملف يجب أن يكون من 3 إلى 30 رمزًا إنجليزيًا صغيرًا أو رقمًا أو نقطة أو شرطة.");
     }
