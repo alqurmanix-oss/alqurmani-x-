@@ -100,7 +100,7 @@ async function init(){
  if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب.");
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const auth=await client.auth.getSession();if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");session=auth.data.session;user=session.user;
- const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");centralSessionToken=token;
+ const token=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");centralSessionToken=token;
  const privateResponse=await fetch(PRIVATE_API,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":centralSessionToken},cache:"no-store",credentials:"omit"});const privateResult=await privateResponse.json().catch(()=>({}));if(!privateResponse.ok||privateResult.success!==true)throw new Error("تعذر قراءة البيانات الشخصية الآمنة: "+(privateResult.error||privateResponse.status));centralSessionVerified=true;
  account={user_id:user.id};details=privateResult.exists===true?{...(privateResult.profile||{}),updated_at:privateResult.updated_at||null}:{};
  await render();
