@@ -746,10 +746,14 @@ body{position:relative}
         <div class="field full">
           <label for="personal-domain-name">الاسم المطلوب للنطاق</label>
           <div class="share-link-row" dir="ltr">
-            <input id="personal-domain-name" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="mohamed" aria-describedby="personal-domain-preview">
+            <input id="personal-domain-name" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="mohamed" aria-describedby="personal-domain-preview">
             <span class="btn sm readonly" aria-hidden="true">.alqurmanix.com</span>
           </div>
           <div id="personal-domain-preview" class="hint" dir="ltr">mohamed.alqurmanix.com</div>
+          <div id="personal-domain-status" class="status" role="status" aria-live="polite"></div>
+          <a id="personal-domain-confirm" class="btn primary" href="#" hidden>
+            <span aria-hidden="true">✓</span> تأكيد النطاق
+          </a>
         </div>
       </section>
 
@@ -1395,13 +1399,104 @@ async function initialize(){
   refreshMarriageState().catch(()=>{});
 }
 
-// Personal paid-domain preview only; no reservation, payment, or activation is performed here.
+// Personal domain availability is checked against the live AQX User Domains inventory.
 const personalDomainInput=$("personal-domain-name");
 const personalDomainPreview=$("personal-domain-preview");
+const personalDomainStatus=$("personal-domain-status");
+const personalDomainConfirm=$("personal-domain-confirm");
+const PERSONAL_DOMAIN_API="https://ptpdbzinekyhcandcoqq.supabase.co/functions/v1/aqx-user-domains";
+const PERSONAL_DOMAIN_API_KEY="sb_publishable_lLQsQCp6vyNOhv-f63Tttw_9MKu1Jxq";
+let personalDomainTimer=null;
+let personalDomainLookupId=0;
+let personalDomainAvailableLabel="";
+function setPersonalDomainStatus(message,type="info"){
+  if(!personalDomainStatus)return;
+  personalDomainStatus.textContent=message||"";
+  personalDomainStatus.className="status"+(message?" show ":"")+(type||"info");
+}
+function normalizePersonalDomain(value){
+  let raw=String(value||"").trim().toLowerCase();
+  raw=raw.replace(/^https?:\/\//i,"").split(/[/?#]/)[0].replace(/:\d+$/,"");
+  const suffix=".alqurmanix.com";
+  if(raw.endsWith(suffix))raw=raw.slice(0,-suffix.length);
+  if(raw.includes(".")||! /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(raw))return "";
+  return raw;
+}
+function hidePersonalDomainConfirm(){
+  personalDomainAvailableLabel="";
+  if(personalDomainConfirm)personalDomainConfirm.hidden=true;
+}
+async function checkPersonalDomainAvailability(label,requestId){
+  try{
+    const response=await fetch(PERSONAL_DOMAIN_API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json",apikey:PERSONAL_DOMAIN_API_KEY},
+      body:JSON.stringify({action:"lookup",label,term_years:1}),
+      cache:"no-store",
+      credentials:"omit"
+    });
+    const result=await response.json().catch(()=>({}));
+    if(requestId!==personalDomainLookupId)return;
+    if(!response.ok||result.success!==true){
+      throw new Error(result.error||"LOOKUP_FAILED");
+    }
+    const availability=result.availability||{};
+    const usedReasons=new Set(["ALREADY_TAKEN","DOMAIN_ALREADY_RESERVED","DOMAIN_NOT_AVAILABLE","RESERVED_LABEL"]);
+    if(availability.found_in_inventory===true||usedReasons.has(availability.reason)){
+      hidePersonalDomainConfirm();
+      setPersonalDomainStatus("هذا النطاق مستخدم بالفعل أو محجوز داخل AQX. اختر اسمًا آخر.","err");
+      return;
+    }
+    if(availability.available!==true){
+      hidePersonalDomainConfirm();
+      const messages={
+        INVALID_LABEL:"صيغة النطاق غير صحيحة.",
+        ZONE_UNAVAILABLE:"خدمة النطاقات غير متاحة حاليًا.",
+        INVALID_TERM:"مدة النطاق غير متاحة.",
+        PRICING_NOT_CONFIGURED:"تعذر عرض السعر حاليًا. حاول لاحقًا.",
+        PREMIUM_PRICE_NOT_CONFIGURED:"سعر هذا النطاق المميز لم يُحدد بعد."
+      };
+      setPersonalDomainStatus(messages[availability.reason]||"تعذر تأكيد توافر النطاق حاليًا. حاول مرة أخرى.","err");
+      return;
+    }
+    const fqdn=availability.fqdn||label+".alqurmanix.com";
+    if(personalDomainPreview)personalDomainPreview.textContent=fqdn;
+    personalDomainAvailableLabel=label;
+    if(personalDomainConfirm){
+      personalDomainConfirm.href="https://domains.alqurmanix.com/flow/confirm-order.html?source=profile&label="+encodeURIComponent(label)+"&years=1";
+      personalDomainConfirm.hidden=false;
+    }
+    setPersonalDomainStatus("النطاق متاح للاختيار في AQX.","ok");
+  }catch(error){
+    if(requestId!==personalDomainLookupId)return;
+    hidePersonalDomainConfirm();
+    setPersonalDomainStatus("تعذر الاتصال بمخزون النطاقات. أعد المحاولة بعد قليل.","err");
+  }
+}
 personalDomainInput?.addEventListener("input",()=>{
-  const clean=personalDomainInput.value.toLowerCase().replace(/[^a-z0-9-]/g,"").replace(/^-+|-+$/g,"").slice(0,30);
-  if(personalDomainInput.value!==clean)personalDomainInput.value=clean;
-  if(personalDomainPreview)personalDomainPreview.textContent=(clean||"yourname")+".alqurmanix.com";
+  clearTimeout(personalDomainTimer);
+  const requestId=++personalDomainLookupId;
+  hidePersonalDomainConfirm();
+  const label=normalizePersonalDomain(personalDomainInput.value);
+  if(personalDomainPreview)personalDomainPreview.textContent=(label||"yourname")+".alqurmanix.com";
+  if(!personalDomainInput.value.trim()){
+    setPersonalDomainStatus("");
+    return;
+  }
+  if(!label){
+    setPersonalDomainStatus("اكتب اسمًا صحيحًا من حروف إنجليزية وأرقام وشرطة داخلية فقط، أو اكتب الاسم كاملًا مع alqurmanix.com.","err");
+    return;
+  }
+  setPersonalDomainStatus("جارٍ البحث في مخزون نطاقات AQX…","info");
+  personalDomainTimer=setTimeout(()=>checkPersonalDomainAvailability(label,requestId),350);
+});
+personalDomainConfirm?.addEventListener("click",event=>{
+  const label=normalizePersonalDomain(personalDomainInput?.value);
+  if(!label||label!==personalDomainAvailableLabel){
+    event.preventDefault();
+    hidePersonalDomainConfirm();
+    setPersonalDomainStatus("أعد فحص النطاق قبل المتابعة.","err");
+  }
 });
 
 // Tab navigation: switch the visible panel without submitting the form.
