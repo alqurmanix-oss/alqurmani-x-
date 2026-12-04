@@ -51,7 +51,7 @@ async function loadProfile(){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل مكتبة الحساب الموحد.");
   const client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
   const auth=await client.auth.getSession();
-  const centralToken=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";
+  const centralToken=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
   if(auth.error||!auth.data?.session?.access_token||(centralToken.length<30||centralToken.length>100))throw new Error("يلزم فتح المعاينة من داخل جلسة الحساب الموحد AQX.");
   const result=await call("preview",{Authorization:"Bearer "+auth.data.session.access_token,"x-aqx-session":centralToken});
   return result.profile;
