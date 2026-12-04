@@ -938,10 +938,11 @@ async function initialize(){
   pub=result.profile||{};
   privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null};
   fill();
-  await loadPrivateReadOnly();
   $("save").disabled=false;
   refreshProgress();
   document.documentElement.classList.remove("aqx-session-pending");
+  // Optional private fields load in the background and never block public-profile editing or saving.
+  loadPrivateReadOnly().then(()=>refreshProgress()).catch(()=>{});
 }
 
 async function savePublicProfile(e){
@@ -1011,14 +1012,10 @@ async function savePublicProfile(e){
     btn.disabled=false;
   }
 }
-// Explicit button activation for mobile browsers; Enter-key submission remains supported.
-$("save").addEventListener("click",e=>{
+// Use the native submit event for mouse, touch, and keyboard activation.
+$("public-form").addEventListener("submit",e=>{
   e.preventDefault();
   if(!$("save").disabled)savePublicProfile(e);
-});
-$("public-form").addEventListener("submit",e=>{
-  if(!$("save").disabled)savePublicProfile(e);
-  else e.preventDefault();
 });
 
 initialize().catch(err=>{
