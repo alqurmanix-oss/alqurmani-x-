@@ -933,8 +933,8 @@ async function initialize(){
     if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.");
   }
   centralSessionVerified=true;
-  startIdleEnforcement();
   const result=await callApi("me");
+  startEngineSessionMonitor();
   pub=result.profile||{};
   privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null};
   fill();
