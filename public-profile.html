@@ -185,8 +185,8 @@ $("public-form").addEventListener("submit",async e=>{
 });
 initialize().then(()=>document.documentElement.classList.remove("aqx-session-pending")).catch(err=>{
  console.error("AQX public profile:",err);
- if(!centralSessionVerified){location.replace("https://id.alqurmanix.com/login.html");return;}
  document.documentElement.classList.remove("aqx-session-pending");
+ if(!centralSessionVerified){document.querySelectorAll("#public-form input, #public-form select, #public-form textarea, #save").forEach(el=>el.disabled=true);}
  setStatus("تعذر تحميل بيانات الصفحة بعد التحقق من جلسة AQX. لم يتم تسجيل الخروج ولم يتم تفعيل الحفظ.","err");
 });
 })();
