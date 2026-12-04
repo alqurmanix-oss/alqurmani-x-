@@ -657,7 +657,7 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
       </section>
 
       <div class="actions">
-        <button class="btn primary" type="submit" id="save" disabled>حفظ الملف العام</button>
+        <button class="btn primary" type="button" id="save" disabled>حفظ الملف العام</button>
         <span class="hint" id="updated"></span>
       </div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -983,14 +983,14 @@ async function savePublicProfile(e){
     saveInFlight=false;
   }
 }
-// Explicit touch/mouse activation plus native keyboard submission.
-$("save").addEventListener("click",e=>{
+// Bind the save action directly to the button; keep Enter-key form submission.
+$("save").onclick=e=>{
   e.preventDefault();
-  if(!$("save").disabled)savePublicProfile(e);
-});
+  if(!$("save").disabled)void savePublicProfile(e);
+};
 $("public-form").addEventListener("submit",e=>{
   e.preventDefault();
-  if(!$("save").disabled)savePublicProfile(e);
+  if(!$("save").disabled)void savePublicProfile(e);
 });
 
 initialize().catch(err=>{
