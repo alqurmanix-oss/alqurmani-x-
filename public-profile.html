@@ -52,31 +52,8 @@ body{
     linear-gradient(180deg, var(--bg-ivory) 0%, var(--bg-pearl) 100%);
   -webkit-font-smoothing:antialiased;
 }
-html.aqx-session-pending .page{display:none}
 [hidden]{display:none!important}
 
-/* Ambient session loader while verifying AQX session */
-.session-loader{
-  display:none;
-  position:fixed;
-  inset:0;
-  place-items:center;
-  background:linear-gradient(180deg,#fcfaf6,#f5f0fa);
-  z-index:1000;
-  text-align:center;
-  padding:24px;
-}
-html.aqx-session-pending .session-loader{display:grid}
-.loader-orb{
-  width:62px;height:62px;border-radius:20px;
-  background:var(--royal-grad);
-  display:grid;place-items:center;
-  color:#fff;font-weight:900;font-size:20px;letter-spacing:.5px;
-  margin:0 auto 14px;
-  box-shadow:0 14px 34px rgba(103,66,179,.28);
-  animation:pulseOrb 1.6s ease-in-out infinite;
-}
-@keyframes pulseOrb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
 .page{
   width:min(1180px, calc(100% - 28px));
@@ -522,13 +499,6 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
 </style>
 </head>
 <body>
-<div class="session-loader" aria-live="polite">
-  <div>
-    <div class="loader-orb">AQX</div>
-    <b>جاري التحقق من جلسة AQX وتجهيز ملفك العام...</b>
-  </div>
-</div>
-
 <main class="page">
   <header class="top">
     <div class="brand">
@@ -750,13 +720,11 @@ let client,user,session,pub={},avatarUrl="",coverUrl="",
     privatePublicData={age:null,marital_status:null},
     privateDataLoaded=false,centralSessionVerified=false;
 
-let logoutStarted=false;
+let logoutStarted=false,saveInFlight=false;
 async function forceLogout(reason="session_expired"){
   if(logoutStarted)return;
   logoutStarted=true;
   document.documentElement.classList.add("aqx-session-pending");
-  const loader=document.querySelector(".session-loader b");
-  if(loader)loader.textContent="انتهت الجلسة. جارٍ تحويلك لتسجيل الدخول...";
   document.querySelectorAll("button,input,textarea,select").forEach(el=>el.disabled=true);
   try{localStorage.removeItem(SESSION_KEY);}catch{}
   try{sessionStorage.removeItem(SESSION_KEY);}catch{}
@@ -947,6 +915,8 @@ async function initialize(){
 
 async function savePublicProfile(e){
   e.preventDefault();
+  if(saveInFlight)return;
+  saveInFlight=true;
   const btn=$("save");
   btn.disabled=true;
   try{
@@ -1010,9 +980,14 @@ async function savePublicProfile(e){
     setStatus(err.message||"تعذر حفظ الملف العام.","err");
   }finally{
     btn.disabled=false;
+    saveInFlight=false;
   }
 }
-// Use the native submit event for mouse, touch, and keyboard activation.
+// Explicit touch/mouse activation plus native keyboard submission.
+$("save").addEventListener("click",e=>{
+  e.preventDefault();
+  if(!$("save").disabled)savePublicProfile(e);
+});
 $("public-form").addEventListener("submit",e=>{
   e.preventDefault();
   if(!$("save").disabled)savePublicProfile(e);
