@@ -577,8 +577,8 @@ body{position:relative}
           <div class="field"><label for="organization_name">جهة العمل أو المؤسسة</label><input id="organization_name" maxlength="120" placeholder="اسم الشركة أو المؤسسة"></div>
           <div class="field"><label for="country_code">الدولة</label><input id="country_code" type="text" maxlength="100" autocomplete="country-name" placeholder="اكتب اسم الدولة بحرية — مثال: مصر"></div>
           <div class="field"><label for="city">المدينة</label><input id="city" maxlength="100" placeholder="مثال: القاهرة / الرياض / دبي"></div>
-          <div class="field"><label for="age">العمر</label><input id="age" class="readonly" readonly aria-readonly="true" placeholder="يُجلب من الملف الشخصي"></div>
-          <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" readonly aria-readonly="true" placeholder="تُجلب من الملف الشخصي"></div>
+          <div class="field"><label for="date_of_birth_display">تاريخ الميلاد</label><input id="date_of_birth_display" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
+          <div class="field"><label for="marital_status">الحالة الاجتماعية</label><input id="marital_status" class="readonly" type="text" readonly aria-readonly="true" autocomplete="off"></div>
         </div>
       </section>
 
@@ -867,11 +867,12 @@ async function loadPrivateReadOnly(){
     if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED"){await forceLogout("session_expired");return;}
     if(!response.ok||result.success!==true||result.exists!==true||!result.profile)return;
     const personal=result.profile;
+    const birthDate=typeof personal.date_of_birth==="string"?personal.date_of_birth.slice(0,10):"";
     const age=ageFrom(personal.date_of_birth);
     const allowed=["single","married","divorced","widowed","separated"];
     const marital=allowed.includes(personal.marital_status)?personal.marital_status:null;
     privatePublicData={age,marital_status:marital};
-    $("age").value=age===null?"غير مسجل":String(age);
+    $("date_of_birth_display").value=birthDate||"غير مسجل";
     $("marital_status").value=maritalLabel(marital)||"غير مسجل";
     privateDataLoaded=true;
   }catch{}
