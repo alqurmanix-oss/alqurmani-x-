@@ -1011,7 +1011,15 @@ async function savePublicProfile(e){
     btn.disabled=false;
   }
 }
-$("public-form").addEventListener("submit",savePublicProfile);
+// Explicit button activation for mobile browsers; Enter-key submission remains supported.
+$("save").addEventListener("click",e=>{
+  e.preventDefault();
+  if(!$("save").disabled)savePublicProfile(e);
+});
+$("public-form").addEventListener("submit",e=>{
+  if(!$("save").disabled)savePublicProfile(e);
+  else e.preventDefault();
+});
 
 initialize().catch(err=>{
   const message=String(err?.message||"");
