@@ -496,6 +496,18 @@ footer{text-align:center;color:#8b859e;font-size:12px;padding:24px 10px}
   .hero,.panel{padding:16px}
   .field.full{grid-column:auto}
 }
+
+/* Keep the profile layout fixed to the viewport; prevent horizontal page drift. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{position:relative}
+.page,.top,.hero,.workspace,.panel,.hero-grid,.grid,.preview-sticky{min-width:0;max-width:100%}
+.page{width:min(1180px,calc(100% - 28px))}
+@media(max-width:680px){
+  .page{width:calc(100% - 16px);max-width:calc(100% - 16px)}
+  .top,.hero,.panel{min-width:0}
+  .workspace>*{min-width:0;max-width:100%}
+}
+
 </style>
 </head>
 <body>
