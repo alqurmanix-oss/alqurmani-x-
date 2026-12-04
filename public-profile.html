@@ -828,7 +828,7 @@ function startEngineSessionMonitor(){
   };
   if(!monitorStarted){
     monitorStarted=true;
-    window.setInterval(checkEngine,10000);
+    window.setInterval(checkEngine,5000);
   }
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden)checkEngine();
