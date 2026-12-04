@@ -1118,7 +1118,15 @@ async function initialize(){
       credentials:"omit"
     });
     const state=await check.json().catch(()=>({}));
-    if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.");
+    if(state?.valid===false||state?.error==="AQX_SESSION_INVALID_OR_EXPIRED"){
+      throw new Error("AQX_SESSION_INVALID_OR_EXPIRED");
+    }
+    if(!check.ok){
+      throw new Error("تعذر التحقق من جلسة AQX مؤقتًا (HTTP "+check.status+"). لم يتم إنهاء الجلسة؛ أعد تحميل الصفحة بعد قليل.");
+    }
+    if(state?.valid!==true){
+      throw new Error("تعذر تأكيد جلسة AQX من المحرك. لم يتم إنهاء الجلسة؛ أعد المحاولة.");
+    }
   }
   centralSessionVerified=true;
   const result=await callApi("me");
@@ -1234,7 +1242,7 @@ $("public-form").addEventListener("submit",e=>{
 
 initialize().catch(err=>{
   const message=String(err?.message||"");
-  if(/AQX_SESSION_INVALID_OR_EXPIRED|انتهت صلاحية جلسة AQX|جلسة AQX غير متاحة|401/i.test(message)){
+  if(/AQX_SESSION_INVALID_OR_EXPIRED|انتهت صلاحية جلسة AQX|جلسة AQX غير متاحة/.test(message)){
     forceLogout("session_expired");
     return;
   }
