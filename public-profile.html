@@ -122,7 +122,7 @@ const required=["display_name","headline","bio","country_code","city","interests
 function completion(){return Math.round(required.filter(id=>!!val(id)).length/required.length*100)}
 function refreshProgress(){const p=completion();$("public-percent").textContent=p+"%";$("public-bar").style.width=p+"%";$("public-hint").textContent=p===100?"اكتملت الحقول الأساسية للملف العام":"استكمل الحقول الأساسية للوصول إلى 100%";return p}
 required.forEach(id=>{const el=$(id);el.addEventListener("input",refreshProgress);el.addEventListener("change",refreshProgress)});
-function authHeaders(){return {"Authorization":"Bearer "+session.access_token,"x-aqx-session":sessionStorage.getItem(SESSION_KEY)||""}}
+function authHeaders(){return {"Authorization":"Bearer "+session.access_token,"x-aqx-session":sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||""}}
 async function callApi(action,payload={}){const response=await fetch(PROFILE_API,{method:"POST",headers:{...authHeaders(),"Content-Type":"application/json"},body:JSON.stringify({action,...payload}),cache:"no-store",credentials:"omit"});const result=await response.json().catch(()=>({}));if(!response.ok||result.success!==true)throw new Error(result.error||"تعذر الاتصال بمحرك الملف العام.");return result}
 async function uploadImage(inputId,kind){
  const file=$(inputId).files?.[0];if(!file)return "";
@@ -139,7 +139,7 @@ async function handleImage(inputId,kind,field,imgId,placeholderId,controlId){
 $("avatar-file").addEventListener("change",()=>handleImage("avatar-file","avatar","avatar","avatar-preview","avatar-placeholder","avatar-control"));
 $("cover-file").addEventListener("change",()=>handleImage("cover-file","cover","cover","cover-preview","cover-placeholder","cover-control"));
 async function loadPrivateReadOnly(){
-  const token=sessionStorage.getItem(SESSION_KEY)||"";
+  const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";
   const response=await fetch(PRIVATE_PROFILE_API,{method:"GET",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"x-aqx-session":token},cache:"no-store",credentials:"omit"});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.success!==true||result.exists!==true||!result.profile)throw new Error("PRIVATE_PROFILE_LOAD_FAILED");
@@ -157,7 +157,7 @@ async function loadPrivateReadOnly(){
  client=window.supabase.createClient(IDENTITY_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const auth=await client.auth.getSession();if(auth.error||!auth.data?.session?.access_token)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
  session=auth.data.session;user=session.user;
- const token=sessionStorage.getItem(SESSION_KEY)||"";if(token.length<30)throw new Error("رمز جلسة AQX المركزية غير موجود.");
+ const token=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY)||"";if(token.length<30||token.length>100)throw new Error("رمز جلسة AQX المركزية غير موجود أو غير صالح.");
  const check=await fetch(IDENTITY_API+"/v1/session/check",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},body:"{}",cache:"no-store",credentials:"omit"});
  const state=await check.json().catch(()=>({}));if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX.");centralSessionVerified=true;
  const result=await callApi("me");pub=result.profile||{};fill();await loadPrivateReadOnly();$("save").disabled=false;refreshProgress();
