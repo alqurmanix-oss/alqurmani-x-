@@ -750,6 +750,65 @@ let client,user,session,pub={},avatarUrl="",coverUrl="",
     privatePublicData={age:null,marital_status:null},
     privateDataLoaded=false,centralSessionVerified=false;
 
+const IDLE_LIMIT_MS=15*60*1000,
+      IDLE_ACTIVITY_KEY="aqx_public_profile_last_activity_v1",
+      LOGIN_URL="https://id.alqurmanix.com/login.html";
+let idleTimer=null,logoutStarted=false,lastActivityAt=Date.now();
+
+function readLastActivity(){
+  try{
+    const stored=Number(localStorage.getItem(IDLE_ACTIVITY_KEY));
+    if(Number.isFinite(stored)&&stored>0)lastActivityAt=Math.max(lastActivityAt,stored);
+  }catch{}
+  return lastActivityAt;
+}
+
+function markActivity(){
+  if(logoutStarted)return;
+  lastActivityAt=Date.now();
+  try{localStorage.setItem(IDLE_ACTIVITY_KEY,String(lastActivityAt));}catch{}
+}
+
+async function forceLogout(reason="session_expired"){
+  if(logoutStarted)return;
+  logoutStarted=true;
+  if(idleTimer)clearInterval(idleTimer);
+  document.documentElement.classList.add("aqx-session-pending");
+  document.querySelector(".session-loader b").textContent="انتهت الجلسة. جارٍ تحويلك لتسجيل الدخول...";
+  document.querySelectorAll("button,input,textarea,select").forEach(el=>el.disabled=true);
+  try{localStorage.removeItem(SESSION_KEY);localStorage.removeItem(IDLE_ACTIVITY_KEY);}catch{}
+  try{sessionStorage.removeItem(SESSION_KEY);}catch{}
+  try{
+    if(client?.auth?.signOut){
+      await Promise.race([
+        client.auth.signOut({scope:"local"}),
+        new Promise(resolve=>setTimeout(resolve,500))
+      ]);
+    }
+  }catch{}
+  location.replace(LOGIN_URL+"?reason="+encodeURIComponent(reason));
+}
+
+function startIdleEnforcement(){
+  markActivity();
+  const activityEvents=["pointerdown","keydown","touchstart","scroll","click"];
+  activityEvents.forEach(name=>document.addEventListener(name,markActivity,{passive:true,capture:true}));
+  window.addEventListener("storage",event=>{
+    if(event.key===IDLE_ACTIVITY_KEY){
+      const value=Number(event.newValue);
+      if(Number.isFinite(value)&&value>lastActivityAt)lastActivityAt=value;
+    }
+    if(event.key===SESSION_KEY&&event.newValue===null)forceLogout("session_expired");
+  });
+  const enforce=()=>{
+    if(logoutStarted)return;
+    if(Date.now()-readLastActivity()>=IDLE_LIMIT_MS)forceLogout("idle_timeout");
+  };
+  idleTimer=setInterval(enforce,1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)enforce();});
+  window.addEventListener("pageshow",enforce);
+}
+
 function setStatus(msg,type,linkUrl,linkLabel){
   const el=$("status");
   el.textContent=msg;
@@ -1014,6 +1073,7 @@ async function callApi(action,payload={}){
   const result=await response.json().catch(()=>({}));
   const isOk=response.ok&&(result.success===true||result.ok===true||(result.success===undefined&&result.profile!==undefined));
   if(!isOk){
+    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
     console.error("AQX Profile API error:",response.status,result);
     throw new Error(extractApiError(response,result,"تعذر الاتصال بمحرك الملف العام."));
   }
@@ -1038,6 +1098,7 @@ async function uploadImage(inputId,kind){
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||(result.success!==true&&result.ok!==true&&!result.url)||!result.url){
+    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED")await forceLogout("session_expired");
     console.error("AQX Upload API error:",response.status,result);
     throw new Error(extractApiError(response,result,"تعذر رفع الصورة."));
   }
@@ -1069,6 +1130,7 @@ async function loadPrivateReadOnly(){
       credentials:"omit"
     });
     const result=await response.json().catch(()=>({}));
+    if(response.status===401||result?.error==="AQX_SESSION_INVALID_OR_EXPIRED"){await forceLogout("session_expired");return;}
     if(!response.ok||result.success!==true||result.exists!==true||!result.profile)return;
     const personal=result.profile;
     const age=ageFrom(personal.date_of_birth);
@@ -1103,7 +1165,8 @@ async function initialize(){
   session=auth.data.session;
   user=session.user;
   const token=getSessionToken();
-  if(token){
+  if(!token)throw new Error("AQX_SESSION_INVALID_OR_EXPIRED");
+  {
     const check=await fetch(IDENTITY_API+"/v1/session/check",{
       method:"POST",
       headers:{apikey:IDENTITY_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json","x-aqx-session":token},
@@ -1115,6 +1178,7 @@ async function initialize(){
     if(!check.ok||state.valid!==true)throw new Error("انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.");
   }
   centralSessionVerified=true;
+  startIdleEnforcement();
   const result=await callApi("me");
   pub=result.profile||{};
   privatePublicData={age:pub.age??null,marital_status:pub.marital_status??null};
@@ -1193,8 +1257,13 @@ $("public-form").addEventListener("submit",async e=>{
 });
 
 initialize().catch(err=>{
+  const message=String(err?.message||"");
+  if(/AQX_SESSION_INVALID_OR_EXPIRED|انتهت صلاحية جلسة AQX|جلسة AQX غير متاحة|401/i.test(message)){
+    forceLogout("session_expired");
+    return;
+  }
   document.documentElement.classList.remove("aqx-session-pending");
-  setStatus(err.message||"تعذر تهيئة صفحة الملف العام.","err");
+  setStatus(message||"تعذر تهيئة صفحة الملف العام.","err");
 });
 })();
 </script>
