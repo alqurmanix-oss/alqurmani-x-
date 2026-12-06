@@ -161,8 +161,8 @@
   function showSuccess(result) {
     const account = result.account || {};
     const delivery = result.delivery || {};
-    const emailText = delivery.email === "sent" ? "تم إرسال بريد التأكيد." : "تعذر إرسال البريد حاليًا؛ سيُعاد المحاولة تلقائيًا.";
-    const telegramText = delivery.telegram === "sent" ? "وصل تقرير التفعيل إلى بوت تيليجرام." : "تقرير تيليجرام قيد إعادة المحاولة.";
+    const emailText = delivery.email === "sent" ? "تم إرسال بريد التأكيد." : "تعذر إرسال البريد حاليًا؛ سيُعاد المحاولة عند فتح بند المعلنين مرة أخرى.";
+    const telegramText = delivery.telegram === "sent" ? "وصل تقرير التفعيل إلى بوت تيليجرام." : "تعذر إرسال تقرير تيليجرام حاليًا؛ سيُعاد المحاولة عند فتح بند المعلنين مرة أخرى.";
     overlay.querySelector(".aqx-a-inner").innerHTML = `
       <div class="aqx-a-success">✓</div>
       <div class="aqx-a-kicker">AQX ADVERTISERS</div>
