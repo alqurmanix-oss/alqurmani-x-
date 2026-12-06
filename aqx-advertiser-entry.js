@@ -17,10 +17,32 @@
     } catch (_) { return ""; }
   }
 
-  async function request(action) {
+  async function ensureSdk() {
+    if (window.supabase?.createClient) return window.supabase;
+    await new Promise((resolve, reject) => {
+      let script = document.querySelector('script[data-aqx-supabase-sdk="1"]');
+      if (script) {
+        if (window.supabase?.createClient) return resolve();
+        script.addEventListener("load", resolve, { once: true });
+        script.addEventListener("error", reject, { once: true });
+        return;
+      }
+      script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
+      script.async = true;
+      script.dataset.aqxSupabaseSdk = "1";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
     if (!window.supabase?.createClient) throw new Error("تعذر تحميل خدمة الحساب الموحد. حدّث الصفحة ثم حاول مرة أخرى.");
+    return window.supabase;
+  }
+
+  async function request(action) {
+    const sdk = await ensureSdk();
     const client = window.__aqxAdvertiserIdentityClient ||
-      window.supabase.createClient(IDENTITY_URL, IDENTITY_KEY, {
+      sdk.createClient(IDENTITY_URL, IDENTITY_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
       });
     window.__aqxAdvertiserIdentityClient = client;
@@ -139,7 +161,7 @@
   function showSuccess(result) {
     const account = result.account || {};
     const delivery = result.delivery || {};
-    const emailText = delivery.email === "sent" ? "تم إرسال بريد التأكيد." : "سيُعاد التحقق من إرسال البريد عند استعادة مزود البريد.";
+    const emailText = delivery.email === "sent" ? "تم إرسال بريد التأكيد." : "تعذر إرسال البريد حاليًا؛ سيُعاد المحاولة تلقائيًا.";
     const telegramText = delivery.telegram === "sent" ? "وصل تقرير التفعيل إلى بوت تيليجرام." : "تقرير تيليجرام قيد إعادة المحاولة.";
     overlay.querySelector(".aqx-a-inner").innerHTML = `
       <div class="aqx-a-success">✓</div>
