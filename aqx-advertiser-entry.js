@@ -203,6 +203,14 @@
     try {
       const result = await request("status");
       if (result.active && result.account?.status === "active") {
+        if (result.completion_pending) {
+          busy = false;
+          createModal();
+          const button = overlay.querySelector("#aqx-advertiser-confirm");
+          button.textContent = "استكمال ربط حساب المعلن";
+          showError("حسابك الإعلاني نشط بالفعل، لكن بعض خطوات ربط شخصية المعلن أو الإشعارات لم تكتمل. اضغط لاستكمالها.");
+          return;
+        }
         location.assign(DASHBOARD_URL);
         return;
       }
