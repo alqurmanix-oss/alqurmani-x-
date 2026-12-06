@@ -147,7 +147,7 @@
       <h2>تم تفعيل حساب المعلن بنجاح</h2>
       <p class="aqx-a-copy">أصبح حسابك الإعلاني نشطًا، وأُضيفت شخصية <b>معلن AQX</b> إلى قسم «شخصياتي».</p>
       <div class="aqx-a-id">${account.advertiser_id || result.personality?.slug || "AQX"}</div>
-      <div class="aqx-a-delivery">${emailText}<br>تم تسجيل إشعار التفعيل في مركز إشعارات AQX.<br>${telegramText}</div>
+      <div class="aqx-a-delivery">${emailText}<br>${delivery.central_notification === false ? "تعذر تسجيل الإشعار المركزي الآن وسيُعاد التحقق منه." : "تم تسجيل إشعار التفعيل في مركز إشعارات AQX."}<br>${telegramText}</div>
       <button type="button" class="aqx-a-btn" id="aqx-advertiser-open" style="margin-top:19px">الدخول إلى لوحة المعلنين</button>
       <button type="button" class="aqx-a-secondary" id="aqx-advertiser-close">إغلاق</button>`;
     overlay.querySelector("#aqx-advertiser-open").addEventListener("click", () => location.assign(DASHBOARD_URL));
