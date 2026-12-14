@@ -21,7 +21,6 @@
     ticket: "aqx_redirect_ticket"
   };
 
-  document.documentElement.classList.add("aqx-gate-pending");
 
   function redirect(url) {
     window.location.replace(url);
@@ -57,18 +56,11 @@
         throw new Error("UNTRUSTED_DASHBOARD_ORIGIN");
       }
 
-      let restrictedToken = "";
       let sessionToken = "";
       try {
-        restrictedToken = sessionStorage.getItem(STORAGE.restricted) || "";
         sessionToken = sessionStorage.getItem(STORAGE.session) || "";
       } catch {
         throw new Error("SESSION_STORAGE_UNAVAILABLE");
-      }
-
-      if (restrictedToken) {
-        redirect(SECURE_URL);
-        return;
       }
 
       if (!sessionToken || sessionToken.length < 30 || sessionToken.length > 100) {
@@ -106,6 +98,8 @@
         return;
       }
 
+      // Keep the security decision server-side and silent: never reopen secure-aqx.html
+      // just because the user returned to the dashboard from an internal AQX page.
       const security = await post(
         SOC + "/v1/check",
         accessToken,
@@ -123,8 +117,6 @@
         redirect(LOGIN_URL);
         return;
       }
-
-      document.documentElement.classList.remove("aqx-gate-pending");
     } catch {
       clearAqxNormalSession();
       redirect(LOGIN_URL);
