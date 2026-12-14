@@ -9,7 +9,6 @@
   const SUPABASE_URL = "https://fkiokwwztbyztleeuwks.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
   const IDENTITY = SUPABASE_URL + "/functions/v1/aqx-identity";
-  const SOC = SUPABASE_URL + "/functions/v1/aqx-soc";
   const LOGIN_URL = "https://id.alqurmanix.com/login.html";
   const SECURE_URL = "https://id.alqurmanix.com/secure-aqx.html";
   const STORAGE = {
@@ -21,7 +20,6 @@
     ticket: "aqx_redirect_ticket"
   };
 
-  document.documentElement.classList.add("aqx-gate-pending");
 
   function redirect(url) {
     window.location.replace(url);
@@ -106,25 +104,8 @@
         return;
       }
 
-      const security = await post(
-        SOC + "/v1/check",
-        accessToken,
-        sessionToken,
-        { action: "dashboard_access", client_telemetry: { source: "dashboard_entry_guard" } }
-      );
-
-      if (
-        !security.response.ok ||
-        security.data.success !== true ||
-        security.data.decision !== "allow" ||
-        security.data.verified !== true
-      ) {
-        clearAqxNormalSession();
-        redirect(LOGIN_URL);
-        return;
-      }
-
-      document.documentElement.classList.remove("aqx-gate-pending");
+      // Security portal verification is completed by secure-aqx.html using its one-time redirect ticket.
+      // Do not reopen the portal or repeat SOC checks on ordinary internal dashboard returns.
     } catch {
       clearAqxNormalSession();
       redirect(LOGIN_URL);
