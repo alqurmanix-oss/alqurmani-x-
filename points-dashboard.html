@@ -3,349 +3,347 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AQX POINTS | منظومة النقاط الأفخم في العالم الرقمي</title>
-<meta name="description" content="AQX POINTS منظومة نقاط ومكافآت فاخرة: اكسب، استبدل، حوّل واشترِ النقاط، وارتقِ بين المستويات داخل مجتمع القرماني إكس.">
+<title>AQX POINTS | حيث تتحول نقاطك إلى قيمة</title>
+<meta name="description" content="AQX POINTS منظومة مكافآت فاخرة: اكسب، استبدل، حوّل واشترِ النقاط وارتقِ بين المستويات داخل عالم القرماني إكس.">
 <meta name="theme-color" content="#7c5cff">
-<meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src * data: blob:; connect-src https:; frame-ancestors 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src * data: blob:; connect-src https:">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 12l6 14 15 1-11 10 4 15-14-8-14 8 4-15L11 27l15-1z' fill='white'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--v:#7c5cff;--v2:#a78bfa;--c:#22d3ee;--p:#f472b6;--g:#f5b942;--ink:#2a2354;--mut:#6b6598;--bg:#f6f3ff;--card:rgba(255,255,255,.72);--ln:rgba(124,92,255,.18);--sh:0 20px 60px -20px rgba(124,92,255,.35)}
+:root{--v:#7c5cff;--c:#22d3ee;--p:#f472b6;--g:#f5b942;--ink:#251f4d;--mut:#6a6496;--ln:rgba(124,92,255,.16);--gl:rgba(255,255,255,.72);--sh:0 30px 80px -30px rgba(90,60,200,.4);--a:#7c5cff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:clip}
 html{scroll-behavior:smooth}
-body{font-family:Cairo,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 85% -10%,#e4dcff 0,transparent 60%),radial-gradient(900px 600px at 0% 20%,#d9f6ff 0,transparent 55%),radial-gradient(900px 700px at 60% 100%,#ffe3f1 0,transparent 55%),var(--bg);overflow-x:hidden;line-height:1.8}
-canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
-main,header,footer,section{position:relative;z-index:1}
-.wrap{max-width:1240px;margin:auto;padding:0 20px}
-nav{position:fixed;top:12px;inset-inline:12px;z-index:50;max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-radius:22px;background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--ln);box-shadow:var(--sh)}
-.logo{font-family:Orbitron;font-weight:800;letter-spacing:2px;font-size:18px;background:linear-gradient(90deg,var(--v),var(--c));-webkit-background-clip:text;color:transparent;display:flex;align-items:center;gap:8px;text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--v2),var(--c));display:grid;place-items:center;color:#fff;font-style:normal;-webkit-text-fill-color:#fff}
-.links{display:flex;gap:4px;flex-wrap:wrap}
-.links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:6px 12px;border-radius:12px;transition:.25s}
-.links a:hover{background:rgba(124,92,255,.12);color:var(--v)}
-.btn{border:0;cursor:pointer;font:700 15px Cairo;padding:12px 26px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--v),#5b8cff 60%,var(--c));box-shadow:0 12px 30px -10px rgba(124,92,255,.7);transition:.3s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 18px 40px -10px rgba(124,92,255,.8)}
-.btn.alt{background:#fff;color:var(--v);box-shadow:0 8px 24px -12px rgba(124,92,255,.5);border:1px solid var(--ln)}
-.btn.gold{background:linear-gradient(135deg,#f5b942,#f472b6);box-shadow:0 12px 30px -10px rgba(244,114,182,.7)}
-.hero{padding:150px 0 70px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.tag{display:inline-flex;gap:8px;align-items:center;padding:6px 16px;border-radius:99px;background:#fff;border:1px solid var(--ln);font-size:13px;font-weight:700;color:var(--v);box-shadow:var(--sh)}
-.tag b{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2);animation:pl 1.6s infinite}
-@keyframes pl{50%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
-h1{font-size:clamp(34px,5.4vw,66px);line-height:1.25;font-weight:900;margin:18px 0}
-h1 span{background:linear-gradient(90deg,var(--v),var(--p),var(--c));-webkit-background-clip:text;color:transparent;background-size:200%;animation:sh 6s linear infinite}
-@keyframes sh{to{background-position:200%}}
-.lead{color:var(--mut);font-size:18px;max-width:560px}
+body{font-family:Cairo,system-ui,sans-serif;color:var(--ink);line-height:1.8;background:#f7f4ff}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:dr 18s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:min(60vw,640px);aspect-ratio:1;background:#cdbfff;top:-12%;right:-10%}
+.bg i:nth-child(2){width:min(55vw,560px);aspect-ratio:1;background:#bdf1ff;top:30%;left:-12%;animation-delay:-6s}
+.bg i:nth-child(3){width:min(50vw,520px);aspect-ratio:1;background:#ffd3ea;bottom:-12%;right:10%;animation-delay:-11s}
+@keyframes dr{to{transform:translate(40px,-30px) scale(1.15)}}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top,main,footer{position:relative;z-index:1}
+.w{width:min(1200px,100% - 32px);margin-inline:auto}
+.top{position:fixed;top:12px;inset-inline:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
+.top>div{pointer-events:auto;width:min(1200px,100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;border-radius:22px;background:var(--gl);backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:var(--sh)}
+.logo{font:800 17px Orbitron;letter-spacing:2px;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#22d3ee);display:grid;place-items:center;color:#fff;font-style:normal}
+.btn{border:0;cursor:pointer;font:800 15px Cairo;padding:12px 24px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--v),#5b8cff 55%,var(--c));box-shadow:0 14px 30px -12px rgba(124,92,255,.8);transition:.3s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{transform:translateY(-3px)}
+.btn.o{background:#fff;color:var(--v);border:1px solid var(--ln);box-shadow:0 10px 24px -14px rgba(124,92,255,.6)}
+.btn.g{background:linear-gradient(135deg,#f5b942,#f472b6)}
+.hero{min-height:100svh;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,60px);align-items:center;padding:120px 0 60px}
+.tag{display:inline-flex;gap:8px;align-items:center;padding:6px 16px;border-radius:99px;background:#fff;border:1px solid var(--ln);font-weight:700;font-size:13px;color:var(--v)}
+.tag b{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pl 1.6s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+h1{font-size:clamp(34px,6.2vw,74px);font-weight:900;line-height:1.2;margin:16px 0}
+h1 span{background:linear-gradient(90deg,#7c5cff,#f472b6,#22d3ee,#7c5cff);background-size:300%;-webkit-background-clip:text;color:transparent;animation:sh 7s linear infinite}
+@keyframes sh{to{background-position:300%}}
+.lead{color:var(--mut);font-size:clamp(15px,1.8vw,19px);max-width:540px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.mini{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}
-.mini div{font-size:13px;color:var(--mut)}
-.mini b{display:block;font:800 26px Orbitron;color:var(--ink)}
-.orb{position:relative;aspect-ratio:1;max-width:520px;margin:auto;width:100%}
-.orb .core{position:absolute;inset:14%;border-radius:36%;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(231,224,255,.8));backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:0 40px 90px -30px rgba(124,92,255,.65),inset 0 0 60px rgba(255,255,255,.9);padding:26px;display:flex;flex-direction:column;justify-content:space-between;animation:fl 7s ease-in-out infinite}
-@keyframes fl{50%{transform:translateY(-16px) rotate(-1.5deg)}}
-.orb .ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(124,92,255,.35);animation:sp 30s linear infinite}
-.orb .ring.r2{inset:7%;border-color:rgba(34,211,238,.45);animation-duration:22s;animation-direction:reverse}
-.orb .ring i{position:absolute;top:-8px;left:50%;width:16px;height:16px;border-radius:50%;background:var(--v);box-shadow:0 0 20px var(--v)}
-.orb .r2 i{background:var(--c);box-shadow:0 0 20px var(--c)}
+.stage{perspective:1200px;display:grid;place-items:center;min-height:min(70vw,520px)}
+.ob{position:relative;width:min(100%,460px);aspect-ratio:1;transform-style:preserve-3d;transition:transform .2s}
+.rg{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(124,92,255,.35);animation:sp 28s linear infinite}
+.rg.b{inset:9%;border-color:rgba(34,211,238,.5);animation-duration:20s;animation-direction:reverse}
+.rg.c{inset:-6%;border-color:rgba(244,114,182,.35);animation-duration:40s}
+.rg i{position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--v);box-shadow:0 0 22px var(--v)}
+.rg.b i{background:var(--c);box-shadow:0 0 22px var(--c)}.rg.c i{background:var(--p);box-shadow:0 0 22px var(--p)}
 @keyframes sp{to{transform:rotate(360deg)}}
-.core small{color:var(--mut);font-weight:700}
-.core .bal{font:800 clamp(30px,4.6vw,48px) Orbitron;color:var(--ink)}
-.core .usd{color:var(--v);font-weight:800}
-.spark{width:100%;height:80px}
-.sec{padding:80px 0}
-.sh2{text-align:center;max-width:720px;margin:0 auto 46px}
-.sh2 em{font-style:normal;color:var(--v);font-weight:800;letter-spacing:3px;font:700 12px Orbitron}
-.sh2 h2{font-size:clamp(26px,3.8vw,44px);font-weight:900;margin:8px 0}
-.sh2 p{color:var(--mut)}
-.grid{display:grid;gap:20px}
-.g4{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:26px;padding:26px;box-shadow:var(--sh);transition:.35s;position:relative;overflow:hidden}
-.card:hover{transform:translateY(-8px);border-color:rgba(124,92,255,.5)}
-.card .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#ece6ff,#dff8ff);margin-bottom:14px}
-.card h3{font-size:20px;font-weight:800}
-.card p{color:var(--mut);font-size:14.5px}
-.card .file{display:inline-block;margin-top:12px;font:600 11px Orbitron;color:var(--v);background:rgba(124,92,255,.1);padding:3px 10px;border-radius:8px;direction:ltr}
-.lv{display:flex;gap:10px;overflow:auto;padding:10px 4px;scrollbar-width:none}
-.lv div{flex:1;min-width:150px;text-align:center;padding:22px 10px;border-radius:22px;background:#fff;border:1px solid var(--ln);box-shadow:var(--sh);transition:.3s}
-.lv div:hover{transform:translateY(-6px)}
-.lv div.on{background:linear-gradient(145deg,#fff7e0,#ffe9f5);border-color:var(--g)}
-.lv b{font-size:34px;display:block}
-.bar{height:12px;border-radius:99px;background:rgba(124,92,255,.14);overflow:hidden;margin-top:16px}
+.cd{position:absolute;inset:17%;border-radius:12%;padding:6%;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(224,214,255,.75) 60%,rgba(200,242,255,.7));border:1px solid #fff;box-shadow:0 50px 90px -30px rgba(90,60,200,.6),inset 0 0 60px #fff;transform:translateZ(60px);animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:translateZ(60px) translateY(-14px)}}
+.cd small{color:var(--mut);font-weight:700;font-size:clamp(10px,1.6vw,13px)}
+.cd .bal{font:800 clamp(24px,5vw,44px) Orbitron}
+.cd .u{color:var(--v);font-weight:800;font-size:clamp(11px,1.8vw,14px)}
+.ch{position:absolute;padding:8px 14px;border-radius:16px;background:var(--gl);backdrop-filter:blur(12px);border:1px solid #fff;box-shadow:var(--sh);font-weight:800;font-size:clamp(11px,1.8vw,14px);transform:translateZ(110px);animation:fl 6s ease-in-out infinite}
+.ch.a{top:6%;right:0}.ch.b{bottom:12%;left:-2%;animation-delay:-2s}.ch.c{bottom:-2%;right:12%;animation-delay:-4s}
+.mq{overflow:hidden;border-block:1px solid var(--ln);background:rgba(255,255,255,.5);backdrop-filter:blur(8px);padding:14px 0}
+.mq div{display:flex;gap:44px;width:max-content;animation:mq 30s linear infinite;font:800 clamp(16px,2.4vw,24px) Cairo;color:var(--mut)}
+.mq b{color:var(--v)}
+@keyframes mq{to{transform:translateX(50%)}}
+.sec{padding:clamp(56px,9vw,110px) 0}
+.hd{text-align:center;max-width:720px;margin:0 auto 44px}
+.hd em{font:700 12px Orbitron;letter-spacing:4px;color:var(--v);font-style:normal}
+.hd h2{font-size:clamp(26px,4.4vw,48px);font-weight:900;line-height:1.3;margin:6px 0}
+.hd p{color:var(--mut)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:30px;padding:26px;background:var(--gl);backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:var(--sh);transition:.4s;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--a),transparent 68%);opacity:.38;top:-70px;inset-inline-end:-60px;transition:.5s}
+.tile:hover{transform:translateY(-8px)}.tile:hover::before{transform:scale(1.4)}
+.tile .ic{position:absolute;top:22px;inset-inline-start:22px;font-size:34px}
+.tile h3{font-size:21px;font-weight:900;position:relative}
+.tile p{color:var(--mut);font-size:14.5px;position:relative}
+.t2{grid-column:span 2}.t2r{grid-row:span 2}
+.path{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.st{text-align:center;padding:24px 8px;border-radius:26px;background:var(--gl);border:1px solid #fff;box-shadow:var(--sh);transition:.35s}
+.st:hover{transform:translateY(-8px)}
+.st b{display:block;font-size:40px}
+.st.on{background:linear-gradient(150deg,#fff6dc,#ffe4f3);border-color:var(--g)}
+.bar{height:12px;border-radius:99px;background:rgba(124,92,255,.14);overflow:hidden;margin-top:14px}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--v),var(--c));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--ln)}
+.box2{margin-top:18px;padding:20px 24px;border-radius:26px;background:var(--gl);border:1px solid #fff;box-shadow:var(--sh)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{border-radius:28px;padding:24px;background:var(--gl);backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:var(--sh);transition:.35s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-6px)}
+.card .ic{font-size:30px;margin-bottom:6px}
+.card h3{font-size:19px;font-weight:800}.card p{color:var(--mut);font-size:14px}
+.pos{color:#16a34a;font-weight:800;direction:ltr;display:inline-block}.neg{color:#e11d48;font-weight:800;direction:ltr;display:inline-block}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end}
+.pd{text-align:center;padding:22px 10px;border-radius:28px;background:var(--gl);border:1px solid #fff;box-shadow:var(--sh)}
+.pd.m{padding-block:42px;background:linear-gradient(150deg,#fff6dc,#ffe4f3)}
+.pd b{display:block;font-size:42px}
+.pd .n{font:800 clamp(14px,2.4vw,22px) Orbitron}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--ln)}
 .row:last-child{border:0}
-.pos{color:#16a34a;font-weight:800;direction:ltr}.neg{color:#e11d48;font-weight:800;direction:ltr}
-.rank{display:flex;align-items:center;gap:12px}
-.rank span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#fff3c4,#ffd6ec);font-size:20px}
-.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
-.tabs button{border:1px solid var(--ln);background:#fff;padding:8px 18px;border-radius:14px;font:700 14px Cairo;cursor:pointer;color:var(--ink);transition:.25s}
-.tabs button.on{background:var(--v);color:#fff}
-.ad{position:relative;z-index:1;margin:30px auto;max-width:1240px;padding:0 20px;text-align:center}
-.ad .box{border-radius:22px;background:rgba(255,255,255,.65);border:1px dashed var(--ln);padding:10px;min-height:100px;overflow:hidden}
-.ad small{display:block;color:var(--mut);font-size:11px;margin-bottom:4px;letter-spacing:2px}
-.faq details{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px 22px;margin-bottom:12px;cursor:pointer}
-.faq summary{font-weight:800;list-style:none}
-.faq p{color:var(--mut);margin-top:8px}
-footer{margin-top:70px;padding:60px 0 30px;background:linear-gradient(180deg,transparent,rgba(167,139,250,.28) 40%,rgba(34,211,238,.18))}
-.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
-.fg a{display:block;color:var(--mut);text-decoration:none;font-size:14px;padding:3px 0}
+.cta2{text-align:center;padding:clamp(34px,6vw,70px) 20px;border-radius:40px;background:linear-gradient(135deg,#7c5cff,#5b8cff 50%,#22d3ee);color:#fff;box-shadow:0 50px 100px -40px rgba(90,60,200,.8);position:relative;overflow:hidden}
+.cta2::after{content:"";position:absolute;inset:-50% auto auto -10%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%)}
+.cta2 h2{font-size:clamp(26px,4.6vw,52px);font-weight:900;position:relative}
+.cta2 p{opacity:.9;position:relative;margin:8px auto 22px;max-width:560px}
+.cta2 .btn{position:relative;background:#fff;color:var(--v)}
+.ad{width:min(1200px,100% - 32px);margin:26px auto;text-align:center;position:relative;z-index:1;overflow:hidden}
+.ad small{display:block;font-size:11px;letter-spacing:3px;color:var(--mut)}
+.ad .bx{min-height:90px;border-radius:22px;background:rgba(255,255,255,.55);border:1px dashed var(--ln);padding:8px;overflow:hidden}
+footer{margin-top:60px;padding:56px 0 28px;background:linear-gradient(180deg,transparent,rgba(167,139,250,.28) 45%,rgba(34,211,238,.2))}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
+.fg a{display:block;color:var(--mut);text-decoration:none;padding:3px 0;font-size:14px;cursor:pointer}
 .fg a:hover{color:var(--v)}
-.fg h4{margin-bottom:8px}
-.copy{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;border-top:1px solid var(--ln);padding-top:18px}
-#up{position:fixed;bottom:22px;inset-inline-start:22px;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;z-index:60;color:#fff;font-size:22px;background:linear-gradient(135deg,var(--v),var(--c));box-shadow:0 14px 34px -8px rgba(124,92,255,.8);opacity:0;pointer-events:none;transform:translateY(20px) rotate(0);transition:opacity .4s,transform .6s}
-#up.show{opacity:1;pointer-events:auto;transform:none}
-#up.flip{transform:rotate(360deg) scale(1.15)}
-.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(60,40,120,.35);backdrop-filter:blur(10px)}
-.ov.on{display:grid;animation:fi .35s}
-@keyframes fi{from{opacity:0}}
-.md{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:34px;padding:34px 30px 28px;background:linear-gradient(160deg,#fff,#f1ecff 55%,#e3f8ff);border:1px solid #fff;box-shadow:0 50px 120px -30px rgba(80,50,200,.6),inset 0 0 0 1px rgba(124,92,255,.15);animation:pop .55s cubic-bezier(.2,1.2,.3,1)}
-@keyframes pop{from{transform:scale(.8) translateY(40px);opacity:0}}
-.md::before{content:"";position:absolute;inset:-40% -20% auto auto;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--a,#a78bfa),transparent 65%);opacity:.5;pointer-events:none}
-.md.t-buy{--a:#f5b942}.md.t-send{--a:#22d3ee}.md.t-redeem{--a:#f472b6}.md.t-level{--a:#a78bfa}.md.t-ref{--a:#34d399}.md.t-ad{--a:#fb7185}.md.t-note{--a:#60a5fa}
-.md h3{font-size:26px;font-weight:900;position:relative}
-.md .sub{color:var(--mut);margin-bottom:18px;position:relative}
-.md .x{position:absolute;top:16px;inset-inline-start:16px;width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);background:#fff;cursor:pointer;font-size:16px;z-index:2}
-.md .x:disabled{opacity:.35;cursor:not-allowed}
-.md label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px;position:relative}
-.md input,.md select{width:100%;padding:13px 16px;border-radius:16px;border:1px solid var(--ln);background:rgba(255,255,255,.9);font:600 15px Cairo;color:var(--ink);outline:0;position:relative}
-.md input:focus,.md select:focus{border-color:var(--v);box-shadow:0 0 0 4px rgba(124,92,255,.15)}
-.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.copy{text-align:center;color:var(--mut);font-size:13px;margin-top:30px;padding-top:16px;border-top:1px solid var(--ln)}
+#mb{position:fixed;right:0;top:50%;translate:0 -50%;z-index:60;width:58px;height:68px;border:1px solid #fff;border-right:0;border-radius:24px 0 0 24px;background:var(--gl);backdrop-filter:blur(16px);cursor:pointer;display:grid;place-items:center;box-shadow:-10px 20px 50px -18px rgba(90,60,200,.6);transition:.4s}
+#mb:hover{width:68px}
+#mb svg{width:40px;height:40px;animation:hu 6s linear infinite;overflow:visible}
+@keyframes hu{to{filter:hue-rotate(360deg)}}
+#mb svg g{transform-origin:50% 50%;transform-box:fill-box}
+#mb svg .w1{animation:sp 9s linear infinite}#mb svg .w2{animation:sp 7s linear infinite reverse}#mb svg .w3{animation:sp 5s linear infinite}#mb svg .w4{animation:sp 3s linear infinite reverse}
+#up{position:fixed;bottom:20px;left:20px;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;z-index:55;color:#fff;font-size:22px;background:linear-gradient(135deg,var(--v),var(--c));box-shadow:0 14px 34px -8px rgba(124,92,255,.8);opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .7s}
+#up.s{opacity:1;pointer-events:auto;transform:none}#up.f{transform:rotate(360deg) scale(1.15)}
+.sh{position:fixed;inset:0;z-index:70;display:none;background:rgba(50,30,110,.35);backdrop-filter:blur(8px)}
+#pn{position:fixed;z-index:80;top:12px;bottom:12px;right:12px;width:min(390px,calc(100vw - 24px));display:none;flex-direction:column;border-radius:34px;background:linear-gradient(170deg,rgba(255,255,255,.96),rgba(238,231,255,.94) 55%,rgba(220,246,255,.94));border:1px solid #fff;box-shadow:0 40px 120px -30px rgba(70,40,190,.7);overflow:hidden}
+#pn .hd2{padding:22px 20px 14px;position:relative;text-align:center;border-bottom:1px solid var(--ln)}
+#pn .x{position:absolute;top:14px;inset-inline-start:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);background:#fff;cursor:pointer;font-size:16px;transition:.3s}
+#pn .x:hover{transform:rotate(180deg)}
+#clk{font:800 28px Orbitron;margin-top:8px;direction:ltr}
+#dt{color:var(--mut);font-weight:700;font-size:13px}
+#pn ul{list-style:none;overflow:auto;padding:10px;flex:1;scrollbar-width:thin}
+#pn li button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:10px 12px;border-radius:18px;cursor:pointer;font:700 15px Cairo;color:var(--ink);text-align:start;transition:.3s;--a:#7c5cff}
+#pn li button:hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 16%,white));transform:translateX(-6px)}
+#pn li .e{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--a) 18%,white);box-shadow:0 8px 18px -8px var(--a);flex:none}
+#pn li button:hover .e{animation:var(--fx) .8s}
+@keyframes f0{to{transform:rotate(360deg)}}@keyframes f1{40%{transform:translateY(-8px)}70%{transform:translateY(0)}}@keyframes f2{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes f3{50%{transform:scale(1.35)}}@keyframes f4{to{transform:rotateY(360deg)}}@keyframes f5{30%{transform:translateX(5px)}60%{transform:translateX(-5px)}}
+.dv{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:12px;background:rgba(50,30,110,.4);backdrop-filter:blur(12px)}
+.dc{position:relative;width:min(1080px,100%);max-height:calc(100svh - 24px);overflow:auto;border-radius:34px;padding:clamp(18px,3vw,36px);background:linear-gradient(160deg,#fff,#f1ecff 55%,#e3f8ff);border:1px solid #fff;box-shadow:0 60px 140px -30px rgba(70,40,190,.7)}
+.dc::before{content:"";position:absolute;inset:-120px -80px auto auto;width:380px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--a),transparent 65%);opacity:.4;pointer-events:none}
+.dc .x{position:sticky;top:0;float:left;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;cursor:pointer;z-index:3}
+.dc h3{font-size:clamp(22px,3.4vw,32px);font-weight:900;position:relative}
+.dc .sb{color:var(--mut);margin-bottom:18px;position:relative}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;position:relative}
+.kp div{padding:16px;border-radius:22px;background:rgba(255,255,255,.85);border:1px solid var(--ln)}
+.kp small{color:var(--mut);font-weight:700}.kp b{display:block;font:800 22px Orbitron}
+.dc .two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px;position:relative}
+.dc .pnl{padding:18px;border-radius:24px;background:rgba(255,255,255,.85);border:1px solid var(--ln);min-width:0}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px;position:relative}
 .pk button{padding:14px 6px;border-radius:18px;border:1px solid var(--ln);background:#fff;cursor:pointer;font:800 14px Cairo;color:var(--ink);transition:.25s}
 .pk button small{display:block;color:var(--mut);font-weight:600}
 .pk button.on,.pk button:hover{border-color:var(--v);background:#f1ecff;transform:translateY(-3px)}
-.sum{margin:16px 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.8);border:1px dashed var(--ln);font-weight:700;position:relative}
-.md .btn{width:100%;justify-content:center;margin-top:8px;position:relative}
-.tbar{height:8px;border-radius:99px;background:rgba(124,92,255,.15);overflow:hidden;margin:14px 0;position:relative}
-.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--p),var(--g));transform-origin:right}
-.ovr{position:fixed;inset:0;z-index:300;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle,#ff2a4a,#9b0020);color:#fff;animation:al .5s infinite alternate}
-.ovr.on{display:grid}
-@keyframes al{to{filter:brightness(1.35)}}
-.ovr h2{font-size:clamp(28px,6vw,60px);font-weight:900}
-.ovr p{max-width:620px;margin:12px auto}
-.ovr .sh{font-size:90px}
-.toast{position:fixed;bottom:20px;inset-inline-end:20px;z-index:90;width:min(360px,calc(100% - 40px));border-radius:24px;padding:18px;background:linear-gradient(150deg,#fff,#efe9ff);border:1px solid #fff;box-shadow:0 30px 70px -20px rgba(80,50,200,.6);transform:translateY(160%);transition:.6s cubic-bezier(.2,1.2,.3,1)}
+.dc label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px;position:relative}
+.dc input,.dc select{width:100%;padding:13px 16px;border-radius:16px;border:1px solid var(--ln);background:#fff;font:600 15px Cairo;color:var(--ink);outline:0;position:relative}
+.dc .btn{width:100%;margin-top:12px;position:relative}
+.tb{height:8px;border-radius:99px;background:rgba(124,92,255,.15);overflow:hidden;margin:12px 0;position:relative}
+.tb i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--g));transform-origin:right}
+.toast{position:fixed;bottom:16px;inset-inline-end:16px;z-index:85;width:min(360px,calc(100% - 32px));border-radius:24px;padding:18px;background:linear-gradient(150deg,#fff,#efe9ff);border:1px solid #fff;box-shadow:0 30px 70px -20px rgba(80,50,200,.6);transform:translateY(170%);transition:.6s cubic-bezier(.2,1.2,.3,1)}
 .toast.on{transform:none}
 .toast .x{position:absolute;top:10px;inset-inline-start:10px;border:0;background:rgba(124,92,255,.12);width:28px;height:28px;border-radius:50%;cursor:pointer}
-.wide{position:fixed;inset-inline:0;bottom:0;z-index:95;padding:14px 20px 18px;background:linear-gradient(90deg,#fff,#efe9ff,#e3f8ff);border-top:1px solid var(--ln);box-shadow:0 -20px 60px -20px rgba(80,50,200,.5);transform:translateY(110%);transition:.6s}
+.wide{position:fixed;inset-inline:0;bottom:0;z-index:84;padding:14px 16px 16px;background:linear-gradient(90deg,#fff,#efe9ff,#e3f8ff);border-top:1px solid var(--ln);box-shadow:0 -20px 60px -20px rgba(80,50,200,.5);transform:translateY(110%);transition:.6s}
 .wide.on{transform:none}
-.wide .in{max-width:1240px;margin:auto;position:relative;text-align:center}
-.wide .x{position:absolute;top:-4px;inset-inline-start:0;border:1px solid var(--ln);background:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer}
-@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:120px}.links{display:none}.fg{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.wide .in{width:min(1200px,100%);margin:auto;position:relative}
+.wide .x{position:absolute;top:-4px;inset-inline-start:0;border:1px solid var(--ln);background:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;z-index:2}
+.x:disabled{opacity:.35;cursor:not-allowed}
+.red{position:fixed;inset:0;z-index:300;display:none;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle,#ff2a4a,#9b0020);color:#fff;animation:al .5s infinite alternate}
+.red.on{display:grid}@keyframes al{to{filter:brightness(1.35)}}
+.red h2{font-size:clamp(26px,6vw,56px);font-weight:900}.red p{max-width:600px;margin:10px auto}.red .z{font-size:84px}
+.rv{opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:104px;text-align:center}.lead{margin-inline:auto}.cta{justify-content:center}.bento{grid-template-columns:1fr 1fr}.t2{grid-column:span 2}.t2r{grid-row:auto}.path{grid-template-columns:repeat(3,1fr)}.fg{grid-template-columns:1fr 1fr}.dc .two{grid-template-columns:1fr}}
+@media(max-width:560px){.bento{grid-template-columns:1fr}.t2{grid-column:auto}.path{grid-template-columns:repeat(2,1fr)}.podium{grid-template-columns:1fr}.pd.m{order:-1}.fg{grid-template-columns:1fr}.top .btn{padding:10px 16px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="bg"><i></i><i></i><i></i></div>
 <canvas id="fx"></canvas>
 
-<nav>
-<a class="logo" href="#top" data-file="index.html"><i>★</i>AQX POINTS</a>
-<div class="links">
-<a href="#features" data-file="points/earn.html">اكسب</a>
-<a href="#levels" data-file="points/levels.html">المستويات</a>
-<a href="#missions" data-file="points/missions.html">المهام</a>
-<a href="#rank" data-file="points/leaderboard.html">الترتيب</a>
-<a href="#wallet" data-file="points/wallet.html">المحفظة</a>
-<a href="#offers" data-file="points/offers.html">العروض</a>
-<a href="#faq" data-file="points/faq.html">الأسئلة</a>
-</div>
-<button class="btn" data-open="buy">ابدأ الآن</button>
-</nav>
+<div class="top"><div>
+<a class="logo" href="#"><i>★</i>AQX POINTS</a>
+<button class="btn" data-buy>ابدأ الآن</button>
+</div></div>
 
-<header id="top" class="wrap hero">
-<div>
-<span class="tag"><b></b> منظومة حية · مرتبطة بمجتمعات القرماني إكس</span>
-<h1>نقاطك ليست أرقامًا،<br>بل <span>قيمة تعيش معك</span></h1>
-<p class="lead">AQX POINTS تجربة مكافآت راقية تجمع ما تكسبه من كل مجتمع في محفظة واحدة، وتحوّله إلى هدايا وعروض وفرص حصرية بقيمة مرجعية واضحة وشفافية كاملة.</p>
-<div class="cta">
-<button class="btn" data-open="buy">★ اشترِ النقاط</button>
-<button class="btn alt" data-open="send">⇄ حوّل النقاط</button>
-<button class="btn gold" data-open="redeem">🎁 استبدل مكافأة</button>
+<button id="mb" aria-label="القائمة"><svg viewBox="0 0 40 40" fill="none" stroke-width="2.2" stroke-linejoin="round"><g class="w1"><rect x="2" y="2" width="36" height="36" rx="10" stroke="#7c5cff"/></g><g class="w2"><rect x="8" y="8" width="24" height="24" rx="7" stroke="#22d3ee"/></g><g class="w3"><rect x="13" y="13" width="14" height="14" rx="4" stroke="#f472b6"/></g><g class="w4"><rect x="17.5" y="17.5" width="5" height="5" rx="1.5" fill="#f5b942" stroke="#f5b942"/></g></svg></button>
+<div class="sh" id="sh"></div>
+<aside id="pn" aria-label="القائمة">
+<div class="hd2"><button class="x" id="px">✕</button><a class="logo" style="justify-content:center"><i>★</i>AQX POINTS</a><div id="clk"></div><div id="dt"></div></div>
+<ul id="ml"></ul>
+</aside>
+<div class="dv" id="dv"><div class="dc" id="dc"></div></div>
+
+<main>
+<header class="w hero">
+<div class="rv">
+<span class="tag"><b></b>منظومة حية داخل عالم القرماني إكس</span>
+<h1>نقاطك ليست أرقامًا،<br><span>بل قيمة تعيش معك</span></h1>
+<p class="lead">اجمع ما تكسبه من كل مجتمع في محفظة واحدة، وحوّله إلى هدايا وعروض وفرص حصرية بقيمة مرجعية واضحة وشفافية كاملة.</p>
+<div class="cta"><button class="btn" data-buy>★ اشترِ النقاط</button><button class="btn o" data-send>⇄ حوّل النقاط</button><button class="btn g" data-view="ov">لوحة التحكم</button></div>
 </div>
-<div class="mini">
-<div><b data-n="rate">0</b>نقطة = دولار واحد</div>
-<div><b data-n="members">0</b>عضو نشط</div>
-<div><b data-n="rewards">0</b>مكافأة متاحة</div>
-</div>
-<div class="orb">
-<div class="ring"><i></i></div><div class="ring r2"><i></i></div>
-<div class="core">
-<div><small>رصيدك من نقاط AQX</small><div class="bal" id="bal">0</div><div class="usd" id="usd"></div></div>
-<svg class="spark" id="spark" viewBox="0 0 300 80" preserveAspectRatio="none"></svg>
-<div><small>المستوى الحالي</small><b id="lvn"></b><div class="bar"><i id="lvb"></i></div></div>
-</div>
-</div>
+<div class="stage rv"><div class="ob" id="ob">
+<div class="rg c"><i></i></div><div class="rg"><i></i></div><div class="rg b"><i></i></div>
+<div class="cd"><div><small>رصيدك من نقاط AQX</small><div class="bal" id="bal">0</div><div class="u" id="usd"></div></div><div><small>المستوى الحالي</small><div style="font-weight:900" id="lvn"></div><div class="bar"><i id="lvb"></i></div></div></div>
+<div class="ch a">+500 نقطة ✨</div><div class="ch b">🥇 المركز الأول</div><div class="ch c">🔥 سلسلة 12 يومًا</div>
+</div></div>
 </header>
 
-<div class="ad"><small>مساحة إعلانية</small><div class="box" data-ad="adimite"></div></div>
+<div class="mq"><div id="mqi"></div></div>
+<div class="ad"><small>إعلان</small><div class="bx" data-ad="a1"></div></div>
 
-<section id="features" class="sec"><div class="wrap">
-<div class="sh2"><em>EARN · ازدهار</em><h2>طرق لا تنتهي لكسب النقاط</h2><p>كل مشاركة وكل تفاعل وكل دعوة تتحول إلى رصيد حقيقي يخدمك.</p></div>
-<div class="grid g4" id="feat"></div>
+<section class="sec"><div class="w">
+<div class="hd rv"><em>THE UNIVERSE</em><h2>عالم كامل يدور حول نقاطك</h2><p>طرق لا تنتهي للكسب، ومكافآت تنتظرك في كل زاوية.</p></div>
+<div class="bento rv" id="bn"></div>
 </div></section>
 
-<section id="levels" class="sec"><div class="wrap">
-<div class="sh2"><em>LEVELS · ارتقاء</em><h2>ست مراتب نحو القمة</h2><p>كل مستوى يفتح مزايا ومضاعفات ومكافآت أرفع.</p></div>
-<div class="lv" id="lv"></div>
-<div class="card" style="margin-top:20px"><b>التقدم للمستوى التالي</b> <span id="lvp"></span><div class="bar"><i id="lvb2"></i></div></div>
+<section class="sec"><div class="w">
+<div class="hd rv"><em>ASCEND</em><h2>ست مراتب نحو القمة</h2><p>كل مستوى يفتح مزايا ومضاعفات أرفع.</p></div>
+<div class="path rv" id="lv"></div>
+<div class="box2 rv"><b>التقدم للمستوى التالي</b> <span id="lvp"></span><div class="bar"><i id="lvb2"></i></div></div>
 </div></section>
 
-<div class="ad"><small>مساحة إعلانية</small><div class="box" data-ad="adsense"></div></div>
+<div class="ad"><small>إعلان</small><div class="bx" data-ad="s1"></div></div>
 
-<section id="missions" class="sec"><div class="wrap">
-<div class="sh2"><em>MISSIONS · تحدٍّ</em><h2>مهام تجعل لكل يوم مكافأة</h2><p>مهام يومية وأسبوعية وموسمية وجماعية داخل مجتمعاتك.</p></div>
-<div class="grid g3" id="miss"></div>
-<div class="grid g4" style="margin-top:20px" id="badges"></div>
+<section class="sec"><div class="w">
+<div class="hd rv"><em>MISSIONS</em><h2>لكل يوم مهمة ولكل مهمة مكافأة</h2></div>
+<div class="g3 rv" id="ms"></div>
 </div></section>
 
-<section id="rank" class="sec"><div class="wrap">
-<div class="sh2"><em>LEADERBOARD · تنافس</em><h2>نخبة AQX هذا الأسبوع</h2><p>ترتيب عالمي وحسب الدولة والمجتمع بحسب النقاط والإنجازات.</p></div>
-<div class="tabs" id="tabs"></div>
-<div class="card" id="board"></div>
+<section class="sec"><div class="w">
+<div class="hd rv"><em>ELITE</em><h2>نخبة AQX هذا الأسبوع</h2></div>
+<div class="podium rv" id="pd"></div>
 </div></section>
 
-<div class="ad"><small>مساحة إعلانية</small><div class="box" data-ad="adimite2"></div></div>
+<div class="ad"><small>إعلان</small><div class="bx" data-ad="a2"></div></div>
 
-<section id="wallet" class="sec"><div class="wrap">
-<div class="sh2"><em>WALLET · محفظة</em><h2>محفظة المكافآت وسجل العمليات</h2><p>قسائمك وهداياك وأرصدتك وكل حركة بالتفصيل في مكان واحد.</p></div>
-<div class="grid g3">
-<div class="card"><h3>آخر العمليات</h3><div id="tx"></div></div>
-<div class="card"><h3>محفظتي</h3><div id="wal"></div></div>
-<div class="card"><h3>ملخص الحساب</h3><div id="sum"></div></div>
-</div>
+<section class="sec"><div class="w">
+<div class="hd rv"><em>WALLET</em><h2>محفظتك وسجلك في مكان واحد</h2></div>
+<div class="g3 rv"><div class="card"><h3>آخر العمليات</h3><div id="tx"></div></div><div class="card"><h3>محفظة المكافآت</h3><div id="wl"></div></div><div class="card"><h3>العروض الحصرية</h3><div id="of"></div></div></div>
 </div></section>
 
-<section id="offers" class="sec"><div class="wrap">
-<div class="sh2"><em>OFFERS · حصري</em><h2>مركز العروض الحصرية</h2><p>عروض محدودة وهدايا موسمية لحاملي النقاط ومستويات النخبة.</p></div>
-<div class="grid g4" id="off"></div>
-</div></section>
+<section class="sec"><div class="w"><div class="cta2 rv"><h2>ابدأ رحلتك نحو الأسطورة</h2><p>انضم الآن واحصل على نقاط ترحيبية تنتظرك داخل محفظتك.</p><button class="btn" data-buy>اشترِ نقاطك الأولى</button></div></div></section>
+<div class="ad"><small>إعلان</small><div class="bx" data-ad="s2"></div></div>
+</main>
 
-<div class="ad"><small>مساحة إعلانية</small><div class="box" data-ad="adsense"></div></div>
-
-<section class="sec"><div class="wrap">
-<div class="sh2"><em>MORE · مستقبل</em><h2>منظومة تتسع معك</h2><p>مراكز جاهزة للتفعيل في أي وقت.</p></div>
-<div class="grid g4" id="more"></div>
-</div></section>
-
-<section id="faq" class="sec"><div class="wrap faq" style="max-width:860px">
-<div class="sh2"><em>FAQ · إجابات</em><h2>أسئلة يسألها الجميع</h2></div>
-<details><summary>كم تساوي النقطة؟</summary><p id="fq1"></p></details>
-<details><summary>هل تنتهي صلاحية النقاط؟</summary><p>تُحدَّد المدة في شروط وأحكام المنظومة، ويصلك إشعار مسبق قبل أي انتهاء.</p></details>
-<details><summary>كيف أحمي حسابي؟</summary><p>الجلسة تُغلق تلقائيًا بعد خمس عشرة دقيقة من الخمول، وكل عملية حساسة تمر بتحقق إضافي.</p></details>
-<details><summary>كيف أعترض على عملية؟</summary><p>من مركز الاعتراضات والأمان يمكنك فتح طلب ومتابعته لحظة بلحظة.</p></details>
-</div></section>
-
-<div class="ad"><small>مساحة إعلانية</small><div class="box" data-ad="adsense"></div></div>
-
-<footer><div class="wrap">
-<div class="fg">
-<div><a class="logo" href="#top"><i>★</i>AQX POINTS</a><p style="color:var(--mut);font-size:14px;margin-top:10px">منظومة مكافآت راقية من القرماني إكس.</p></div>
-<div><h4>المنظومة</h4><a href="points/balance.html">رصيدي</a><a href="points/community.html">مجتمعاتي</a><a href="points/market.html">سوق المكافآت</a><a href="points/referrals.html">الإحالات والدعوات</a></div>
-<div><h4>الثقة</h4><a href="points/transparency.html">مركز الشفافية</a><a href="points/security.html">الاعتراضات والأمان</a><a href="points/notifications.html">الإشعارات</a></div>
-<div><h4>قانوني</h4><a href="legal/privacy.html">سياسة الخصوصية</a><a href="legal/terms.html">الشروط والأحكام</a><a href="legal/refund.html">الاسترجاع</a><a href="legal/cookies.html">ملفات الارتباط</a><a href="../index.html">العودة إلى بوابة AQX</a></div>
-</div>
-<div class="copy">© 2026 AQX · القرماني إكس · جميع الحقوق محفوظة</div>
-</div>
-<div id="a14"></div><div id="a21"></div>
-</footer>
+<footer><div class="w"><div class="fg">
+<div><a class="logo"><i>★</i>AQX POINTS</a><p style="color:var(--mut);font-size:14px;margin-top:8px">منظومة مكافآت راقية من القرماني إكس.</p></div>
+<div><h4>المنظومة</h4><a data-view="bal">رصيدي</a><a data-view="com">مجتمعاتي</a><a data-view="mkt">سوق المكافآت</a></div>
+<div><h4>الثقة</h4><a data-view="tra">مركز الشفافية</a><a data-view="sec">الأمان والاعتراضات</a><a data-view="not">الإشعارات</a></div>
+<div><h4>قانوني</h4><a data-view="lg">سياسة الخصوصية</a><a data-view="lg">الشروط والأحكام</a><a data-view="lg">الاسترجاع</a></div>
+</div><div class="copy">© 2026 AQX · القرماني إكس · جميع الحقوق محفوظة</div></div>
+<div id="a14"></div><div id="a21"></div></footer>
 
 <button id="up" aria-label="للأعلى">↑</button>
-
-<div class="ov" id="ov"><div class="md" id="md"></div></div>
-<div class="toast" id="toast"></div>
-<div class="wide" id="wide"></div>
-<div class="ovr" id="red"><div><div class="sh">🛡️</div><h2 id="rt"></h2><p id="rp"></p></div></div>
+<div class="toast" id="ts"></div>
+<div class="wide" id="wd"></div>
+<div class="red" id="rd"><div><div class="z">🛡️</div><h2 id="rt"></h2><p id="rp"></p></div></div>
 
 <script>
-const C={api:'https://YOUR-PROJECT.supabase.co/functions/v1/aqx-engine',key:'YOUR_ANON_KEY',login:'login.html',gate:'aqx_gate',requireGate:false,idle:900000,popDelay:5000,adSlot:'2638994675',adClient:'ca-pub-2824609624742379'};
-const D={user:{name:'عضو AQX',level:2,progress:75,balance:125000,rate:10000,earned:310000,spent:185000,pending:3200},members:48200,rewards:320,
-hist:[20,28,26,40,38,52,60,58,74,82,95,125],
-tx:[['مكافأة مشاركة',500],['استبدال مكافأة',-2000],['إكمال مهمة يومية',300],['مكافأة دعوة صديق',1500],['تحويل إلى صديق',-1000]],
-wal:[['🎟️','قسائم الشراء',4],['⬆️','أرصدة الترقية',2],['🎁','الهدايا',7],['💎','مزايا الاشتراكات',1],['🔑','المكافآت الرقمية',5]],
+const C={api:'https://YOUR-PROJECT.supabase.co/functions/v1/aqx-engine',key:'YOUR_ANON_KEY',home:'/',login:'/login',gate:'aqx_gate',requireGate:false,idle:900000,adClient:'ca-pub-2824609624742379',adSlot:'2638994675'};
+const D={u:{lv:2,pr:75,bal:125000,rate:10000,earn:310000,spent:185000,pend:3200},hist:[20,28,26,40,38,52,60,58,74,82,95,125],
 lv:[['🥉','برونزي'],['🥈','فضي'],['🥇','ذهبي'],['💠','بلاتيني'],['💎','ماسي'],['👑','أسطوري']],
-feat:[['✍️','المشاركة المجتمعية','اكسب نقاطًا عن كل مشاركة قيّمة داخل مجتمعاتك.','points/earn.html'],['🔥','سلسلة النشاط','أيام متتالية تضاعف مكافآتك وتكسر الروتين.','points/streak.html'],['🤝','الإحالات والدعوات','ادعُ أصدقاءك واحصل على نقاط عن كل انضمام.','points/referrals.html'],['🎯','التوقعات والأهداف','حدّد هدفك وتابع تقدمك نحوه بوضوح.','points/goals.html'],['🏆','الإنجازات والشارات','شارات نادرة تعكس مكانتك بين الأعضاء.','points/badges.html'],['📅','نقاط المناسبات','مضاعفات خاصة في المواسم والأعياد والإطلاقات.','points/events.html'],['📥','استقبال الترحيلات','انقل رصيدك من منصات أخرى بأمان.','points/migrate.html'],['🌍','المجتمعات','نقاط مستقلة من كل مجتمع تنضم إليه.','points/community.html']],
-miss:[['☀️','مهمة يومية','سجّل حضورك وشارك بتعليق واحد.','+100'],['📆','مهمة أسبوعية','ساهم في مجتمعين هذا الأسبوع.','+800'],['🌙','تحدي شهري','أكمل ثلاثين يومًا متواصلة.','+5,000'],['❄️','تحدٍّ موسمي','مهمة محدودة بموسم الشتاء.','+2,500'],['🏘️','مهمة مجتمع','مهام خاصة بكل مجتمع.','+600'],['👥','تحدٍّ جماعي','اجمعوا هدفًا مشتركًا مع الأعضاء.','+10,000']],
-badges:[['المثابر','نشاط متواصل','🌟'],['المساهم','مشاركة مجتمعية','🤲'],['المتميز','إنجازات كبيرة','🚀'],['النخبة','عضوية مميزة','👑']],
-board:{w:[['🥇','عضو AQX',25000],['🥈','عضو AQX',19500],['🥉','عضو AQX',16200],['4','عضو AQX',12800],['5','عضو AQX',11100]],m:[['🥇','عضو AQX',98000],['🥈','عضو AQX',87500],['🥉','عضو AQX',70300],['4','عضو AQX',64100],['5','عضو AQX',59900]],c:[['🥇','مجتمع التقنية',410000],['🥈','مجتمع التصميم',366000],['🥉','مجتمع الأعمال',301000],['4','مجتمع الألعاب',255000],['5','مجتمع الثقافة',210000]],k:[['🥇','عضو AQX',48],['🥈','عضو AQX',41],['🥉','عضو AQX',37],['4','عضو AQX',30],['5','عضو AQX',27]]},
-off:[['⏳','عروض محدودة المدة','خصومات تنتهي بعد ساعات.'],['🚀','إطلاق مشروع جديد','مكافآت بمناسبة كل إطلاق.'],['🏷️','تخفيضات مقابل نقاط','وفّر أكثر عند الدفع بالنقاط.'],['💠','عروض المستويات العليا','مزايا حصرية للنخبة.'],['🎄','هدايا موسمية','مفاجآت في المناسبات.']],
-more:[['🔍','مركز الشفافية','تقارير واضحة لكل حركة.','points/transparency.html'],['🛍️','سوق مكافآت AQX','متجر مكافآت متجدد.','points/market.html'],['🔔','الإشعارات','تنبيهات ذكية لحظية.','points/notifications.html'],['🛡️','الاعتراضات والأمان','حماية وحل نزاعات.','points/security.html'],['📈','التقارير','تحليلات رصيدك ونموه.','points/reports.html'],['💳','طرق الدفع','بطاقات ومحافظ وتحويلات.','points/payments.html'],['🧾','الفواتير','فواتير شراء وتحويل.','points/invoices.html'],['🎓','أكاديمية النقاط','دروس لتعظيم أرباحك.','points/academy.html']]};
+tx:[['مكافأة مشاركة',500],['استبدال مكافأة',-2000],['مهمة يومية',300],['دعوة صديق',1500],['تحويل لصديق',-1000]],
+wl:[['🎟️','قسائم الشراء',4],['⬆️','أرصدة الترقية',2],['🎁','الهدايا',7],['💎','مزايا الاشتراكات',1],['🔑','المكافآت الرقمية',5]],
+of:[['⏳','عروض محدودة المدة'],['🚀','مكافآت إطلاق مشروع جديد'],['🏷️','تخفيضات مقابل نقاط'],['💠','عروض المستويات العليا'],['🎄','هدايا موسمية']],
+bn:[['✍️','مشاركة مجتمعية','اكسب نقاطًا عن كل مشاركة قيّمة.','#7c5cff','t2'],['🔥','سلسلة النشاط','أيام متتالية تضاعف مكافآتك.','#f97316',''],['🤝','الإحالات','ادعُ أصدقاءك واكسب.','#34d399',''],['🏆','الإنجازات والشارات','شارات نادرة تعكس مكانتك.','#f5b942',''],['🎯','الأهداف والتوقعات','حدد هدفك وتابع تقدمك.','#22d3ee','t2'],['🌍','المجتمعات','نقاط مستقلة من كل مجتمع.','#f472b6','']],
+ms:[['☀️','مهمة يومية','سجّل حضورك وشارك بتعليق.','+100'],['📆','مهمة أسبوعية','ساهم في مجتمعين هذا الأسبوع.','+800'],['🌙','تحدٍّ شهري','ثلاثون يومًا متواصلة.','+5,000'],['❄️','تحدٍّ موسمي','مهمة محدودة بموسم الشتاء.','+2,500'],['🏘️','مهمة مجتمع','مهام خاصة بكل مجتمع.','+600'],['👥','تحدٍّ جماعي','اجمعوا هدفًا مشتركًا.','+10,000']],
+pd:[['🥈','عضو AQX',19500],['🥇','عضو AQX',25000],['🥉','عضو AQX',16200]]};
+const V=[['ov','نظرة عامة','◎','#7c5cff'],['bal','رصيدي','💰','#22d3ee'],['earn','اكسب النقاط','✨','#f5b942'],['red','استبدال النقاط','🎁','#f472b6'],['com','مجتمعاتي','🪐','#34d399'],['rew','مركز المكافآت','🏆','#fb923c'],['tra','مركز الشفافية','🔍','#60a5fa'],['ref','الإحالات والدعوات','🤝','#a78bfa'],['off','العروض الحصرية','💎','#f43f5e'],['goal','التوقعات والأهداف','🎯','#14b8a6'],['mig','استقبال الترحيلات','📥','#8b5cf6'],['wal','محفظة المكافآت','👛','#eab308'],['evt','نقاط المناسبات','🎉','#ec4899'],['mkt','سوق مكافآت AQX','🛍️','#06b6d4'],['log','سجل العمليات','🧾','#64748b'],['not','الإشعارات','🔔','#f97316'],['sec','الاعتراضات والأمان','🛡️','#ef4444'],['back','العودة إلى بوابة AQX','🚪','#7c5cff']];
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const f=n=>Number(n).toLocaleString('en-US');
-let AC;
-const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
-function tone(fr,d=.18,t='sine',v=.07,w=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=fr;g.gain.setValueAtTime(0,a.currentTime+w);g.gain.linearRampToValueAtTime(v,a.currentTime+w+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+w+d);o.connect(g).connect(a.destination);o.start(a.currentTime+w);o.stop(a.currentTime+w+d+.05)}catch(e){}}
-const chime=()=>{const b=[784,880,988,1175,1319][Math.random()*5|0];tone(b,.22,'sine',.06);tone(b*1.5,.3,'triangle',.035,.07)};
-function zip(){try{const a=ac(),n=a.sampleRate*.7,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=buf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=6;fl.frequency.setValueAtTime(400,a.currentTime);fl.frequency.exponentialRampToValueAtTime(5200,a.currentTime+.65);const g=a.createGain();g.gain.value=.22;s.connect(fl).connect(g).connect(a.destination);s.start()}catch(e){}}
-function siren(){for(let i=0;i<6;i++){tone(880,.25,'sawtooth',.09,i*.5);tone(620,.25,'sawtooth',.09,i*.5+.25)}}
-function say(t){try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices(),pick=v.find(x=>/ar/i.test(x.lang)&&/(hoda|salma|zira|female|laila|maged)/i.test(x.name)&&!/maged/i.test(x.name))||v.find(x=>/ar/i.test(x.lang));if(pick)u.voice=pick;u.lang='ar-EG';u.pitch=1.45;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-document.addEventListener('pointerdown',e=>{chime()},{passive:true});
-function alertRed(t,p,go){const r=$('#red');$('#rt').textContent=t;$('#rp').textContent=p;r.classList.add('on');document.body.style.overflow='hidden';siren();say(t+'. '+p);if(go)setTimeout(()=>location.replace(C.login),6500)}
-(function(){if(window.top!==window.self){alertRed('تحذير أمني حاد','تم رصد فتح الصفحة داخل إطار غير مصرّح به. جارٍ تحويلك فورًا إلى صفحة تسجيل الدخول.',true);try{window.top.location=location.href}catch(e){}}
-if(C.requireGate&&!sessionStorage.getItem(C.gate)){alertRed('وصول مرفوض','لا يمكن فتح هذا الرابط مباشرة. سجّل الدخول أولًا من بوابة AQX.',true)}})();
-let it;const rs=()=>{clearTimeout(it);it=setTimeout(()=>{sessionStorage.removeItem(C.gate);alertRed('انتهت الجلسة','تم إغلاق جلستك تلقائيًا بعد خمس عشرة دقيقة من الخمول حمايةً لحسابك.',true)},C.idle)};
+let AC;const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+function tn(fr,d=.2,t='sine',v=.06,w=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=fr;g.gain.setValueAtTime(0,a.currentTime+w);g.gain.linearRampToValueAtTime(v,a.currentTime+w+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+w+d);o.connect(g).connect(a.destination);o.start(a.currentTime+w);o.stop(a.currentTime+w+d+.05)}catch(e){}}
+const chime=()=>{const b=[784,880,988,1175,1319][Math.random()*5|0];tn(b,.22,'sine',.055);tn(b*1.5,.3,'triangle',.03,.07)};
+function zip(){try{const a=ac(),n=a.sampleRate*.7,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const l=a.createBiquadFilter();l.type='bandpass';l.Q.value=6;l.frequency.setValueAtTime(400,a.currentTime);l.frequency.exponentialRampToValueAtTime(5200,a.currentTime+.65);const g=a.createGain();g.gain.value=.22;s.connect(l).connect(g).connect(a.destination);s.start()}catch(e){}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices(),p=v.find(x=>/^ar/i.test(x.lang)&&/(hoda|salma|zira|laila|female)/i.test(x.name))||v.find(x=>/^ar/i.test(x.lang));if(p)u.voice=p;u.lang='ar-EG';u.pitch=1.5;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',chime,{passive:true});
+function red(t,p,go){$('#rt').textContent=t;$('#rp').textContent=p;$('#rd').classList.add('on');document.body.style.overflow='hidden';for(let i=0;i<6;i++){tn(880,.25,'sawtooth',.09,i*.5);tn(620,.25,'sawtooth',.09,i*.5+.25)}say(t+'. '+p);if(go)setTimeout(()=>location.replace(C.login),6500)}
+if(window.top!==window.self){red('تحذير أمني حاد','تم رصد فتح الصفحة داخل إطار غير مصرّح به. جارٍ تحويلك إلى صفحة تسجيل الدخول.',true)}
+if(C.requireGate&&!sessionStorage.getItem(C.gate))red('وصول مرفوض','لا يمكن فتح هذا الرابط مباشرة. سجّل الدخول أولًا.',true);
+let it;const rs=()=>{clearTimeout(it);it=setTimeout(()=>{sessionStorage.removeItem(C.gate);red('انتهت الجلسة','أُغلقت جلستك تلقائيًا بعد خمس عشرة دقيقة من الخمول حمايةً لحسابك.',true)},C.idle)};
 ['pointerdown','keydown','scroll','touchstart','mousemove'].forEach(e=>addEventListener(e,rs,{passive:true}));rs();
-async function api(path,body){try{const r=await fetch(C.api+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify(body||{})});if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
-async function boot(){const live=await api('/points/summary');if(live&&live.user)Object.assign(D,live);paint()}
-function cnt(el,to,dur=1600){const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/dur);el.textContent=f(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function paint(){const u=D.user;cnt($('#bal'),u.balance);$('#usd').textContent='≈ '+(u.balance/u.rate).toFixed(2)+' دولار · كل '+f(u.rate)+' نقطة = دولار';
-$('[data-n=rate]').textContent=f(u.rate);$('[data-n=members]').textContent=f(D.members);$('[data-n=rewards]').textContent=f(D.rewards);
-$('#fq1').textContent='كل '+f(u.rate)+' نقطة تساوي دولارًا واحدًا كقيمة مرجعية.';
-$('#lvn').textContent=D.lv[u.level][0]+' المستوى '+D.lv[u.level][1];setTimeout(()=>{$('#lvb').style.width=u.progress+'%';$('#lvb2').style.width=u.progress+'%'},300);$('#lvp').textContent=u.progress+'%';
-const mx=Math.max(...D.hist),pts=D.hist.map((v,i)=>[i*(300/(D.hist.length-1)),76-(v/mx)*68]);const ln=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-$('#spark').innerHTML='<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".4"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs><path d="'+ln+' L300 80 L0 80Z" fill="url(#sf)"/><path d="'+ln+'" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/>';
-const card=(i,t,p,fl,x)=>'<a class="card" style="display:block;text-decoration:none;color:inherit" href="'+(fl||'#')+'" data-file="'+(fl||'')+'"><div class="ic">'+i+'</div><h3>'+t+'</h3><p>'+p+'</p>'+(x||'')+(fl?'<span class="file">'+fl+'</span>':'')+'</a>';
-$('#feat').innerHTML=D.feat.map(x=>card(...x)).join('');
-$('#lv').innerHTML=D.lv.map((x,i)=>'<div class="'+(i==u.level?'on':'')+'"><b>'+x[0]+'</b>'+x[1]+(i==u.level?'<br><small>مستواك الآن</small>':'')+'</div>').join('');
-$('#miss').innerHTML=D.miss.map(x=>card(x[0],x[1],x[2],'','<b class="pos" style="font-size:20px">'+x[3]+' نقطة</b>')).join('');
-$('#badges').innerHTML=D.badges.map(x=>card(x[2],x[0],x[1])).join('');
-$('#more').innerHTML=D.more.map(x=>card(...x)).join('');
-$('#off').innerHTML=D.off.map(x=>card(x[0],x[1],x[2],'','<button class="btn" style="margin-top:12px;padding:8px 18px" data-open="redeem">اكتشف</button>')).join('');
-$('#tx').innerHTML=D.tx.map(x=>'<div class="row"><span>'+x[0]+'</span><span class="'+(x[1]>0?'pos':'neg')+'">'+(x[1]>0?'+':'')+f(x[1])+'</span></div>').join('');
-$('#wal').innerHTML=D.wal.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('');
-$('#sum').innerHTML=[['إجمالي المكتسب',f(u.earned)],['إجمالي المستهلك',f(u.spent)],['نقاط معلقة',f(u.pending)],['القيمة المرجعية','$'+(u.balance/u.rate).toFixed(2)]].map(x=>'<div class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
-const tb=[['w','أسبوعي'],['m','شهري'],['c','المجتمعات'],['k','الإنجازات']];$('#tabs').innerHTML=tb.map((x,i)=>'<button data-t="'+x[0]+'" class="'+(i?'':'on')+'">'+x[1]+'</button>').join('');board('w')}
-function board(k){$('#board').innerHTML=D.board[k].map(x=>'<div class="row"><div class="rank"><span>'+x[0]+'</span><b>'+x[1]+'</b></div><b class="pos">'+f(x[2])+(k=='k'?' إنجاز':'')+'</b></div>').join('')}
-const M={
-buy:['t-buy','شراء النقاط','اختر باقتك وستُضاف النقاط إلى رصيدك فور تأكيد الدفع.',()=>'<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="sum" id="ps">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn gold" data-do="buy">إتمام الشراء</button>'],
-send:['t-send','تحويل النقاط','حوّل نقاطك إلى عضو آخر بأمان وبرسوم شفافة.',()=>'<label>معرّف العضو المستلم</label><input id="to" placeholder="AQX-XXXXXX"><label>عدد النقاط</label><input id="amt" type="number" min="100" placeholder="1000"><div class="sum">الحد الأدنى 100 نقطة · يُرسل رمز تحقق قبل التنفيذ</div><button class="btn" data-do="send">تأكيد التحويل</button>'],
-redeem:['t-redeem','استبدال المكافآت','اختر هديتك من سوق مكافآت AQX.',()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="sum" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>'],
-level:['t-level','مستواك ومزاياك','تقدّمك الحالي نحو المستوى التالي.',()=>'<div class="sum">'+D.lv[D.user.level].join(' ')+' · '+D.user.progress+'%</div><div class="bar"><i style="width:'+D.user.progress+'%"></i></div>'],
-ref:['t-ref','ادعُ أصدقاءك','شارك رابطك واكسب نقاطًا عن كل انضمام.',()=>'<label>رابط دعوتك</label><input readonly value="https://points.aqx/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>'],
-ok:['t-note','تمت العملية بنجاح','تم تسجيل العملية في سجلك.',()=>'<button class="btn" data-close>رائع</button>']};
-function open(k,extra){const m=M[k],el=$('#md');el.className='md '+m[0];el.innerHTML='<button class="x" data-close>✕</button><h3>'+m[1]+'</h3><p class="sub">'+m[2]+'</p>'+m[3]();$('#ov').classList.add('on');say(m[1])}
-function close(){$('#ov').classList.remove('on')}
+async function api(p,b){try{const r=await fetch(C.api+p,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify(b||{})});if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
+function cnt(el,to,d=1600){const t0=performance.now();(function s(n){const k=Math.min(1,(n-t0)/d);el.textContent=f(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(s)})(t0)}
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,lc=navigator.language||'ar';
+function tick(){const n=new Date();$('#clk').textContent=n.toLocaleTimeString(lc,{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('#dt').textContent=n.toLocaleDateString(lc,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+tz.replace('_',' ')}
+setInterval(tick,1000);tick();
+function spark(w,h){const m=Math.max(...D.hist),p=D.hist.map((v,i)=>[i*(w/(D.hist.length-1)),h-4-(v/m)*(h-12)]),l=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".4"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs><path d="'+l+' L'+w+' '+h+' L0 '+h+'Z" fill="url(#sf)"/><path d="'+l+'" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/></svg>'}
+const rows=a=>a.map(x=>'<div class="row"><span>'+x[0]+'</span><span class="'+(x[1]>0?'pos':'neg')+'">'+(x[1]>0?'+':'')+f(x[1])+'</span></div>').join('');
+function paint(){const u=D.u;cnt($('#bal'),u.bal);$('#usd').textContent='≈ '+(u.bal/u.rate).toFixed(2)+' دولار';$('#lvn').textContent=D.lv[u.lv].join(' ');
+setTimeout(()=>{$('#lvb').style.width=u.pr+'%';$('#lvb2').style.width=u.pr+'%'},400);$('#lvp').textContent=u.pr+'%';
+$('#mqi').innerHTML=Array(2).fill(['اكسب','<b>◆</b>','استبدل','<b>◆</b>','حوّل','<b>◆</b>','ارتقِ','<b>◆</b>','تنافس','<b>◆</b>','استمتع','<b>◆</b>'].map(x=>'<span>'+x+'</span>').join('')).join('');
+$('#bn').innerHTML=D.bn.map(x=>'<div class="tile '+x[4]+'" style="--a:'+x[3]+'"><span class="ic">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('');
+$('#lv').innerHTML=D.lv.map((x,i)=>'<div class="st '+(i==u.lv?'on':'')+'"><b>'+x[0]+'</b>'+x[1]+(i==u.lv?'<br><small>أنت هنا</small>':'')+'</div>').join('');
+$('#ms').innerHTML=D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+' نقطة</b></div>').join('');
+$('#pd').innerHTML=D.pd.map((x,i)=>'<div class="pd '+(i==1?'m':'')+'"><b>'+x[0]+'</b>'+x[1]+'<div class="n">'+f(x[2])+'</div></div>').join('');
+$('#tx').innerHTML=rows(D.tx);$('#wl').innerHTML=D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('');$('#of').innerHTML=D.of.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span></div>').join('')}
+D.hist&&0;
+async function boot(){const r=await api('/points/summary');if(r&&r.u)Object.assign(D,r);paint();build()}
+function build(){$('#ml').innerHTML=V.map((x,i)=>'<li><button data-view="'+x[0]+'" style="--a:'+x[3]+';--fx:f'+(i%6)+'"><span class="e">'+x[2]+'</span>'+x[1]+'</button></li>').join('')}
+const kp=a=>'<div class="kp">'+a.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
+const R={
+ov:()=>kp([['إجمالي الرصيد',f(D.u.bal)],['القيمة المرجعية','$'+(D.u.bal/D.u.rate).toFixed(2)],['المكتسب',f(D.u.earn)],['المستهلك',f(D.u.spent)],['معلقة',f(D.u.pend)]])+'<div class="two"><div class="pnl"><b>تطور الرصيد</b>'+spark(300,90)+'</div><div class="pnl"><b>آخر العمليات</b>'+rows(D.tx)+'</div></div><div class="pnl" style="margin-top:14px;position:relative"><b>'+D.lv[D.u.lv].join(' ')+'</b> · '+D.u.pr+'%<div class="bar"><i style="width:'+D.u.pr+'%"></i></div></div>',
+bal:()=>kp([['الرصيد',f(D.u.bal)],['القيمة','$'+(D.u.bal/D.u.rate).toFixed(2)],['معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative">'+spark(300,90)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-buy>شراء</button><button class="btn o" data-send>تحويل</button></div>',
+earn:()=>'<div class="g3" style="position:relative">'+D.bn.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')+'</div>',
+red:()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="pnl" style="margin-top:12px;position:relative" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>',
+com:()=>'<div class="g3" style="position:relative">'+['التقنية','التصميم','الأعمال','الألعاب','الثقافة'].map((x,i)=>'<div class="card"><div class="ic">🪐</div><h3>مجتمع '+x+'</h3><p>نقاطك: <b>'+f(8000+i*3300)+'</b></p></div>').join('')+'</div>',
+rew:()=>'<div class="g3" style="position:relative">'+D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+'</b></div>').join('')+'</div>',
+tra:()=>'<div class="pnl" style="position:relative">'+rows(D.tx)+'</div>',
+ref:()=>'<label>رابط دعوتك</label><input readonly value="https://points.example/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>',
+off:()=>'<div class="g3" style="position:relative">'+D.of.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3></div>').join('')+'</div>',
+goal:()=>'<div style="position:relative">'+[['هدف الشهر',68],['الترقية للمستوى التالي',D.u.pr],['مهام الأسبوع',40]].map(x=>'<div class="pnl" style="margin-bottom:12px"><b>'+x[0]+'</b> · '+x[1]+'%<div class="bar"><i style="width:'+x[1]+'%"></i></div></div>').join('')+'</div>',
+mig:()=>'<label>المنصة المصدر</label><select><option>منصة أخرى</option><option>ملف رصيد</option></select><label>الكمية</label><input type="number" placeholder="1000"><button class="btn" data-do="mig">بدء الترحيل</button>',
+wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
+evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
+mkt:()=>R.red(),
+log:()=>'<div class="pnl" style="position:relative">'+rows(D.tx.concat(D.tx))+'</div>',
+not:()=>'<div class="pnl" style="position:relative">'+['تمت إضافة 500 نقطة','عرض جديد بانتظارك','اقتربت من الترقية'].map(x=>'<div class="row"><span>🔔 '+x+'</span></div>').join('')+'</div>',
+sec:()=>'<div class="pnl" style="position:relative"><div class="row"><span>🛡️ حماية الجلسة</span><b class="pos">مفعّلة</b></div><div class="row"><span>⏱️ الإغلاق التلقائي</span><b>15 دقيقة</b></div></div><label>اعتراض على عملية</label><input placeholder="رقم العملية"><button class="btn" data-do="obj">إرسال الاعتراض</button>',
+lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص الكامل للسياسات والشروط والاسترجاع.</div>'};
 let sel=50000;
-document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
-if(t.dataset.open)open(t.dataset.open);
-if(t.hasAttribute('data-close'))close();
-if(t.dataset.t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b==t));board(t.dataset.t)}
-if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.user.rate).toFixed(2)}
-if(t.dataset.rd){$$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة'}
-if(t.dataset.do){const r=await api('/points/'+t.dataset.do,{amount:sel});say('تمت العملية بنجاح');open('ok')}
-if(t.id==='up'){t.classList.add('flip');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('flip'),900)}
-if(t.classList.contains('x')&&t.closest('.toast'))$('#toast').classList.remove('on');
-if(t.classList.contains('x')&&t.closest('.wide'))$('#wide').classList.remove('on')});
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('.md.t-ad'))close()});
-addEventListener('scroll',()=>$('#up').classList.toggle('show',scrollY>500),{passive:true});
-function timed(host,ms,cb){const b=host.querySelector('.tbar i');b.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards',easing:'linear'});const x=host.querySelector('.x');if(x)x.disabled=true;setTimeout(()=>{if(x)x.disabled=false;if(cb)cb()},ms)}
-function adModal(){const el=$('#md');el.className='md t-ad';el.innerHTML='<button class="x" disabled>✕</button><h3>إعلان من شركائنا</h3><p class="sub">يُغلق تلقائيًا أو يمكنك الإغلاق بعد اكتمال الشريط.</p><div class="tbar"><i></i></div><div class="box" data-ad="adsense" style="min-height:250px"></div>';$('#ov').classList.add('on');$('.x',el).setAttribute('data-close','');loadAds(el);timed(el,10000,()=>{})}
-function toast(){const t=$('#toast');t.innerHTML='<button class="x">✕</button><b>🔔 إشعار من AQX</b><p style="font-size:13px;color:var(--mut)">عرض حصري لحاملي النقاط لفترة محدودة.</p><div class="tbar"><i></i></div><div class="box" data-ad="adimite" style="min-height:80px"></div>';t.classList.add('on');loadAds(t);timed(t,10000,()=>t.classList.remove('on'))}
-function wide(){const w=$('#wide');w.innerHTML='<div class="in"><button class="x" disabled>✕</button><div class="tbar"><i></i></div><div class="box" data-ad="adsense" style="min-height:90px"></div></div>';w.classList.add('on');loadAds(w);timed(w,10000)}
-let adsLoaded=0,sLoaded=0;
-function loadAds(root=document){$$('[data-ad]',root).forEach(h=>{if(h.dataset.done)return;h.dataset.done=1;const k=h.dataset.ad;
-if(k==='adimite'||k==='adimite2'){const s=document.createElement('script');s.async=true;s.src='https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815'+(k==='adimite2'?'?layout=fluid':'');h.appendChild(s)}
-if(k==='adsense'){if(!sLoaded){sLoaded=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+C.adClient;document.head.appendChild(s)}
-const i=document.createElement('ins');i.className='adsbygoogle';i.style.cssText='display:block;text-align:center';i.dataset.adLayout='in-article';i.dataset.adFormat='fluid';i.dataset.adClient=C.adClient;i.dataset.adSlot=C.adSlot;h.appendChild(i);try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}})}
+function view(k){if(k==='back'){location.href=C.home;return}const v=V.find(x=>x[0]===k)||['lg','السياسات والشروط','📜','#7c5cff'];const d=$('#dc');d.style.setProperty('--a',v[3]);d.innerHTML='<button class="x">✕</button><h3>'+v[2]+' '+v[1]+'</h3><p class="sb">AQX POINTS</p>'+(R[k]||R.lg)();$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(v[1])}
+function modal(t,s,b,a){const d=$('#dc');d.style.setProperty('--a',a);d.innerHTML='<button class="x">✕</button><h3>'+t+'</h3><p class="sb">'+s+'</p>'+b;$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(t)}
+const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
+const send=()=>modal('تحويل النقاط','حوّل نقاطك لعضو آخر بأمان.','<label>معرّف العضو</label><input placeholder="AQX-XXXXXX"><label>عدد النقاط</label><input type="number" placeholder="1000"><button class="btn" data-do="send">تأكيد التحويل</button>','#22d3ee');
+const pn=$('#pn'),shd=$('#sh');let op=false;
+function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
+function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
+$('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],.x,#up');if(!t)return;
+if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
+if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
+if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
+if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.u.rate).toFixed(2);return}
+if(t.dataset.rd){$$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
+if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
+$('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
+addEventListener('scroll',()=>$('#up').classList.toggle('s',scrollY>500),{passive:true});
+function timed(h,ms,cb){h.querySelector('.tb i').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards',easing:'linear'});const x=h.querySelector('.x');if(x)x.disabled=true;setTimeout(()=>{if(x)x.disabled=false;if(cb)cb()},ms)}
+function adPop(){const d=$('#dc');d.style.setProperty('--a','#fb7185');d.dataset.lock=1;d.innerHTML='<button class="x" disabled>✕</button><h3>إعلان من شركائنا</h3><p class="sb">يمكنك الإغلاق بعد اكتمال الشريط.</p><div class="tb"><i></i></div><div class="bx" data-ad="p1" style="min-height:250px;position:relative"></div>';$('#dv').style.display='grid';loadAds(d);timed(d,10000,()=>{delete d.dataset.lock})}
+function toast(){const t=$('#ts');t.innerHTML='<button class="x">✕</button><b>🔔 إشعار من AQX</b><p style="font-size:13px;color:var(--mut)">عرض حصري لحاملي النقاط لفترة محدودة.</p><div class="tb"><i></i></div><div class="bx" data-ad="t1" style="min-height:70px"></div>';t.classList.add('on');loadAds(t);timed(t,10000,()=>{})}
+function wide(){const w=$('#wd');w.innerHTML='<div class="in"><button class="x" disabled>✕</button><div class="tb"><i></i></div><div class="bx" data-ad="w1" style="min-height:90px"></div></div>';w.classList.add('on');loadAds(w);timed(w,10000)}
+let sl=0;
+function loadAds(r=document){$$('[data-ad]',r).forEach(h=>{if(h.dataset.done)return;h.dataset.done=1;const k=h.dataset.ad;
+if(k==='a1'||k==='a2'||k==='t1'){const s=document.createElement('script');s.async=true;s.src='https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815'+(k==='a2'?'?layout=fluid':'');h.appendChild(s);return}
+if(!sl){sl=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+C.adClient;document.head.appendChild(s)}
+const i=document.createElement('ins');i.className='adsbygoogle';i.style.cssText='display:block;text-align:center';i.dataset.adLayout='in-article';i.dataset.adFormat='fluid';i.dataset.adClient=C.adClient;i.dataset.adSlot=C.adSlot;h.appendChild(i);try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
 function extra(){const a=document.createElement('script');a.async=true;a.setAttribute('fetchpriority','high');a.dataset.cfasync='false';a.src='https://bicea.org/21/e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(a);const c=document.createElement('div');c.id='container-e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(c);const b=document.createElement('script');b.dataset.cfasync='false';b.src='https://bicea.org/14/662997e0dcbeb8f14bd4d19945f4cc9c';$('#a14').appendChild(b)}
-(function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P=[];const rz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(70,w/18|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.4+.8,s:Math.random()*.4+.1,c:['124,92,255','34,211,238','244,114,182'][Math.random()*3|0]}))};rz();addEventListener('resize',rz);
-(function L(){x.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.s;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}x.beginPath();x.fillStyle='rgba('+p.c+',.45)';x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(L)})()})();
+const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(x=>io.observe(x));
+const ob=$('#ob'),st=$('.stage');st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ob.style.transform='rotateY('+(x*-22)+'deg) rotateX('+(y*18)+'deg)'});st.addEventListener('pointerleave',()=>ob.style.transform='');
+(function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P;const rz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(60,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.8,s:Math.random()*.4+.1,c:['124,92,255','34,211,238','244,114,182'][Math.random()*3|0]}))};rz();addEventListener('resize',rz);(function L(){x.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.s;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}x.beginPath();x.fillStyle='rgba('+p.c+',.45)';x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(L)})()})();
 boot();
-addEventListener('load',()=>{loadAds();setTimeout(extra,1500);setTimeout(adModal,C.popDelay);setTimeout(toast,28000);setTimeout(wide,60000)});
+addEventListener('load',()=>{loadAds();setTimeout(extra,1500);setTimeout(adPop,6000);setTimeout(toast,32000);setTimeout(wide,65000)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&/[IJC]/i.test(e.key))||(e.ctrlKey&&/u/i.test(e.key)))e.preventDefault()});
 </script>
 </body>
 </html>
