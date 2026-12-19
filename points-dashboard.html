@@ -261,7 +261,7 @@ const C={
  adClient:"ca-pub-2824609624742379",
  adSlot:"2638994675"
 };
-const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const f=n=>Number(n||0).toLocaleString("en-US");
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const D={
@@ -394,10 +394,7 @@ function paint(){
  const ms=$("#ms");if(ms)ms.innerHTML=renderEmpty("لا توجد مهام أو تحديات نقاط منشورة حاليًا.");
  const pd=$("#pd");if(pd)pd.innerHTML=renderEmpty("لا توجد بيانات ترتيب منشورة حتى الآن.");
  const tx=$("#tx");if(tx)tx.innerHTML=historyRows(D.history,5)+'<div style="text-align:center;margin-top:12px"><button class="btn o" type="button" data-view="log">عرض السجل الكامل ←</button></div>';
- const wl=$("#wl");if(wl)wl.innerHTML='<div class="row"><span>رصيد النقاط</span><b>'+f(u.bal)+'</b></div><div class="row"><span>القيمة المرجعية</span><b>
-</body>
-</html>
-+Number(u.bal/u.rate).toFixed(2)+'</b></div><div class="row"><span>السحب النقدي</span><b>غير متاح</b></div>';
+ const wl=$("#wl");if(wl)wl.innerHTML='<div class="row"><span>رصيد النقاط</span><b>'+f(u.bal)+'</b></div><div class="row"><span>القيمة المرجعية</span><b>'+Number(u.bal/u.rate).toFixed(2)+'</b></div><div class="row"><span>السحب النقدي</span><b>غير متاح</b></div>';
  const of=$("#of");if(of)of.innerHTML=renderEmpty("لا توجد عروض مفعّلة حاليًا.");
  const unread=$("#aqx-unread-count");if(unread){unread.textContent=String(D.unread);unread.style.display=D.unread>0?"grid":"none";}
  const mb=$("#mb");if(mb){mb.setAttribute("aria-label",D.unread?"القائمة، "+D.unread+" إشعارات غير مقروءة":"القائمة");}
@@ -443,10 +440,7 @@ const packages=[[10000,1],[50000,5],[100000,10]];
 function buy(){
  const pending=readPendingOperation("purchase");
  selectedPackage=pending&&Number(pending.payload?.package_points)?Number(pending.payload.package_points):50000;
- modal("شراء نقاط AQX","الدفع يتم حصريًا من محفظة AQX. لا يتم استخدام بطاقة أو وسيلة دفع خارجية.",'<div class="pk">'+packages.map((x,i)=>'<button type="button" data-pk="'+x[0]+'" class="'+(x[0]===selectedPackage?"on":"")+'">'+f(x[0])+'<small>
-</body>
-</html>
-+x[1]+'</small></button>').join("")+'</div><div class="pnl" id="ps" style="margin-top:12px;position:relative">50,000 نقطة مقابل 5.00 دولار من محفظة AQX.</div><div id="aqx-purchase-status" aria-live="polite" style="margin-top:12px"></div><button class="btn g" type="button" data-do="buy" style="width:100%">تأكيد الشراء من محفظة AQX</button>',"#f5b942");
+ modal("شراء نقاط AQX","الدفع يتم حصريًا من محفظة AQX. لا يتم استخدام بطاقة أو وسيلة دفع خارجية.",'<div class="pk">'+packages.map((x,i)=>'<button type="button" data-pk="'+x[0]+'" class="'+(x[0]===selectedPackage?"on":"")+'">'+f(x[0])+'<small>'+x[1]+'</small></button>').join("")+'</div><div class="pnl" id="ps" style="margin-top:12px;position:relative">50,000 نقطة مقابل 5.00 دولار من محفظة AQX.</div><div id="aqx-purchase-status" aria-live="polite" style="margin-top:12px"></div><button class="btn g" type="button" data-do="buy" style="width:100%">تأكيد الشراء من محفظة AQX</button>',"#f5b942");
 }
 function send(){
  modal("تحويل نقاط AQX","أرسل النقاط إلى حساب AQX آخر باستخدام البريد الإلكتروني الموثق للمستلم.",'<label for="aqx-transfer-email">البريد الإلكتروني للمستلم</label><input id="aqx-transfer-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><label for="aqx-transfer-points">عدد النقاط</label><input id="aqx-transfer-points" type="number" inputmode="numeric" min="1" step="1" placeholder="1000"><div id="aqx-transfer-status" aria-live="polite" style="margin-top:12px"></div><button class="btn" type="button" data-do="send" style="width:100%">تأكيد التحويل</button>',"#22d3ee");
@@ -587,7 +581,7 @@ document.addEventListener("click",async e=>{
  if(t.dataset.view){const k=t.dataset.view;if(menuOpen)closeMenu(()=>view(k));else view(k);return}
  if(t.hasAttribute("data-buy")){buy();return}
  if(t.hasAttribute("data-send")){send();return}
- if(t.dataset.pk){selectedPackage=Number(t.dataset.pk);$("[data-pk]").forEach(b=>b.classList.toggle("on",b===t));const pkg=packages.find(x=>x[0]===selectedPackage);setText("ps",f(selectedPackage)+" نقطة مقابل "+pkg[1].toFixed(2)+" دولار من محفظة AQX.");return}
+ if(t.dataset.pk){selectedPackage=Number(t.dataset.pk);$$("[data-pk]").forEach(b=>b.classList.toggle("on",b===t));const pkg=packages.find(x=>x[0]===selectedPackage);setText("ps",f(selectedPackage)+" نقطة مقابل "+pkg[1].toFixed(2)+" دولار من محفظة AQX.");return}
  if(t.dataset.do==="buy"){await purchasePoints(t);return}
  if(t.dataset.do==="send"){await transferPoints(t);return}
  if(t.hasAttribute("data-mig-preview")){await previewMigration(t);return}
@@ -623,7 +617,7 @@ function timed(h,ms,cb){
 }
 let sl=0;
 function loadAds(root=document){
- $("[data-ad]",root).forEach(h=>{
+ $$("[data-ad]",root).forEach(h=>{
   if(h.dataset.done)return;h.dataset.done="1";const k=h.dataset.ad;
   if(k==="a1"||k==="a2"||k==="t1"){
    const s=document.createElement("script");s.async=true;s.src="https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815"+(k==="a2"?"?layout=fluid":"");h.appendChild(s);return;
@@ -659,7 +653,7 @@ async function boot(){
  idleTimer=setTimeout(()=>{if(identityClient)identityClient.auth.getSession().then(()=>{});},C.idle);
 },{passive:true}));
 const io=new IntersectionObserver(items=>items.forEach(item=>{if(item.isIntersecting){item.target.classList.add("in");io.unobserve(item.target)}}),{threshold:.12});
-$(".rv").forEach(x=>io.observe(x));
+$$(".rv").forEach(x=>io.observe(x));
 const ob=$("#ob"),stage=$(".stage");
 if(ob&&stage){
  stage.addEventListener("pointermove",e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ob.style.transform="rotateY("+(x*-22)+"deg) rotateX("+(y*18)+"deg)"});
