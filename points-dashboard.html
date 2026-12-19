@@ -288,7 +288,7 @@ $('#ms').innerHTML=D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div>
 $('#pd').innerHTML=D.pd.map((x,i)=>'<div class="pd '+(i==1?'m':'')+'"><b>'+x[0]+'</b>'+x[1]+'<div class="n">'+f(x[2])+'</div></div>').join('');
 $('#tx').innerHTML=rows(D.tx);$('#wl').innerHTML=D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('');$('#of').innerHTML=D.of.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span></div>').join('')}
 D.hist&&0;
-async function boot(){const r=await api('/points/summary');if(r&&r.u)Object.assign(D,r);paint();build()}
+async function boot(){try{await pointsUserRequest("overview")}catch(error){console.warn("AQX points account email sync deferred:",error.message)}const r=await api('/points/summary');if(r&&r.u)Object.assign(D,r);paint();build()}
 function build(){$('#ml').innerHTML=V.map((x,i)=>'<li><button data-view="'+x[0]+'" style="--a:'+x[3]+';--fx:f'+(i%6)+'"><span class="e">'+x[2]+'</span>'+x[1]+'</button></li>').join('')}
 const kp=a=>'<div class="kp">'+a.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
 const R={
@@ -372,7 +372,7 @@ async function migrationRequest(action,code){
 }
 
 let aqxTransferAttempt={signature:"",key:""};
-async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+async function pointsUserRequest(action,payload={}){
   if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
   const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
     AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
@@ -391,7 +391,7 @@ async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
       Authorization:"Bearer "+accessToken,
       "x-aqx-session":aqxSession
     },
-    body:JSON.stringify({action:"transfer",recipient_email:recipientEmail,points,idempotency_key:idempotencyKey})
+    body:JSON.stringify({action,...payload})
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok||result.ok!==true){
@@ -404,14 +404,14 @@ async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
       CANNOT_TRANSFER_TO_SELF:"لا يمكنك تحويل النقاط إلى حسابك نفسه.",
       POINTS_TRANSFER_UNAVAILABLE:"تعذر إتمام التحويل حاليًا. أعد المحاولة بنفس البيانات."
     };
-    throw new Error(messages[result.error]||"تعذر تنفيذ التحويل. حاول مرة أخرى.");
+    throw new Error(messages[result.error]||"تعذر تنفيذ الطلب. حاول مرة أخرى.");
   }
   return result.data||{};
 }
-function transferStatus(message,kind="info"){
-  const node=$("#aqx-transfer-status");if(!node)return;
-  node.textContent=message;
-  node.style.color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+  return await pointsUserRequest("transfer",{
+    recipient_email:recipientEmail,points,idempotency_key:idempotencyKey
+  });
 }
 async function submitPointsTransfer(button){
   const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
