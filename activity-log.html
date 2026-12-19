@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ed">
+<meta name="robots" content="noindex,nofollow">
+<title>نقاط AQX | سجل النشاط</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+<script src="dashboard-entry-guard.js?v=20261219-1"></script>
+<style>
+:root{--ink:#27264b;--muted:#77778d;--gold:#b98a3e;--purple:#51439a;--line:#e9e4d9;--paper:#fffefa;--wash:#f7f4ed;--green:#16845d;--red:#c44d5b}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font-family:Cairo,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}
+.shell{width:min(1040px,calc(100% - 32px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}.brand{display:flex;align-items:center;gap:12px;font-weight:900}.mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#f1d99c,#bd9149);display:grid;place-items:center;color:#fff;font-size:17px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.links{display:flex;gap:9px;flex-wrap:wrap}.link{border:1px solid var(--line);background:#fff;border-radius:13px;padding:9px 14px;font-size:12px;font-weight:800}
+.head{background:linear-gradient(120deg,#fffefa,#f0eaf9);border:1px solid #e8e0d0;border-radius:25px;padding:26px;margin-bottom:17px}.eyebrow{font-size:11px;color:var(--gold);font-weight:900;letter-spacing:1.5px}.head h1{font-size:clamp(25px,4vw,36px);margin:7px 0 4px;font-weight:900}.head p{margin:0;color:var(--muted);font-size:12px}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fffefa;border:1px solid var(--line);border-radius:18px;padding:15px 18px;margin:14px 0}.summary span{font-size:11px;color:var(--muted)}.summary strong{font-size:23px;color:var(--purple);font-weight:900}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:19px;margin:16px 0}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.filters button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 14px;border-radius:12px;font:800 11px Cairo;cursor:pointer}.filters button.active{background:var(--purple);color:white;border-color:var(--purple)}
+.tx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid #f0ede6}.tx:last-child{border-bottom:0}.title{font-size:12px;font-weight:800}.meta{font-size:10px;color:var(--muted);margin-top:4px}.amount{font-size:13px;font-weight:900;direction:ltr;white-space:nowrap}.plus{color:var(--green)}.minus{color:var(--red)}.empty,.state{text-align:center;padding:28px;color:var(--muted);font-size:12px}.foot{text-align:center;padding:22px;color:var(--muted);font-size:10px}
+@media(max-width:650px){.top{align-items:flex-start}.summary{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><a class="brand" href="dashboard-aqx.html"><span class="mark">AQX</span><span>سجل النشاط<small>POINTS ACTIVITY</small></span></a><nav class="links"><a class="link" href="points-dashboard.html">لوحة النقاط</a><a class="link" href="dashboard-aqx.html">الحساب الموحد ↩</a></nav></header>
+<section class="head"><div class="eyebrow">AQX ACCOUNT ACTIVITY</div><h1>كل حركة نقاط موثقة في سجل واحد.</h1><p>سجل معاملات نقاط AQX المرتبطة بحسابك الموحد، دون بيانات تجريبية.</p></section>
+<div class="summary"><div><span>رصيدك الحالي</span><br><strong id="balance">—</strong></div><div><span id="count">جارٍ تحميل السجل…</span></div></div>
+<section class="panel"><div class="filters" id="filters"><button class="active" data-filter="all">كل الحركات</button><button data-filter="in">النقاط المضافة</button><button data-filter="out">النقاط المخصومة</button></div><div id="list"><div class="state">جارٍ تحميل سجل النشاط…</div></div></section>
+<footer class="foot">AQX · نقود الرؤية. نصنع التأثير.</footer>
+</div>
+<script>
+(()=>{"use strict";
+const ID_URL="https://fkiokwwztbyztleeuwks.supabase.co",ID_KEY="sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_";
+const POINTS_URL="https://alygqabirvtmjhofhkqi.supabase.co",POINTS_KEY="sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF";
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat("ar-EG").format(Number(n||0));
+const date=s=>{try{return new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}catch{return "—"}};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let rows=[],filter="all";
+function render(){
+ const filtered=rows.filter(x=>filter==="in"?Number(x.points_delta)>0:filter==="out"?Number(x.points_delta)<0:true);
+ $("count").textContent=fmt(filtered.length)+" حركة معروضة من "+fmt(rows.length);
+ $("list").innerHTML=filtered.length?filtered.map(x=>'<div class="tx"><div><div class="title">'+esc(x.description||x.operation_type||"حركة نقاط")+'</div><div class="meta">'+date(x.created_at)+' · '+esc(x.transaction_status||"مسجلة")+(x.reference_type?" · "+esc(x.reference_type):"")+'</div></div><div class="amount '+(Number(x.points_delta)>=0?"plus":"minus")+'">'+(Number(x.points_delta)>0?"+":"")+fmt(x.points_delta)+'</div></div>').join(""):'<div class="empty">لا توجد حركات ضمن هذا التصنيف.</div>';
+}
+async function load(){
+ try{
+  const client=window.supabase.createClient(ID_URL,ID_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const auth=await client.auth.getSession(),token=auth.data?.session?.access_token||"",session=sessionStorage.getItem("aqx_session_token")||"";
+  if(!token||!session)throw new Error("انتهت جلسة الحساب. أعد تسجيل الدخول.");
+  const response=await fetch(POINTS_URL+"/functions/v1/aqx-points-user-api",{method:"POST",headers:{apikey:POINTS_KEY,Authorization:"Bearer "+token,"x-aqx-session":session,"Content-Type":"application/json"},body:JSON.stringify({action:"history",limit:100}),cache:"no-store"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true)throw new Error("تعذر تحميل سجل النشاط. ("+(result.error||response.status)+")");
+  const data=result.data||{};rows=Array.isArray(data.history)?data.history:[];
+  $("balance").textContent=fmt(data.balance)+" نقطة";render();
+ }catch(e){$("count").textContent="تعذر تحميل السجل";$("list").innerHTML='<div class="empty">'+esc(e.message||"حدث خطأ أثناء تحميل النشاط.")+'</div>';}
+}
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));render()});
+load();
+})();
+</script>
+</body>
+</html>
