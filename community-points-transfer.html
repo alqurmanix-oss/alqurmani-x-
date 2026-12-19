@@ -111,6 +111,10 @@
       submitButton.textContent = value ? "جارٍ التحقق والترحيل..." : "تأكيد ترحيل النقاط";
     }
     async function postIdentitySessionCheck() {
+      if (!authClient) return false;
+      const auth = await authClient.auth.getSession();
+      accessToken = auth.data?.session?.access_token || "";
+      if (auth.error || !accessToken) return false;
       const response = await fetch(IDENTITY_FUNCTION + "/v1/session/check", {
         method: "POST",
         headers: {
@@ -133,13 +137,10 @@
         aqxSessionToken = sessionStorage.getItem(STORAGE_KEY) || "";
         if (aqxSessionToken.length < 30 || aqxSessionToken.length > 100) throw new Error("SESSION_MISSING");
         if (!window.supabase?.createClient) throw new Error("AUTH_CLIENT_UNAVAILABLE");
-        const client = window.supabase.createClient(IDENTITY_URL, IDENTITY_KEY, {
+        authClient = window.supabase.createClient(IDENTITY_URL, IDENTITY_KEY, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
         });
-        const auth = await client.auth.getSession();
-        accessToken = auth.data?.session?.access_token || "";
-        if (auth.error || !accessToken) throw new Error("AUTH_REQUIRED");
-        if (!await postIdentitySessionCheck()) throw new Error("SESSION_INVALID");
+        if (!await postIdentitySessionCheck()) throw new Error("AUTH_REQUIRED");
         ready = true;
         show(sessionNotice, "تم التحقق من جلسة AQX العادية. يمكنك إدخال كود الترحيل.", "ok");
         setBusy(false);
