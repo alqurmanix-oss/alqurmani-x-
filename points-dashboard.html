@@ -399,7 +399,7 @@ function paint(){
 </html>
 +Number(u.bal/u.rate).toFixed(2)+'</b></div><div class="row"><span>السحب النقدي</span><b>غير متاح</b></div>';
  const of=$("#of");if(of)of.innerHTML=renderEmpty("لا توجد عروض مفعّلة حاليًا.");
- const unread=$("#aqx-unread-count");if(unread)unread.textContent=String(D.unread);
+ const unread=$("#aqx-unread-count");if(unread){unread.textContent=String(D.unread);unread.style.display=D.unread>0?"grid":"none";}
  const mb=$("#mb");if(mb){mb.setAttribute("aria-label",D.unread?"القائمة، "+D.unread+" إشعارات غير مقروءة":"القائمة");}
 }
 function ensureUnreadBadge(){const b=$("#mb");if(b&&!$("#aqx-unread-count")){const n=document.createElement("span");n.id="aqx-unread-count";n.style.cssText="position:absolute;top:2px;left:2px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e11d48;color:#fff;font:800 10px Arial;display:grid;place-items:center;border:2px solid #fff";b.appendChild(n)}}
