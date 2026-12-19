@@ -269,6 +269,9 @@ const D={
  status:"loading",history:[],notifications:[],unread:0,hasMore:true,loadingMore:false
 };
 let identityClient=null,accessToken="",aqxSession="",selectedPackage=50000,menuOpen=false,idleTimer=null;
+function readPendingOperation(name){try{return JSON.parse(sessionStorage.getItem("aqx_points_"+name+"_pending")||"null")}catch(e){return null}}
+function pendingOperationKey(name,payload){const old=readPendingOperation(name);if(old){if(JSON.stringify(old.payload)!==JSON.stringify(payload))throw new Error("PREVIOUS_OPERATION_PENDING");return old.key}const key=makeKey();sessionStorage.setItem("aqx_points_"+name+"_pending",JSON.stringify({key,payload,created_at:new Date().toISOString()}));return key}
+function clearPendingOperation(name){sessionStorage.removeItem("aqx_points_"+name+"_pending")}
 const levels=[["🥉","برونزي"],["🥈","فضي"],["🥇","ذهبي"],["💠","بلاتيني"],["💎","ماسي"],["👑","أسطوري"]];
 function makeKey(){
  if(crypto.randomUUID)return crypto.randomUUID();
@@ -434,7 +437,8 @@ function modal(t,s,b,a){
 }
 const packages=[[10000,1],[50000,5],[100000,10]];
 function buy(){
- selectedPackage=50000;
+ const pending=readPendingOperation("purchase");
+ selectedPackage=pending&&Number(pending.payload?.package_points)?Number(pending.payload.package_points):50000;
  modal("شراء نقاط AQX","الدفع يتم حصريًا من محفظة AQX. لا يتم استخدام بطاقة أو وسيلة دفع خارجية.",'<div class="pk">'+packages.map((x,i)=>'<button type="button" data-pk="'+x[0]+'" class="'+(i===1?"on":"")+'">'+f(x[0])+'<small>
 </body>
 </html>
@@ -446,13 +450,16 @@ function send(){
 async function purchasePoints(button){
  const status=$("#aqx-purchase-status");button.disabled=true;button.textContent="جارٍ تنفيذ الشراء الآمن...";
  try{
-  const result=await pointsRequest("purchase",{package_points:selectedPackage,idempotency_key:makeKey()});
+  const purchasePayload={package_points:selectedPackage};
+  const purchaseKey=pendingOperationKey("purchase",purchasePayload);
+  const result=await pointsRequest("purchase",{package_points:selectedPackage,idempotency_key:purchaseKey});
+  clearPendingOperation("purchase");
   statusBox("aqx-purchase-status","تم شراء "+f(result.points||selectedPackage)+" نقطة بنجاح من محفظة AQX.","success");
   await refreshSnapshot();
   button.textContent="تم الشراء";button.disabled=true;
  }catch(error){
   const state=error.payload?.purchase_state||"";
-  const message=messageFor(error.code);
+  const message=error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد طلب شراء سابق لم يُحسم بعد. أعد المحاولة بنفس الباقة حتى تتم تسويته.":messageFor(error.code);
   statusBox("aqx-purchase-status",message+(state?" الحالة: "+state:""),"error");
   button.disabled=false;button.textContent="إعادة المحاولة بأمان";
  }
@@ -464,13 +471,17 @@ async function transferPoints(button){
  if(!/^\d+$/.test(points)||BigInt(points)<=0n){statusBox("aqx-transfer-status","أدخل عدد نقاط صحيحًا أكبر من صفر.","error");return}
  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
  try{
-  const result=await pointsRequest("transfer",{recipient_email:email,points:points,idempotency_key:makeKey()});
+  const transferPayload={recipient_email:email,points:String(points)};
+  const transferKey=pendingOperationKey("transfer",transferPayload);
+  const result=await pointsRequest("transfer",{recipient_email:email,points:points,idempotency_key:transferKey});
+  clearPendingOperation("transfer");
   statusBox("aqx-transfer-status","تم تنفيذ التحويل وتسجيله للطرفين. رقم العملية: "+String(result.transaction_id||result.id||"تم التأكيد من الخادم"),"success");
   await refreshSnapshot();
   button.textContent="تم التحويل";button.disabled=true;
  }catch(error){
-  statusBox("aqx-transfer-status",messageFor(error.code),"error");
-  button.disabled=false;button.textContent="إعادة المحاولة";
+  if(error.status&&error.status<500)clearPendingOperation("transfer");
+  statusBox("aqx-transfer-status",error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد تحويل سابق لم يصل تأكيده النهائي. لا تغيّر بياناته ولا تنشئ تحويلًا جديدًا قبل تحديث السجل.":messageFor(error.code),"error");
+  button.disabled=false;button.textContent="إعادة المحاولة بنفس الطلب";
  }
 }
 async function refreshSnapshot(){
