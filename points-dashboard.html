@@ -26,6 +26,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events
 .w{width:min(1200px,100% - 32px);margin-inline:auto}
 .top{position:fixed;top:12px;inset-inline:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
 .top>div{pointer-events:auto;width:min(1200px,100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;border-radius:22px;background:var(--gl);backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:var(--sh)}
+.aqx-bell{position:relative;width:44px;height:44px;border:1px solid var(--ln);border-radius:15px;background:#fff;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 8px 18px -12px rgba(90,60,200,.5)}.aqx-bell span{position:absolute;top:-6px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:800 11px Cairo;display:none;place-items:center;border:2px solid #fff}
 .logo{font:800 17px Orbitron;letter-spacing:2px;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
 .logo i{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#22d3ee);display:grid;place-items:center;color:#fff;font-style:normal}
 .btn{border:0;cursor:pointer;font:800 15px Cairo;padding:12px 24px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--v),#5b8cff 55%,var(--c));box-shadow:0 14px 30px -12px rgba(124,92,255,.8);transition:.3s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -171,7 +172,7 @@ footer{margin-top:60px;padding:56px 0 28px;background:linear-gradient(180deg,tra
 
 <div class="top"><div>
 <a class="logo" href="#"><i>★</i>AQX POINTS</a>
-<button class="btn" data-buy>ابدأ الآن</button>
+<div style="display:flex;align-items:center;gap:10px"><button class="aqx-bell" id="aqx-notification-bell" data-view="not" aria-label="الإشعارات">🔔<span id="aqx-unread-count">0</span></button><button class="btn" data-buy>ابدأ الآن</button></div>
 </div></div>
 
 <button id="mb" aria-label="القائمة"><svg viewBox="0 0 40 40" fill="none" stroke-width="2.2" stroke-linejoin="round"><g class="w1"><rect x="2" y="2" width="36" height="36" rx="10" stroke="#7c5cff"/></g><g class="w2"><rect x="8" y="8" width="24" height="24" rx="7" stroke="#22d3ee"/></g><g class="w3"><rect x="13" y="13" width="14" height="14" rx="4" stroke="#f472b6"/></g><g class="w4"><rect x="17.5" y="17.5" width="5" height="5" rx="1.5" fill="#f5b942" stroke="#f5b942"/></g></svg></button>
@@ -250,7 +251,7 @@ footer{margin-top:60px;padding:56px 0 28px;background:linear-gradient(180deg,tra
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C={api:'https://YOUR-PROJECT.supabase.co/functions/v1/aqx-engine',key:'YOUR_ANON_KEY',home:'/',login:'/login',gate:'aqx_gate',requireGate:false,idle:900000,adClient:'ca-pub-2824609624742379',adSlot:'2638994675'};
-const D={u:{lv:2,pr:75,bal:125000,rate:10000,earn:310000,spent:185000,pend:3200},hist:[20,28,26,40,38,52,60,58,74,82,95,125],
+const D={u:{lv:2,pr:75,bal:0,rate:10000,earn:0,spent:0,pend:0},notifications:[],unread:0,history:[],hist:[20,28,26,40,38,52,60,58,74,82,95,125],
 lv:[['🥉','برونزي'],['🥈','فضي'],['🥇','ذهبي'],['💠','بلاتيني'],['💎','ماسي'],['👑','أسطوري']],
 tx:[['مكافأة مشاركة',500],['استبدال مكافأة',-2000],['مهمة يومية',300],['دعوة صديق',1500],['تحويل لصديق',-1000]],
 wl:[['🎟️','قسائم الشراء',4],['⬆️','أرصدة الترقية',2],['🎁','الهدايا',7],['💎','مزايا الاشتراكات',1],['🔑','المكافآت الرقمية',5]],
@@ -286,10 +287,51 @@ $('#bn').innerHTML=D.bn.map(x=>'<div class="tile '+x[4]+'" style="--a:'+x[3]+'">
 $('#lv').innerHTML=D.lv.map((x,i)=>'<div class="st '+(i==u.lv?'on':'')+'"><b>'+x[0]+'</b>'+x[1]+(i==u.lv?'<br><small>أنت هنا</small>':'')+'</div>').join('');
 $('#ms').innerHTML=D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+' نقطة</b></div>').join('');
 $('#pd').innerHTML=D.pd.map((x,i)=>'<div class="pd '+(i==1?'m':'')+'"><b>'+x[0]+'</b>'+x[1]+'<div class="n">'+f(x[2])+'</div></div>').join('');
-$('#tx').innerHTML=rows(D.tx);$('#wl').innerHTML=D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('');$('#of').innerHTML=D.of.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span></div>').join('')}
+$('#tx').innerHTML=rows(D.tx);$('#aqx-unread-count').textContent=D.unread>99?'99+':String(D.unread||0);$('#aqx-unread-count').style.display=D.unread>0?'grid':'none';$('#wl').innerHTML=D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('');$('#of').innerHTML=D.of.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span></div>').join('')}
 D.hist&&0;
-async function boot(){try{await pointsUserRequest("overview")}catch(error){console.warn("AQX points account email sync deferred:",error.message)}const r=await api('/points/summary');if(r&&r.u)Object.assign(D,r);paint();build()}
+async function boot(){
+  try{
+    const snap=await pointsUserRequest("overview");
+    const data=Array.isArray(snap)?snap[0]:(snap?.data||snap);
+    if(data&&typeof data==="object"){
+      D.u.bal=Number(data.balance||0);
+      D.u.earn=(data.history||[]).reduce((sum,x)=>sum+Math.max(0,Number(x.points_delta||0)),0);
+      D.u.spent=(data.history||[]).reduce((sum,x)=>sum+Math.max(0,-Number(x.points_delta||0)),0);
+      D.u.pend=(data.history||[]).filter(x=>x.transaction_status==="pending").reduce((sum,x)=>sum+Math.abs(Number(x.points_delta||0)),0);
+      D.history=Array.isArray(data.history)?data.history:[];
+      D.notifications=Array.isArray(data.notifications)?data.notifications:[];
+      D.unread=Number(data.unread_notifications||0);
+      D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);
+    }
+  }catch(error){console.warn("AQX points snapshot unavailable:",error.message)}
+  paint();build()
+}
 function build(){$('#ml').innerHTML=V.map((x,i)=>'<li><button data-view="'+x[0]+'" style="--a:'+x[3]+';--fx:f'+(i%6)+'"><span class="e">'+x[2]+'</span>'+x[1]+'</button></li>').join('')}
+
+function safeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderPointsHistory(){
+  if(!D.history.length)return '<div class="pnl" style="position:relative;text-align:center;color:var(--mut)">لا توجد عمليات مسجلة في حسابك حتى الآن.</div>';
+  return '<div class="pnl" style="position:relative">'+D.history.map(x=>{
+    const n=Number(x.points_delta||0),sign=n>0?'+':'';
+    const when=x.created_at?new Date(x.created_at).toLocaleString('ar-EG'):'';
+    const label=x.operation_type==='transfer'?(n<0?'تحويل صادر':'تحويل وارد'):(x.description||x.operation_type||'عملية نقاط');
+    return '<div class="row"><span><b>'+safeHtml(label)+'</b><small style="display:block;color:var(--mut)">'+safeHtml(when)+' · '+safeHtml(x.transaction_status||'')+'</small></span><b class="'+(n>=0?'pos':'neg')+'">'+sign+f(n)+'</b></div>';
+  }).join('')+'</div>';
+}
+function renderPointsNotifications(){
+  if(!D.notifications.length)return '<div class="pnl" style="position:relative;text-align:center;color:var(--mut)">لا توجد إشعارات حتى الآن.</div>';
+  return '<div class="pnl" style="position:relative">'+D.notifications.map(n=>'<button type="button" data-notification-id="'+safeHtml(n.id)+'" style="display:block;width:100%;text-align:right;padding:14px;margin:0 0 10px;border:1px solid var(--ln);border-radius:18px;background:'+(n.read_at?'#fff':'#f2edff')+';cursor:pointer;color:var(--ink)"><div style="display:flex;justify-content:space-between;gap:8px"><b>🔔 '+safeHtml(n.title)+'</b><small>'+safeHtml(new Date(n.created_at).toLocaleString('ar-EG'))+'</small></div><div>'+safeHtml(n.body)+'</div><small style="color:var(--mut)">'+(n.read_at?'مقروء':'جديد')+' · اضغط لعرض التفاصيل</small></button>').join('')+'</div>';
+}
+async function openPointsNotification(id){
+  const n=D.notifications.find(x=>x.id===id);if(!n)return;
+  try{
+    if(!n.read_at){await pointsUserRequest("notification_read",{notification_id:id});n.read_at=new Date().toISOString();D.unread=Math.max(0,D.unread-1);paint()}
+  }catch(error){console.warn("Could not mark notification read:",error.message)}
+  const when=n.created_at?new Date(n.created_at).toLocaleString('ar-EG'):'غير متاح';
+  modal("تفاصيل الإشعار",n.title,
+    '<div class="pnl"><div class="row"><span>التفاصيل</span><b>'+safeHtml(n.body)+'</b></div><div class="row"><span>نوع العملية</span><b>'+(n.type==='transfer_sent'?'تحويل صادر':'تحويل وارد')+'</b></div><div class="row"><span>النقاط</span><b>'+f(n.points)+' نقطة</b></div><div class="row"><span>الطرف الآخر</span><b>'+safeHtml(n.counterparty_email||'مستخدم AQX')+'</b></div><div class="row"><span>رقم العملية</span><b style="direction:ltr;font-size:11px">'+safeHtml(n.transaction_id)+'</b></div><div class="row"><span>التاريخ والوقت</span><b>'+safeHtml(when)+'</b></div><div class="row"><span>الحالة</span><b class="pos">مكتملة</b></div></div>',
+    '#7c5cff');
+}
 const kp=a=>'<div class="kp">'+a.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
 const R={
 ov:()=>kp([['إجمالي الرصيد',f(D.u.bal)],['القيمة المرجعية','$'+(D.u.bal/D.u.rate).toFixed(2)],['المكتسب',f(D.u.earn)],['المستهلك',f(D.u.spent)],['معلقة',f(D.u.pend)]])+'<div class="two"><div class="pnl"><b>تطور الرصيد</b>'+spark(300,90)+'</div><div class="pnl"><b>آخر العمليات</b>'+rows(D.tx)+'</div></div><div class="pnl" style="margin-top:14px;position:relative"><b>'+D.lv[D.u.lv].join(' ')+'</b> · '+D.u.pr+'%<div class="bar"><i style="width:'+D.u.pr+'%"></i></div></div>',
@@ -306,8 +348,8 @@ mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;t
 wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
 evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
 mkt:()=>R.red(),
-log:()=>'<div class="pnl" style="position:relative">'+rows(D.tx.concat(D.tx))+'</div>',
-not:()=>'<div class="pnl" style="position:relative">'+['تمت إضافة 500 نقطة','عرض جديد بانتظارك','اقتربت من الترقية'].map(x=>'<div class="row"><span>🔔 '+x+'</span></div>').join('')+'</div>',
+log:()=>renderPointsHistory(),
+not:()=>renderPointsNotifications(),
 sec:()=>'<div class="pnl" style="position:relative"><div class="row"><span>🛡️ حماية الجلسة</span><b class="pos">مفعّلة</b></div><div class="row"><span>⏱️ الإغلاق التلقائي</span><b>15 دقيقة</b></div></div><label>اعتراض على عملية</label><input placeholder="رقم العملية"><button class="btn" data-do="obj">إرسال الاعتراض</button>',
 lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص الكامل للسياسات والشروط والاسترجاع.</div>'};
 let sel=50000;
@@ -433,6 +475,9 @@ async function submitPointsTransfer(button){
   button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
   try{
     const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
+    const fresh=await pointsUserRequest("overview");
+    const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
+    if(snap){D.u.bal=Number(snap.balance||0);D.history=Array.isArray(snap.history)?snap.history:[];D.notifications=Array.isArray(snap.notifications)?snap.notifications:[];D.unread=Number(snap.unread_notifications||0);D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);}
     aqxTransferAttempt={signature:"",key:""};
     persistTransferAttempt();
     if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
@@ -493,6 +538,7 @@ if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle
 if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
 if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
 if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
+if(t.dataset.notificationId){await openPointsNotification(t.dataset.notificationId);return}
 if(t.dataset.do==='send'){await submitPointsTransfer(t);return}
 if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
 if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
