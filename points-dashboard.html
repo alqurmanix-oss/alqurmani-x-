@@ -247,6 +247,7 @@ footer{margin-top:60px;padding:56px 0 28px;background:linear-gradient(180deg,tra
 <div class="wide" id="wd"></div>
 <div class="red" id="rd"><div><div class="z">🛡️</div><h2 id="rt"></h2><p id="rp"></p></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C={api:'https://YOUR-PROJECT.supabase.co/functions/v1/aqx-engine',key:'YOUR_ANON_KEY',home:'/',login:'/login',gate:'aqx_gate',requireGate:false,idle:900000,adClient:'ca-pub-2824609624742379',adSlot:'2638994675'};
 const D={u:{lv:2,pr:75,bal:125000,rate:10000,earn:310000,spent:185000,pend:3200},hist:[20,28,26,40,38,52,60,58,74,82,95,125],
@@ -301,7 +302,7 @@ tra:()=>'<div class="pnl" style="position:relative">'+rows(D.tx)+'</div>',
 ref:()=>'<label>رابط دعوتك</label><input readonly value="https://points.example/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>',
 off:()=>'<div class="g3" style="position:relative">'+D.of.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3></div>').join('')+'</div>',
 goal:()=>'<div style="position:relative">'+[['هدف الشهر',68],['الترقية للمستوى التالي',D.u.pr],['مهام الأسبوع',40]].map(x=>'<div class="pnl" style="margin-bottom:12px"><b>'+x[0]+'</b> · '+x[1]+'%<div class="bar"><i style="width:'+x[1]+'%"></i></div></div>').join('')+'</div>',
-mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;text-align:center;margin-bottom:8px">📥</div><h4 style="text-align:center;font-size:19px">استقبال رصيدك</h4><p style="color:var(--mut);text-align:center;font-size:13px">انقل رصيدك إلى حساب AQX ضمن تجربة موحّدة تجمع مجتمعاتك في مكان واحد.</p><label for="aqx-migration-code">كود الترحيل</label><input id="aqx-migration-code" type="text" inputmode="text" autocomplete="off" maxlength="80" placeholder="كود الترحيل" disabled><button class="btn" type="button" disabled style="opacity:.55;cursor:not-allowed">متابعة</button></div>',
+mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;text-align:center;margin-bottom:8px">📥</div><h4 style="text-align:center;font-size:19px">استقبال رصيدك</h4><p style="color:var(--mut);text-align:center;font-size:13px">انقل رصيدك إلى حساب AQX ضمن تجربة موحّدة تجمع مجتمعاتك في مكان واحد.</p><label for="aqx-migration-code">كود الترحيل</label><input id="aqx-migration-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="أدخل كود الترحيل"><button class="btn" type="button" data-mig-preview style="width:100%;margin-top:12px">متابعة</button><div id="aqx-mig-result" aria-live="polite" style="margin-top:14px"></div></div>',
 wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
 evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
 mkt:()=>R.red(),
@@ -312,18 +313,106 @@ lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص ا
 let sel=50000;
 function view(k){if(k==='back'){location.href=C.home;return}const v=V.find(x=>x[0]===k)||['lg','السياسات والشروط','📜','#7c5cff'];const d=$('#dc');d.style.setProperty('--a',v[3]);d.innerHTML='<button class="x">✕</button><h3>'+v[2]+' '+v[1]+'</h3><p class="sb">AQX POINTS</p>'+(R[k]||R.lg)();$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(v[1])}
 function modal(t,s,b,a){const d=$('#dc');d.style.setProperty('--a',a);d.innerHTML='<button class="x">✕</button><h3>'+t+'</h3><p class="sb">'+s+'</p>'+b;$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(t)}
+
+const AQX_MIGRATION={
+  identityUrl:"https://fkiokwwztbyztleeuwks.supabase.co",
+  identityKey:"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+  pointsUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-community-bridge",
+  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF"
+};
+let aqxMigrationPreviewCode="";
+function migrationStatus(message,kind="info"){
+  const node=$("#aqx-mig-result"); if(!node)return;
+  const color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+  node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);color:'+color+';font-size:14px;white-space:pre-wrap">'+String(message).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div>';
+}
+function migrationErrorMessage(code){
+  const messages={
+    aqx_identity_session_required:"سجّل الدخول إلى حساب AQX أولًا.",
+    aqx_identity_session_invalid:"تعذر التحقق من جلسة حساب AQX. أعد تسجيل الدخول.",
+    aqx_normal_session_required:"جلسة AQX غير متاحة. أعد تسجيل الدخول.",
+    aqx_normal_session_invalid:"انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.",
+    redemption_code_not_found_or_unavailable:"الكود غير صحيح أو غير متاح أو سبق استخدامه.",
+    invalid_redemption_code:"صيغة كود الترحيل غير صحيحة.",
+    community_not_active:"مصدر هذا الكود غير مفعّل لاستكمال الترحيل حاليًا.",
+    redemption_could_not_be_completed:"تعذر إتمام الترحيل. لم نعرض نجاحًا للعملية.",
+    central_source_redemption_mismatch:"تعذر مطابقة بيانات الكود مع سجل المصدر.",
+    points_engine_not_configured:"محرك الترحيل غير متاح حاليًا."
+  };
+  return messages[code]||"تعذر تنفيذ الطلب حاليًا. حاول مرة أخرى لاحقًا.";
+}
+async function migrationRequest(action,code){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("aqx_identity_session_required");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<20)throw new Error("aqx_normal_session_required");
+  const response=await fetch(AQX_MIGRATION.pointsUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.pointsKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,code})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true){
+    const errorCode=result.error||"migration_request_failed";
+    throw new Error(migrationErrorMessage(errorCode));
+  }
+  return result;
+}
+async function previewMigration(button){
+  const input=$("#aqx-migration-code");
+  const code=(input?.value||"").trim().toUpperCase();
+  if(!code){migrationStatus("أدخل كود الترحيل للمتابعة.","error");input?.focus();return;}
+  button.disabled=true;button.textContent="جارٍ التحقق...";
+  try{
+    const result=await migrationRequest("preview_code",code);
+    aqxMigrationPreviewCode=code;
+    const node=$("#aqx-mig-result");
+    node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);margin-bottom:10px"><div class="row"><span>المجتمع المصدر</span><b id="aqx-mig-source"></b></div><div class="row"><span>الرصيد المرحّل</span><b id="aqx-mig-points"></b></div><button class="btn" type="button" data-mig-confirm style="width:100%;margin-top:12px">تأكيد الترحيل</button></div>';
+    $("#aqx-mig-source").textContent=result.source_name||"مجتمع AQX";
+    $("#aqx-mig-points").textContent=Number(result.points_amount).toLocaleString("en-US")+" نقطة";
+  }catch(error){aqxMigrationPreviewCode="";migrationStatus(error.message||"تعذر التحقق من الكود.","error");}
+  finally{button.disabled=false;button.textContent="متابعة";}
+}
+async function confirmMigration(button){
+  if(!aqxMigrationPreviewCode){migrationStatus("أدخل الكود وتحقق منه أولًا.","error");return;}
+  button.disabled=true;button.textContent="جارٍ إتمام الترحيل...";
+  try{
+    const result=await migrationRequest("redeem_code",aqxMigrationPreviewCode);
+    aqxMigrationPreviewCode="";
+    if(result.source_finalize_pending===true){
+      migrationStatus("تم إضافة "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX، ويجري استكمال تأكيد المصدر بصورة آمنة.","success");
+    }else{
+      migrationStatus("تم الترحيل بنجاح. أُضيفت "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX.","success");
+    }
+    button.remove();
+  }catch(error){migrationStatus(error.message||"تعذر إتمام الترحيل.","error");button.disabled=false;button.textContent="تأكيد الترحيل";}
+}
+
 const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
 const send=()=>modal('تحويل النقاط','حوّل نقاطك لعضو آخر بأمان.','<label>معرّف العضو</label><input placeholder="AQX-XXXXXX"><label>عدد النقاط</label><input type="number" placeholder="1000"><button class="btn" data-do="send">تأكيد التحويل</button>','#22d3ee');
 const pn=$('#pn'),shd=$('#sh');let op=false;
 function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
 function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
 $('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],.x,#up');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],.x,#up');if(!t)return;
 if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
 if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
 if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
 if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.u.rate).toFixed(2);return}
-if(t.dataset.rd){$$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
+if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
 if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
 if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
 $('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
