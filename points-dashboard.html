@@ -251,7 +251,7 @@ footer{margin-top:60px;padding:56px 0 28px;background:linear-gradient(180deg,tra
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C={api:'https://YOUR-PROJECT.supabase.co/functions/v1/aqx-engine',key:'YOUR_ANON_KEY',home:'/',login:'/login',gate:'aqx_gate',requireGate:false,idle:900000,adClient:'ca-pub-2824609624742379',adSlot:'2638994675'};
-const D={u:{lv:2,pr:75,bal:0,rate:10000,earn:0,spent:0,pend:0},notifications:[],unread:0,history:[],hist:[20,28,26,40,38,52,60,58,74,82,95,125],
+const D={u:{lv:2,pr:75,bal:0,rate:10000,earn:0,spent:0,pend:0},notifications:[],unread:0,history:[],hist:[],
 lv:[['🥉','برونزي'],['🥈','فضي'],['🥇','ذهبي'],['💠','بلاتيني'],['💎','ماسي'],['👑','أسطوري']],
 tx:[['مكافأة مشاركة',500],['استبدال مكافأة',-2000],['مهمة يومية',300],['دعوة صديق',1500],['تحويل لصديق',-1000]],
 wl:[['🎟️','قسائم الشراء',4],['⬆️','أرصدة الترقية',2],['🎁','الهدايا',7],['💎','مزايا الاشتراكات',1],['🔑','المكافآت الرقمية',5]],
@@ -280,8 +280,8 @@ function tick(){const n=new Date();$('#clk').textContent=n.toLocaleTimeString(lc
 setInterval(tick,1000);tick();
 function spark(w,h){const m=Math.max(...D.hist),p=D.hist.map((v,i)=>[i*(w/(D.hist.length-1)),h-4-(v/m)*(h-12)]),l=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".4"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs><path d="'+l+' L'+w+' '+h+' L0 '+h+'Z" fill="url(#sf)"/><path d="'+l+'" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round"/></svg>'}
 const rows=a=>a.map(x=>'<div class="row"><span>'+x[0]+'</span><span class="'+(x[1]>0?'pos':'neg')+'">'+(x[1]>0?'+':'')+f(x[1])+'</span></div>').join('');
-function paint(){const u=D.u;cnt($('#bal'),u.bal);$('#usd').textContent='≈ '+(u.bal/u.rate).toFixed(2)+' دولار';$('#lvn').textContent=D.lv[u.lv].join(' ');
-setTimeout(()=>{$('#lvb').style.width=u.pr+'%';$('#lvb2').style.width=u.pr+'%'},400);$('#lvp').textContent=u.pr+'%';
+function paint(){const u=D.u;cnt($('#bal'),u.bal);$('#usd').textContent='≈ '+(u.bal/u.rate).toFixed(2)+' دولار';$('#lvn').textContent='بيانات المستوى ستظهر عند تفعيل سجل المستويات';
+setTimeout(()=>{$('#lvb').style.width='0%';$('#lvb2').style.width='0%'},400);$('#lvp').textContent='—';
 $('#mqi').innerHTML=Array(2).fill(['اكسب','<b>◆</b>','استبدل','<b>◆</b>','حوّل','<b>◆</b>','ارتقِ','<b>◆</b>','تنافس','<b>◆</b>','استمتع','<b>◆</b>'].map(x=>'<span>'+x+'</span>').join('')).join('');
 $('#bn').innerHTML=D.bn.map(x=>'<div class="tile '+x[4]+'" style="--a:'+x[3]+'"><span class="ic">'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('');
 $('#lv').innerHTML=D.lv.map((x,i)=>'<div class="st '+(i==u.lv?'on':'')+'"><b>'+x[0]+'</b>'+x[1]+(i==u.lv?'<br><small>أنت هنا</small>':'')+'</div>').join('');
@@ -334,7 +334,732 @@ async function openPointsNotification(id){
 }
 const kp=a=>'<div class="kp">'+a.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
 const R={
-ov:()=>kp([['إجمالي الرصيد',f(D.u.bal)],['القيمة المرجعية','$'+(D.u.bal/D.u.rate).toFixed(2)],['المكتسب',f(D.u.earn)],['المستهلك',f(D.u.spent)],['معلقة',f(D.u.pend)]])+'<div class="two"><div class="pnl"><b>تطور الرصيد</b>'+spark(300,90)+'</div><div class="pnl"><b>آخر العمليات</b>'+rows(D.tx)+'</div></div><div class="pnl" style="margin-top:14px;position:relative"><b>'+D.lv[D.u.lv].join(' ')+'</b> · '+D.u.pr+'%<div class="bar"><i style="width:'+D.u.pr+'%"></i></div></div>',
+ov:()=>kp([['إجمالي الرصيد',f(D.u.bal)],['القيمة المرجعية','
+bal:()=>kp([['الرصيد الفعلي',f(D.u.bal)],['القيمة المرجعية','
+earn:()=>'<div class="g3" style="position:relative">'+D.bn.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')+'</div>',
+red:()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="pnl" style="margin-top:12px;position:relative" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>',
+com:()=>'<div class="g3" style="position:relative">'+['التقنية','التصميم','الأعمال','الألعاب','الثقافة'].map((x,i)=>'<div class="card"><div class="ic">🪐</div><h3>مجتمع '+x+'</h3><p>نقاطك: <b>'+f(8000+i*3300)+'</b></p></div>').join('')+'</div>',
+rew:()=>'<div class="g3" style="position:relative">'+D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+'</b></div>').join('')+'</div>',
+tra:()=>'<div class="pnl" style="position:relative">'+rows(D.tx)+'</div>',
+ref:()=>'<label>رابط دعوتك</label><input readonly value="https://points.example/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>',
+off:()=>'<div class="g3" style="position:relative">'+D.of.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3></div>').join('')+'</div>',
+goal:()=>'<div style="position:relative">'+[['هدف الشهر',68],['الترقية للمستوى التالي',D.u.pr],['مهام الأسبوع',40]].map(x=>'<div class="pnl" style="margin-bottom:12px"><b>'+x[0]+'</b> · '+x[1]+'%<div class="bar"><i style="width:'+x[1]+'%"></i></div></div>').join('')+'</div>',
+mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;text-align:center;margin-bottom:8px">📥</div><h4 style="text-align:center;font-size:19px">استقبال رصيدك</h4><p style="color:var(--mut);text-align:center;font-size:13px">انقل رصيدك إلى حساب AQX ضمن تجربة موحّدة تجمع مجتمعاتك في مكان واحد.</p><label for="aqx-migration-code">كود الترحيل</label><input id="aqx-migration-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="أدخل كود الترحيل"><button class="btn" type="button" data-mig-preview style="width:100%;margin-top:12px">متابعة</button><div id="aqx-mig-result" aria-live="polite" style="margin-top:14px"></div></div>',
+wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
+evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
+mkt:()=>R.red(),
+log:()=>renderPointsHistory(),
+not:()=>renderPointsNotifications(),
+sec:()=>'<div class="pnl" style="position:relative"><div class="row"><span>🛡️ حماية الجلسة</span><b class="pos">مفعّلة</b></div><div class="row"><span>⏱️ الإغلاق التلقائي</span><b>15 دقيقة</b></div></div><label>اعتراض على عملية</label><input placeholder="رقم العملية"><button class="btn" data-do="obj">إرسال الاعتراض</button>',
+lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص الكامل للسياسات والشروط والاسترجاع.</div>'};
+let sel=50000;
+function view(k){if(k==='back'){location.href=C.home;return}const v=V.find(x=>x[0]===k)||['lg','السياسات والشروط','📜','#7c5cff'];const d=$('#dc');d.style.setProperty('--a',v[3]);d.innerHTML='<button class="x">✕</button><h3>'+v[2]+' '+v[1]+'</h3><p class="sb">AQX POINTS</p>'+(R[k]||R.lg)();$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(v[1])}
+function modal(t,s,b,a){const d=$('#dc');d.style.setProperty('--a',a);d.innerHTML='<button class="x">✕</button><h3>'+t+'</h3><p class="sb">'+s+'</p>'+b;$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(t)}
+
+const AQX_MIGRATION={
+  identityUrl:"https://fkiokwwztbyztleeuwks.supabase.co",
+  identityKey:"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+  pointsUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-community-bridge",
+  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF",
+  userApiUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-points-user-api"
+};
+let aqxMigrationPreviewCode="";
+function migrationStatus(message,kind="info"){
+  const node=$("#aqx-mig-result"); if(!node)return;
+  const color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+  node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);color:'+color+';font-size:14px;white-space:pre-wrap">'+String(message).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div>';
+}
+function migrationErrorMessage(code){
+  const messages={
+    aqx_identity_session_required:"سجّل الدخول إلى حساب AQX أولًا.",
+    aqx_identity_session_invalid:"تعذر التحقق من جلسة حساب AQX. أعد تسجيل الدخول.",
+    aqx_normal_session_required:"جلسة AQX غير متاحة. أعد تسجيل الدخول.",
+    aqx_normal_session_invalid:"انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.",
+    redemption_code_not_found_or_unavailable:"الكود غير صحيح أو غير متاح أو سبق استخدامه.",
+    invalid_redemption_code:"صيغة كود الترحيل غير صحيحة.",
+    community_not_active:"مصدر هذا الكود غير مفعّل لاستكمال الترحيل حاليًا.",
+    redemption_could_not_be_completed:"تعذر إتمام الترحيل. لم نعرض نجاحًا للعملية.",
+    central_source_redemption_mismatch:"تعذر مطابقة بيانات الكود مع سجل المصدر.",
+    points_engine_not_configured:"محرك الترحيل غير متاح حاليًا."
+  };
+  return messages[code]||"تعذر تنفيذ الطلب حاليًا. حاول مرة أخرى لاحقًا.";
+}
+async function migrationRequest(action,code){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("aqx_identity_session_required");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<20)throw new Error("aqx_normal_session_required");
+  const response=await fetch(AQX_MIGRATION.pointsUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.pointsKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,code})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true){
+    const errorCode=result.error||"migration_request_failed";
+    throw new Error(migrationErrorMessage(errorCode));
+  }
+  return result;
+}
+
+let aqxTransferAttempt=(()=>{try{const saved=JSON.parse(sessionStorage.getItem("aqx_points_transfer_attempt")||"null");if(saved&&typeof saved.signature==="string"&&typeof saved.key==="string")return saved}catch(e){}return {signature:"",key:""}})();
+function persistTransferAttempt(){try{if(aqxTransferAttempt.key)sessionStorage.setItem("aqx_points_transfer_attempt",JSON.stringify(aqxTransferAttempt));else sessionStorage.removeItem("aqx_points_transfer_attempt")}catch(e){}}
+async function pointsUserRequest(action,payload={}){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("سجّل الدخول إلى حساب AQX أولًا.");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<30)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+  const response=await fetch(AQX_MIGRATION.userApiUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.identityKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true){
+    const messages={
+      VERIFIED_EMAIL_REQUIRED:"يجب توثيق بريدك الإلكتروني في حساب AQX قبل التحويل.",
+      POINTS_IDENTITY_SYNC_UNAVAILABLE:"تعذر مزامنة بيانات الحساب. حاول مرة أخرى.",
+      INVALID_TRANSFER_INPUT:"راجع البريد الإلكتروني وعدد النقاط.",
+      INSUFFICIENT_POINTS_BALANCE:"رصيدك غير كافٍ لإتمام التحويل.",
+      RECIPIENT_NOT_FOUND:"لم يتم العثور على حساب نشط بهذا البريد الموثّق.",
+      CANNOT_TRANSFER_TO_SELF:"لا يمكنك تحويل النقاط إلى حسابك نفسه.",
+      POINTS_TRANSFER_UNAVAILABLE:"تعذر إتمام التحويل حاليًا. أعد المحاولة بنفس البيانات."
+    };
+    throw new Error(messages[result.error]||"تعذر تنفيذ الطلب. حاول مرة أخرى.");
+  }
+  return result.data||{};
+}
+async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+  return await pointsUserRequest("transfer",{
+    recipient_email:recipientEmail,points,idempotency_key:idempotencyKey
+  });
+}
+async function submitPointsTransfer(button){
+  const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
+  const email=(emailInput?.value||"").trim().toLowerCase();
+  const pointsText=(pointsInput?.value||"").trim();
+  if(!emailInput?.checkValidity()||email.length<6||email.length>254){
+    transferStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
+  }
+  if(!pointsText||pointsText.length>19||Array.from(pointsText).some(ch=>ch<"0"||ch>"9")||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n||!Number.isSafeInteger(Number(pointsText))){
+    transferStatus("أدخل عددًا صحيحًا موجبًا وآمنًا من النقاط.","error");pointsInput?.focus();return;
+  }
+  if(!confirm("تأكيد تحويل "+Number(pointsText).toLocaleString("en-US")+" نقطة إلى "+email+"؟\\nلن يمكن التراجع عن التحويل بعد تنفيذه."))return;
+  const signature=email+"|"+pointsText;
+  if(aqxTransferAttempt.signature!==signature||!aqxTransferAttempt.key){
+    aqxTransferAttempt={signature,key:crypto.randomUUID()};
+    persistTransferAttempt();
+  }
+  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
+  try{
+    const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
+    try{
+      const fresh=await pointsUserRequest("overview");
+      const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
+      if(snap){
+        D.u.bal=Number(snap.balance||result.sender_balance||0);
+        D.u.earn=Number(snap.total_earned||D.u.earn);
+        D.u.spent=Number(snap.total_spent||D.u.spent);
+        D.history=Array.isArray(snap.history)?snap.history:D.history;
+        D.notifications=Array.isArray(snap.notifications)?snap.notifications:D.notifications;
+        D.unread=Number(snap.unread_notifications||0);
+        D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);
+      }
+    }catch(refreshError){
+      D.u.bal=Number(result.sender_balance||D.u.bal);
+      D.u.spent+=Number(pointsText);
+      D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
+      console.warn("Transfer succeeded; dashboard refresh deferred:",refreshError.message);
+    }
+    aqxTransferAttempt={signature:"",key:""};
+    persistTransferAttempt();
+    if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
+    paint();
+    const status=$("#aqx-transfer-status");
+    if(status)status.innerHTML='<div class="pnl" style="border:1px solid #86efac;color:#15803d">تم تحويل '+Number(pointsText).toLocaleString("en-US")+' نقطة بنجاح.<br>رصيدك الجديد: '+Number(result.sender_balance).toLocaleString("en-US")+' نقطة.</div>';
+    button.textContent="تم التحويل بنجاح";
+    button.disabled=true;
+  }catch(error){
+    transferStatus(error.message||"تعذر تنفيذ التحويل.","error");
+    button.disabled=false;button.textContent="تأكيد التحويل";
+  }
+}
+
+async function previewMigration(button){
+  const input=$("#aqx-migration-code");
+  const code=(input?.value||"").trim().toUpperCase();
+  if(!code){migrationStatus("أدخل كود الترحيل للمتابعة.","error");input?.focus();return;}
+  button.disabled=true;button.textContent="جارٍ التحقق...";
+  try{
+    const result=await migrationRequest("preview_code",code);
+    aqxMigrationPreviewCode=code;
+    const node=$("#aqx-mig-result");
+    node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);margin-bottom:10px"><div class="row"><span>المجتمع المصدر</span><b id="aqx-mig-source"></b></div><div class="row"><span>الرصيد المرحّل</span><b id="aqx-mig-points"></b></div><button class="btn" type="button" data-mig-confirm style="width:100%;margin-top:12px">تأكيد الترحيل</button></div>';
+    $("#aqx-mig-source").textContent=result.source_name||"مجتمع AQX";
+    $("#aqx-mig-points").textContent=Number(result.points_amount).toLocaleString("en-US")+" نقطة";
+  }catch(error){aqxMigrationPreviewCode="";migrationStatus(error.message||"تعذر التحقق من الكود.","error");}
+  finally{button.disabled=false;button.textContent="متابعة";}
+}
+async function confirmMigration(button){
+  if(!aqxMigrationPreviewCode){migrationStatus("أدخل الكود وتحقق منه أولًا.","error");return;}
+  button.disabled=true;button.textContent="جارٍ إتمام الترحيل...";
+  try{
+    const result=await migrationRequest("redeem_code",aqxMigrationPreviewCode);
+    aqxMigrationPreviewCode="";
+    if(result.source_finalize_pending===true){
+      migrationStatus("تم إضافة "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX، ويجري استكمال تأكيد المصدر بصورة آمنة.","success");
+    }else{
+      migrationStatus("تم الترحيل بنجاح. أُضيفت "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX.","success");
+    }
+    button.remove();
+  }catch(error){migrationStatus(error.message||"تعذر إتمام الترحيل.","error");button.disabled=false;button.textContent="تأكيد الترحيل";}
+}
+
+const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
+const send=()=>modal('تحويل النقاط','أرسل النقاط إلى حساب AQX باستخدام البريد الإلكتروني للمستلم.','<label for="aqx-transfer-email">البريد الإلكتروني للمستلم</label><input id="aqx-transfer-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><label for="aqx-transfer-points">عدد النقاط</label><input id="aqx-transfer-points" type="number" inputmode="numeric" min="1" step="1" placeholder="1000"><div id="aqx-transfer-status" aria-live="polite" style="margin-top:12px;color:var(--mut);font-size:13px"></div><button class="btn" data-do="send" type="button">تأكيد التحويل</button>','#22d3ee');
+const pn=$('#pn'),shd=$('#sh');let op=false;
+function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
+function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
+$('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],[data-notification-id],.x,#up');if(!t)return;
+if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
+if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
+if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
+if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.u.rate).toFixed(2);return}
+if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
+if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
+if(t.dataset.notificationId){await openPointsNotification(t.dataset.notificationId);return}
+if(t.dataset.do==='send'){await submitPointsTransfer(t);return}
+if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
+if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
+$('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
+addEventListener('scroll',()=>$('#up').classList.toggle('s',scrollY>500),{passive:true});
+function timed(h,ms,cb){h.querySelector('.tb i').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards',easing:'linear'});const x=h.querySelector('.x');if(x)x.disabled=true;setTimeout(()=>{if(x)x.disabled=false;if(cb)cb()},ms)}
+function adPop(){const d=$('#dc');d.style.setProperty('--a','#fb7185');d.dataset.lock=1;d.innerHTML='<button class="x" disabled>✕</button><h3>إعلان من شركائنا</h3><p class="sb">يمكنك الإغلاق بعد اكتمال الشريط.</p><div class="tb"><i></i></div><div class="bx" data-ad="p1" style="min-height:250px;position:relative"></div>';$('#dv').style.display='grid';loadAds(d);timed(d,10000,()=>{delete d.dataset.lock})}
+function toast(){const t=$('#ts');t.innerHTML='<button class="x">✕</button><b>🔔 إشعار من AQX</b><p style="font-size:13px;color:var(--mut)">عرض حصري لحاملي النقاط لفترة محدودة.</p><div class="tb"><i></i></div><div class="bx" data-ad="t1" style="min-height:70px"></div>';t.classList.add('on');loadAds(t);timed(t,10000,()=>{})}
+function wide(){const w=$('#wd');w.innerHTML='<div class="in"><button class="x" disabled>✕</button><div class="tb"><i></i></div><div class="bx" data-ad="w1" style="min-height:90px"></div></div>';w.classList.add('on');loadAds(w);timed(w,10000)}
+let sl=0;
+function loadAds(r=document){$$('[data-ad]',r).forEach(h=>{if(h.dataset.done)return;h.dataset.done=1;const k=h.dataset.ad;
+if(k==='a1'||k==='a2'||k==='t1'){const s=document.createElement('script');s.async=true;s.src='https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815'+(k==='a2'?'?layout=fluid':'');h.appendChild(s);return}
+if(!sl){sl=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+C.adClient;document.head.appendChild(s)}
+const i=document.createElement('ins');i.className='adsbygoogle';i.style.cssText='display:block;text-align:center';i.dataset.adLayout='in-article';i.dataset.adFormat='fluid';i.dataset.adClient=C.adClient;i.dataset.adSlot=C.adSlot;h.appendChild(i);try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
+function extra(){const a=document.createElement('script');a.async=true;a.setAttribute('fetchpriority','high');a.dataset.cfasync='false';a.src='https://bicea.org/21/e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(a);const c=document.createElement('div');c.id='container-e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(c);const b=document.createElement('script');b.dataset.cfasync='false';b.src='https://bicea.org/14/662997e0dcbeb8f14bd4d19945f4cc9c';$('#a14').appendChild(b)}
+const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(x=>io.observe(x));
+const ob=$('#ob'),st=$('.stage');st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ob.style.transform='rotateY('+(x*-22)+'deg) rotateX('+(y*18)+'deg)'});st.addEventListener('pointerleave',()=>ob.style.transform='');
+(function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P;const rz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(60,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.8,s:Math.random()*.4+.1,c:['124,92,255','34,211,238','244,114,182'][Math.random()*3|0]}))};rz();addEventListener('resize',rz);(function L(){x.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.s;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}x.beginPath();x.fillStyle='rgba('+p.c+',.45)';x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(L)})()})();
+boot();
+addEventListener('load',()=>{loadAds();setTimeout(extra,1500);setTimeout(adPop,6000);setTimeout(toast,32000);setTimeout(wide,65000)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
++(D.u.bal/D.u.rate).toFixed(2)],['إجمالي المكتسب',f(D.u.earn)],['إجمالي المستهلك',f(D.u.spent)],['نقاط معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative"><b>آخر العمليات الفعلية</b>'+rows(D.tx.slice(0,10))+'</div>',
+bal:()=>kp([['الرصيد',f(D.u.bal)],['القيمة','$'+(D.u.bal/D.u.rate).toFixed(2)],['معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative">'+spark(300,90)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-buy>شراء</button><button class="btn o" data-send>تحويل</button></div>',
+earn:()=>'<div class="g3" style="position:relative">'+D.bn.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')+'</div>',
+red:()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="pnl" style="margin-top:12px;position:relative" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>',
+com:()=>'<div class="g3" style="position:relative">'+['التقنية','التصميم','الأعمال','الألعاب','الثقافة'].map((x,i)=>'<div class="card"><div class="ic">🪐</div><h3>مجتمع '+x+'</h3><p>نقاطك: <b>'+f(8000+i*3300)+'</b></p></div>').join('')+'</div>',
+rew:()=>'<div class="g3" style="position:relative">'+D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+'</b></div>').join('')+'</div>',
+tra:()=>'<div class="pnl" style="position:relative">'+rows(D.tx)+'</div>',
+ref:()=>'<label>رابط دعوتك</label><input readonly value="https://points.example/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>',
+off:()=>'<div class="g3" style="position:relative">'+D.of.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3></div>').join('')+'</div>',
+goal:()=>'<div style="position:relative">'+[['هدف الشهر',68],['الترقية للمستوى التالي',D.u.pr],['مهام الأسبوع',40]].map(x=>'<div class="pnl" style="margin-bottom:12px"><b>'+x[0]+'</b> · '+x[1]+'%<div class="bar"><i style="width:'+x[1]+'%"></i></div></div>').join('')+'</div>',
+mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;text-align:center;margin-bottom:8px">📥</div><h4 style="text-align:center;font-size:19px">استقبال رصيدك</h4><p style="color:var(--mut);text-align:center;font-size:13px">انقل رصيدك إلى حساب AQX ضمن تجربة موحّدة تجمع مجتمعاتك في مكان واحد.</p><label for="aqx-migration-code">كود الترحيل</label><input id="aqx-migration-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="أدخل كود الترحيل"><button class="btn" type="button" data-mig-preview style="width:100%;margin-top:12px">متابعة</button><div id="aqx-mig-result" aria-live="polite" style="margin-top:14px"></div></div>',
+wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
+evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
+mkt:()=>R.red(),
+log:()=>renderPointsHistory(),
+not:()=>renderPointsNotifications(),
+sec:()=>'<div class="pnl" style="position:relative"><div class="row"><span>🛡️ حماية الجلسة</span><b class="pos">مفعّلة</b></div><div class="row"><span>⏱️ الإغلاق التلقائي</span><b>15 دقيقة</b></div></div><label>اعتراض على عملية</label><input placeholder="رقم العملية"><button class="btn" data-do="obj">إرسال الاعتراض</button>',
+lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص الكامل للسياسات والشروط والاسترجاع.</div>'};
+let sel=50000;
+function view(k){if(k==='back'){location.href=C.home;return}const v=V.find(x=>x[0]===k)||['lg','السياسات والشروط','📜','#7c5cff'];const d=$('#dc');d.style.setProperty('--a',v[3]);d.innerHTML='<button class="x">✕</button><h3>'+v[2]+' '+v[1]+'</h3><p class="sb">AQX POINTS</p>'+(R[k]||R.lg)();$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(v[1])}
+function modal(t,s,b,a){const d=$('#dc');d.style.setProperty('--a',a);d.innerHTML='<button class="x">✕</button><h3>'+t+'</h3><p class="sb">'+s+'</p>'+b;$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(t)}
+
+const AQX_MIGRATION={
+  identityUrl:"https://fkiokwwztbyztleeuwks.supabase.co",
+  identityKey:"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+  pointsUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-community-bridge",
+  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF",
+  userApiUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-points-user-api"
+};
+let aqxMigrationPreviewCode="";
+function migrationStatus(message,kind="info"){
+  const node=$("#aqx-mig-result"); if(!node)return;
+  const color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+  node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);color:'+color+';font-size:14px;white-space:pre-wrap">'+String(message).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div>';
+}
+function migrationErrorMessage(code){
+  const messages={
+    aqx_identity_session_required:"سجّل الدخول إلى حساب AQX أولًا.",
+    aqx_identity_session_invalid:"تعذر التحقق من جلسة حساب AQX. أعد تسجيل الدخول.",
+    aqx_normal_session_required:"جلسة AQX غير متاحة. أعد تسجيل الدخول.",
+    aqx_normal_session_invalid:"انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.",
+    redemption_code_not_found_or_unavailable:"الكود غير صحيح أو غير متاح أو سبق استخدامه.",
+    invalid_redemption_code:"صيغة كود الترحيل غير صحيحة.",
+    community_not_active:"مصدر هذا الكود غير مفعّل لاستكمال الترحيل حاليًا.",
+    redemption_could_not_be_completed:"تعذر إتمام الترحيل. لم نعرض نجاحًا للعملية.",
+    central_source_redemption_mismatch:"تعذر مطابقة بيانات الكود مع سجل المصدر.",
+    points_engine_not_configured:"محرك الترحيل غير متاح حاليًا."
+  };
+  return messages[code]||"تعذر تنفيذ الطلب حاليًا. حاول مرة أخرى لاحقًا.";
+}
+async function migrationRequest(action,code){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("aqx_identity_session_required");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<20)throw new Error("aqx_normal_session_required");
+  const response=await fetch(AQX_MIGRATION.pointsUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.pointsKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,code})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true){
+    const errorCode=result.error||"migration_request_failed";
+    throw new Error(migrationErrorMessage(errorCode));
+  }
+  return result;
+}
+
+let aqxTransferAttempt=(()=>{try{const saved=JSON.parse(sessionStorage.getItem("aqx_points_transfer_attempt")||"null");if(saved&&typeof saved.signature==="string"&&typeof saved.key==="string")return saved}catch(e){}return {signature:"",key:""}})();
+function persistTransferAttempt(){try{if(aqxTransferAttempt.key)sessionStorage.setItem("aqx_points_transfer_attempt",JSON.stringify(aqxTransferAttempt));else sessionStorage.removeItem("aqx_points_transfer_attempt")}catch(e){}}
+async function pointsUserRequest(action,payload={}){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("سجّل الدخول إلى حساب AQX أولًا.");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<30)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+  const response=await fetch(AQX_MIGRATION.userApiUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.identityKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true){
+    const messages={
+      VERIFIED_EMAIL_REQUIRED:"يجب توثيق بريدك الإلكتروني في حساب AQX قبل التحويل.",
+      POINTS_IDENTITY_SYNC_UNAVAILABLE:"تعذر مزامنة بيانات الحساب. حاول مرة أخرى.",
+      INVALID_TRANSFER_INPUT:"راجع البريد الإلكتروني وعدد النقاط.",
+      INSUFFICIENT_POINTS_BALANCE:"رصيدك غير كافٍ لإتمام التحويل.",
+      RECIPIENT_NOT_FOUND:"لم يتم العثور على حساب نشط بهذا البريد الموثّق.",
+      CANNOT_TRANSFER_TO_SELF:"لا يمكنك تحويل النقاط إلى حسابك نفسه.",
+      POINTS_TRANSFER_UNAVAILABLE:"تعذر إتمام التحويل حاليًا. أعد المحاولة بنفس البيانات."
+    };
+    throw new Error(messages[result.error]||"تعذر تنفيذ الطلب. حاول مرة أخرى.");
+  }
+  return result.data||{};
+}
+async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+  return await pointsUserRequest("transfer",{
+    recipient_email:recipientEmail,points,idempotency_key:idempotencyKey
+  });
+}
+async function submitPointsTransfer(button){
+  const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
+  const email=(emailInput?.value||"").trim().toLowerCase();
+  const pointsText=(pointsInput?.value||"").trim();
+  if(!emailInput?.checkValidity()||email.length<6||email.length>254){
+    transferStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
+  }
+  if(!pointsText||pointsText.length>19||Array.from(pointsText).some(ch=>ch<"0"||ch>"9")||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n||!Number.isSafeInteger(Number(pointsText))){
+    transferStatus("أدخل عددًا صحيحًا موجبًا وآمنًا من النقاط.","error");pointsInput?.focus();return;
+  }
+  if(!confirm("تأكيد تحويل "+Number(pointsText).toLocaleString("en-US")+" نقطة إلى "+email+"؟\\nلن يمكن التراجع عن التحويل بعد تنفيذه."))return;
+  const signature=email+"|"+pointsText;
+  if(aqxTransferAttempt.signature!==signature||!aqxTransferAttempt.key){
+    aqxTransferAttempt={signature,key:crypto.randomUUID()};
+    persistTransferAttempt();
+  }
+  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
+  try{
+    const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
+    try{
+      const fresh=await pointsUserRequest("overview");
+      const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
+      if(snap){
+        D.u.bal=Number(snap.balance||result.sender_balance||0);
+        D.u.earn=Number(snap.total_earned||D.u.earn);
+        D.u.spent=Number(snap.total_spent||D.u.spent);
+        D.history=Array.isArray(snap.history)?snap.history:D.history;
+        D.notifications=Array.isArray(snap.notifications)?snap.notifications:D.notifications;
+        D.unread=Number(snap.unread_notifications||0);
+        D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);
+      }
+    }catch(refreshError){
+      D.u.bal=Number(result.sender_balance||D.u.bal);
+      D.u.spent+=Number(pointsText);
+      D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
+      console.warn("Transfer succeeded; dashboard refresh deferred:",refreshError.message);
+    }
+    aqxTransferAttempt={signature:"",key:""};
+    persistTransferAttempt();
+    if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
+    paint();
+    const status=$("#aqx-transfer-status");
+    if(status)status.innerHTML='<div class="pnl" style="border:1px solid #86efac;color:#15803d">تم تحويل '+Number(pointsText).toLocaleString("en-US")+' نقطة بنجاح.<br>رصيدك الجديد: '+Number(result.sender_balance).toLocaleString("en-US")+' نقطة.</div>';
+    button.textContent="تم التحويل بنجاح";
+    button.disabled=true;
+  }catch(error){
+    transferStatus(error.message||"تعذر تنفيذ التحويل.","error");
+    button.disabled=false;button.textContent="تأكيد التحويل";
+  }
+}
+
+async function previewMigration(button){
+  const input=$("#aqx-migration-code");
+  const code=(input?.value||"").trim().toUpperCase();
+  if(!code){migrationStatus("أدخل كود الترحيل للمتابعة.","error");input?.focus();return;}
+  button.disabled=true;button.textContent="جارٍ التحقق...";
+  try{
+    const result=await migrationRequest("preview_code",code);
+    aqxMigrationPreviewCode=code;
+    const node=$("#aqx-mig-result");
+    node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);margin-bottom:10px"><div class="row"><span>المجتمع المصدر</span><b id="aqx-mig-source"></b></div><div class="row"><span>الرصيد المرحّل</span><b id="aqx-mig-points"></b></div><button class="btn" type="button" data-mig-confirm style="width:100%;margin-top:12px">تأكيد الترحيل</button></div>';
+    $("#aqx-mig-source").textContent=result.source_name||"مجتمع AQX";
+    $("#aqx-mig-points").textContent=Number(result.points_amount).toLocaleString("en-US")+" نقطة";
+  }catch(error){aqxMigrationPreviewCode="";migrationStatus(error.message||"تعذر التحقق من الكود.","error");}
+  finally{button.disabled=false;button.textContent="متابعة";}
+}
+async function confirmMigration(button){
+  if(!aqxMigrationPreviewCode){migrationStatus("أدخل الكود وتحقق منه أولًا.","error");return;}
+  button.disabled=true;button.textContent="جارٍ إتمام الترحيل...";
+  try{
+    const result=await migrationRequest("redeem_code",aqxMigrationPreviewCode);
+    aqxMigrationPreviewCode="";
+    if(result.source_finalize_pending===true){
+      migrationStatus("تم إضافة "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX، ويجري استكمال تأكيد المصدر بصورة آمنة.","success");
+    }else{
+      migrationStatus("تم الترحيل بنجاح. أُضيفت "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX.","success");
+    }
+    button.remove();
+  }catch(error){migrationStatus(error.message||"تعذر إتمام الترحيل.","error");button.disabled=false;button.textContent="تأكيد الترحيل";}
+}
+
+const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
+const send=()=>modal('تحويل النقاط','أرسل النقاط إلى حساب AQX باستخدام البريد الإلكتروني للمستلم.','<label for="aqx-transfer-email">البريد الإلكتروني للمستلم</label><input id="aqx-transfer-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><label for="aqx-transfer-points">عدد النقاط</label><input id="aqx-transfer-points" type="number" inputmode="numeric" min="1" step="1" placeholder="1000"><div id="aqx-transfer-status" aria-live="polite" style="margin-top:12px;color:var(--mut);font-size:13px"></div><button class="btn" data-do="send" type="button">تأكيد التحويل</button>','#22d3ee');
+const pn=$('#pn'),shd=$('#sh');let op=false;
+function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
+function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
+$('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],[data-notification-id],.x,#up');if(!t)return;
+if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
+if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
+if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
+if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.u.rate).toFixed(2);return}
+if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
+if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
+if(t.dataset.notificationId){await openPointsNotification(t.dataset.notificationId);return}
+if(t.dataset.do==='send'){await submitPointsTransfer(t);return}
+if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
+if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
+$('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
+addEventListener('scroll',()=>$('#up').classList.toggle('s',scrollY>500),{passive:true});
+function timed(h,ms,cb){h.querySelector('.tb i').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards',easing:'linear'});const x=h.querySelector('.x');if(x)x.disabled=true;setTimeout(()=>{if(x)x.disabled=false;if(cb)cb()},ms)}
+function adPop(){const d=$('#dc');d.style.setProperty('--a','#fb7185');d.dataset.lock=1;d.innerHTML='<button class="x" disabled>✕</button><h3>إعلان من شركائنا</h3><p class="sb">يمكنك الإغلاق بعد اكتمال الشريط.</p><div class="tb"><i></i></div><div class="bx" data-ad="p1" style="min-height:250px;position:relative"></div>';$('#dv').style.display='grid';loadAds(d);timed(d,10000,()=>{delete d.dataset.lock})}
+function toast(){const t=$('#ts');t.innerHTML='<button class="x">✕</button><b>🔔 إشعار من AQX</b><p style="font-size:13px;color:var(--mut)">عرض حصري لحاملي النقاط لفترة محدودة.</p><div class="tb"><i></i></div><div class="bx" data-ad="t1" style="min-height:70px"></div>';t.classList.add('on');loadAds(t);timed(t,10000,()=>{})}
+function wide(){const w=$('#wd');w.innerHTML='<div class="in"><button class="x" disabled>✕</button><div class="tb"><i></i></div><div class="bx" data-ad="w1" style="min-height:90px"></div></div>';w.classList.add('on');loadAds(w);timed(w,10000)}
+let sl=0;
+function loadAds(r=document){$$('[data-ad]',r).forEach(h=>{if(h.dataset.done)return;h.dataset.done=1;const k=h.dataset.ad;
+if(k==='a1'||k==='a2'||k==='t1'){const s=document.createElement('script');s.async=true;s.src='https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815'+(k==='a2'?'?layout=fluid':'');h.appendChild(s);return}
+if(!sl){sl=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+C.adClient;document.head.appendChild(s)}
+const i=document.createElement('ins');i.className='adsbygoogle';i.style.cssText='display:block;text-align:center';i.dataset.adLayout='in-article';i.dataset.adFormat='fluid';i.dataset.adClient=C.adClient;i.dataset.adSlot=C.adSlot;h.appendChild(i);try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
+function extra(){const a=document.createElement('script');a.async=true;a.setAttribute('fetchpriority','high');a.dataset.cfasync='false';a.src='https://bicea.org/21/e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(a);const c=document.createElement('div');c.id='container-e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(c);const b=document.createElement('script');b.dataset.cfasync='false';b.src='https://bicea.org/14/662997e0dcbeb8f14bd4d19945f4cc9c';$('#a14').appendChild(b)}
+const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(x=>io.observe(x));
+const ob=$('#ob'),st=$('.stage');st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ob.style.transform='rotateY('+(x*-22)+'deg) rotateX('+(y*18)+'deg)'});st.addEventListener('pointerleave',()=>ob.style.transform='');
+(function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P;const rz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(60,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.8,s:Math.random()*.4+.1,c:['124,92,255','34,211,238','244,114,182'][Math.random()*3|0]}))};rz();addEventListener('resize',rz);(function L(){x.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.s;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}x.beginPath();x.fillStyle='rgba('+p.c+',.45)';x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(L)})()})();
+boot();
+addEventListener('load',()=>{loadAds();setTimeout(extra,1500);setTimeout(adPop,6000);setTimeout(toast,32000);setTimeout(wide,65000)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
++(D.u.bal/D.u.rate).toFixed(2)],['نقاط معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative"><b>آخر الحركات</b>'+rows(D.tx.slice(0,10))+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-buy>شراء</button><button class="btn o" data-send>تحويل</button></div>',
+earn:()=>'<div class="g3" style="position:relative">'+D.bn.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')+'</div>',
+red:()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="pnl" style="margin-top:12px;position:relative" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>',
+com:()=>'<div class="g3" style="position:relative">'+['التقنية','التصميم','الأعمال','الألعاب','الثقافة'].map((x,i)=>'<div class="card"><div class="ic">🪐</div><h3>مجتمع '+x+'</h3><p>نقاطك: <b>'+f(8000+i*3300)+'</b></p></div>').join('')+'</div>',
+rew:()=>'<div class="g3" style="position:relative">'+D.ms.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><b class="pos">'+x[3]+'</b></div>').join('')+'</div>',
+tra:()=>'<div class="pnl" style="position:relative">'+rows(D.tx)+'</div>',
+ref:()=>'<label>رابط دعوتك</label><input readonly value="https://points.example/i/DEMO123"><button class="btn" data-do="ref">نسخ الرابط</button>',
+off:()=>'<div class="g3" style="position:relative">'+D.of.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3></div>').join('')+'</div>',
+goal:()=>'<div style="position:relative">'+[['هدف الشهر',68],['الترقية للمستوى التالي',D.u.pr],['مهام الأسبوع',40]].map(x=>'<div class="pnl" style="margin-bottom:12px"><b>'+x[0]+'</b> · '+x[1]+'%<div class="bar"><i style="width:'+x[1]+'%"></i></div></div>').join('')+'</div>',
+mig:()=>'<div class="pnl" style="position:relative"><div style="font-size:34px;text-align:center;margin-bottom:8px">📥</div><h4 style="text-align:center;font-size:19px">استقبال رصيدك</h4><p style="color:var(--mut);text-align:center;font-size:13px">انقل رصيدك إلى حساب AQX ضمن تجربة موحّدة تجمع مجتمعاتك في مكان واحد.</p><label for="aqx-migration-code">كود الترحيل</label><input id="aqx-migration-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="أدخل كود الترحيل"><button class="btn" type="button" data-mig-preview style="width:100%;margin-top:12px">متابعة</button><div id="aqx-mig-result" aria-live="polite" style="margin-top:14px"></div></div>',
+wal:()=>'<div class="pnl" style="position:relative">'+D.wl.map(x=>'<div class="row"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></div>').join('')+'</div>',
+evt:()=>'<div class="g3" style="position:relative">'+['رمضان','العيد','اليوم الوطني','الجمعة البيضاء'].map(x=>'<div class="card"><div class="ic">🎉</div><h3>'+x+'</h3><p>مضاعف نقاط ×2</p></div>').join('')+'</div>',
+mkt:()=>R.red(),
+log:()=>renderPointsHistory(),
+not:()=>renderPointsNotifications(),
+sec:()=>'<div class="pnl" style="position:relative"><div class="row"><span>🛡️ حماية الجلسة</span><b class="pos">مفعّلة</b></div><div class="row"><span>⏱️ الإغلاق التلقائي</span><b>15 دقيقة</b></div></div><label>اعتراض على عملية</label><input placeholder="رقم العملية"><button class="btn" data-do="obj">إرسال الاعتراض</button>',
+lg:()=>'<div class="pnl" style="position:relative">سيظهر هنا النص الكامل للسياسات والشروط والاسترجاع.</div>'};
+let sel=50000;
+function view(k){if(k==='back'){location.href=C.home;return}const v=V.find(x=>x[0]===k)||['lg','السياسات والشروط','📜','#7c5cff'];const d=$('#dc');d.style.setProperty('--a',v[3]);d.innerHTML='<button class="x">✕</button><h3>'+v[2]+' '+v[1]+'</h3><p class="sb">AQX POINTS</p>'+(R[k]||R.lg)();$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(v[1])}
+function modal(t,s,b,a){const d=$('#dc');d.style.setProperty('--a',a);d.innerHTML='<button class="x">✕</button><h3>'+t+'</h3><p class="sb">'+s+'</p>'+b;$('#dv').style.display='grid';d.animate([{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.2,.3,1)'});say(t)}
+
+const AQX_MIGRATION={
+  identityUrl:"https://fkiokwwztbyztleeuwks.supabase.co",
+  identityKey:"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
+  pointsUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-community-bridge",
+  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF",
+  userApiUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-points-user-api"
+};
+let aqxMigrationPreviewCode="";
+function migrationStatus(message,kind="info"){
+  const node=$("#aqx-mig-result"); if(!node)return;
+  const color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+  node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);color:'+color+';font-size:14px;white-space:pre-wrap">'+String(message).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</div>';
+}
+function migrationErrorMessage(code){
+  const messages={
+    aqx_identity_session_required:"سجّل الدخول إلى حساب AQX أولًا.",
+    aqx_identity_session_invalid:"تعذر التحقق من جلسة حساب AQX. أعد تسجيل الدخول.",
+    aqx_normal_session_required:"جلسة AQX غير متاحة. أعد تسجيل الدخول.",
+    aqx_normal_session_invalid:"انتهت صلاحية جلسة AQX. أعد تسجيل الدخول.",
+    redemption_code_not_found_or_unavailable:"الكود غير صحيح أو غير متاح أو سبق استخدامه.",
+    invalid_redemption_code:"صيغة كود الترحيل غير صحيحة.",
+    community_not_active:"مصدر هذا الكود غير مفعّل لاستكمال الترحيل حاليًا.",
+    redemption_could_not_be_completed:"تعذر إتمام الترحيل. لم نعرض نجاحًا للعملية.",
+    central_source_redemption_mismatch:"تعذر مطابقة بيانات الكود مع سجل المصدر.",
+    points_engine_not_configured:"محرك الترحيل غير متاح حاليًا."
+  };
+  return messages[code]||"تعذر تنفيذ الطلب حاليًا. حاول مرة أخرى لاحقًا.";
+}
+async function migrationRequest(action,code){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("aqx_identity_session_required");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<20)throw new Error("aqx_normal_session_required");
+  const response=await fetch(AQX_MIGRATION.pointsUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.pointsKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,code})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.success!==true){
+    const errorCode=result.error||"migration_request_failed";
+    throw new Error(migrationErrorMessage(errorCode));
+  }
+  return result;
+}
+
+let aqxTransferAttempt=(()=>{try{const saved=JSON.parse(sessionStorage.getItem("aqx_points_transfer_attempt")||"null");if(saved&&typeof saved.signature==="string"&&typeof saved.key==="string")return saved}catch(e){}return {signature:"",key:""}})();
+function persistTransferAttempt(){try{if(aqxTransferAttempt.key)sessionStorage.setItem("aqx_points_transfer_attempt",JSON.stringify(aqxTransferAttempt));else sessionStorage.removeItem("aqx_points_transfer_attempt")}catch(e){}}
+async function pointsUserRequest(action,payload={}){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("سجّل الدخول إلى حساب AQX أولًا.");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<30)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+  const response=await fetch(AQX_MIGRATION.userApiUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.identityKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true){
+    const messages={
+      VERIFIED_EMAIL_REQUIRED:"يجب توثيق بريدك الإلكتروني في حساب AQX قبل التحويل.",
+      POINTS_IDENTITY_SYNC_UNAVAILABLE:"تعذر مزامنة بيانات الحساب. حاول مرة أخرى.",
+      INVALID_TRANSFER_INPUT:"راجع البريد الإلكتروني وعدد النقاط.",
+      INSUFFICIENT_POINTS_BALANCE:"رصيدك غير كافٍ لإتمام التحويل.",
+      RECIPIENT_NOT_FOUND:"لم يتم العثور على حساب نشط بهذا البريد الموثّق.",
+      CANNOT_TRANSFER_TO_SELF:"لا يمكنك تحويل النقاط إلى حسابك نفسه.",
+      POINTS_TRANSFER_UNAVAILABLE:"تعذر إتمام التحويل حاليًا. أعد المحاولة بنفس البيانات."
+    };
+    throw new Error(messages[result.error]||"تعذر تنفيذ الطلب. حاول مرة أخرى.");
+  }
+  return result.data||{};
+}
+async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+  return await pointsUserRequest("transfer",{
+    recipient_email:recipientEmail,points,idempotency_key:idempotencyKey
+  });
+}
+async function submitPointsTransfer(button){
+  const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
+  const email=(emailInput?.value||"").trim().toLowerCase();
+  const pointsText=(pointsInput?.value||"").trim();
+  if(!emailInput?.checkValidity()||email.length<6||email.length>254){
+    transferStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
+  }
+  if(!pointsText||pointsText.length>19||Array.from(pointsText).some(ch=>ch<"0"||ch>"9")||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n||!Number.isSafeInteger(Number(pointsText))){
+    transferStatus("أدخل عددًا صحيحًا موجبًا وآمنًا من النقاط.","error");pointsInput?.focus();return;
+  }
+  if(!confirm("تأكيد تحويل "+Number(pointsText).toLocaleString("en-US")+" نقطة إلى "+email+"؟\\nلن يمكن التراجع عن التحويل بعد تنفيذه."))return;
+  const signature=email+"|"+pointsText;
+  if(aqxTransferAttempt.signature!==signature||!aqxTransferAttempt.key){
+    aqxTransferAttempt={signature,key:crypto.randomUUID()};
+    persistTransferAttempt();
+  }
+  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
+  try{
+    const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
+    try{
+      const fresh=await pointsUserRequest("overview");
+      const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
+      if(snap){
+        D.u.bal=Number(snap.balance||result.sender_balance||0);
+        D.u.earn=Number(snap.total_earned||D.u.earn);
+        D.u.spent=Number(snap.total_spent||D.u.spent);
+        D.history=Array.isArray(snap.history)?snap.history:D.history;
+        D.notifications=Array.isArray(snap.notifications)?snap.notifications:D.notifications;
+        D.unread=Number(snap.unread_notifications||0);
+        D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);
+      }
+    }catch(refreshError){
+      D.u.bal=Number(result.sender_balance||D.u.bal);
+      D.u.spent+=Number(pointsText);
+      D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
+      console.warn("Transfer succeeded; dashboard refresh deferred:",refreshError.message);
+    }
+    aqxTransferAttempt={signature:"",key:""};
+    persistTransferAttempt();
+    if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
+    paint();
+    const status=$("#aqx-transfer-status");
+    if(status)status.innerHTML='<div class="pnl" style="border:1px solid #86efac;color:#15803d">تم تحويل '+Number(pointsText).toLocaleString("en-US")+' نقطة بنجاح.<br>رصيدك الجديد: '+Number(result.sender_balance).toLocaleString("en-US")+' نقطة.</div>';
+    button.textContent="تم التحويل بنجاح";
+    button.disabled=true;
+  }catch(error){
+    transferStatus(error.message||"تعذر تنفيذ التحويل.","error");
+    button.disabled=false;button.textContent="تأكيد التحويل";
+  }
+}
+
+async function previewMigration(button){
+  const input=$("#aqx-migration-code");
+  const code=(input?.value||"").trim().toUpperCase();
+  if(!code){migrationStatus("أدخل كود الترحيل للمتابعة.","error");input?.focus();return;}
+  button.disabled=true;button.textContent="جارٍ التحقق...";
+  try{
+    const result=await migrationRequest("preview_code",code);
+    aqxMigrationPreviewCode=code;
+    const node=$("#aqx-mig-result");
+    node.innerHTML='<div class="pnl" style="border:1px solid var(--ln);margin-bottom:10px"><div class="row"><span>المجتمع المصدر</span><b id="aqx-mig-source"></b></div><div class="row"><span>الرصيد المرحّل</span><b id="aqx-mig-points"></b></div><button class="btn" type="button" data-mig-confirm style="width:100%;margin-top:12px">تأكيد الترحيل</button></div>';
+    $("#aqx-mig-source").textContent=result.source_name||"مجتمع AQX";
+    $("#aqx-mig-points").textContent=Number(result.points_amount).toLocaleString("en-US")+" نقطة";
+  }catch(error){aqxMigrationPreviewCode="";migrationStatus(error.message||"تعذر التحقق من الكود.","error");}
+  finally{button.disabled=false;button.textContent="متابعة";}
+}
+async function confirmMigration(button){
+  if(!aqxMigrationPreviewCode){migrationStatus("أدخل الكود وتحقق منه أولًا.","error");return;}
+  button.disabled=true;button.textContent="جارٍ إتمام الترحيل...";
+  try{
+    const result=await migrationRequest("redeem_code",aqxMigrationPreviewCode);
+    aqxMigrationPreviewCode="";
+    if(result.source_finalize_pending===true){
+      migrationStatus("تم إضافة "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX، ويجري استكمال تأكيد المصدر بصورة آمنة.","success");
+    }else{
+      migrationStatus("تم الترحيل بنجاح. أُضيفت "+Number(result.points_credited||0).toLocaleString("en-US")+" نقطة إلى حساب AQX.","success");
+    }
+    button.remove();
+  }catch(error){migrationStatus(error.message||"تعذر إتمام الترحيل.","error");button.disabled=false;button.textContent="تأكيد الترحيل";}
+}
+
+const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
+const send=()=>modal('تحويل النقاط','أرسل النقاط إلى حساب AQX باستخدام البريد الإلكتروني للمستلم.','<label for="aqx-transfer-email">البريد الإلكتروني للمستلم</label><input id="aqx-transfer-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><label for="aqx-transfer-points">عدد النقاط</label><input id="aqx-transfer-points" type="number" inputmode="numeric" min="1" step="1" placeholder="1000"><div id="aqx-transfer-status" aria-live="polite" style="margin-top:12px;color:var(--mut);font-size:13px"></div><button class="btn" data-do="send" type="button">تأكيد التحويل</button>','#22d3ee');
+const pn=$('#pn'),shd=$('#sh');let op=false;
+function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
+function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
+$('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],[data-notification-id],.x,#up');if(!t)return;
+if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
+if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
+if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
+if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle('on',b==t));$('#ps').textContent='ستحصل على '+f(sel)+' نقطة مقابل $'+(sel/D.u.rate).toFixed(2);return}
+if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
+if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
+if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
+if(t.dataset.notificationId){await openPointsNotification(t.dataset.notificationId);return}
+if(t.dataset.do==='send'){await submitPointsTransfer(t);return}
+if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
+if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
+$('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
+addEventListener('scroll',()=>$('#up').classList.toggle('s',scrollY>500),{passive:true});
+function timed(h,ms,cb){h.querySelector('.tb i').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards',easing:'linear'});const x=h.querySelector('.x');if(x)x.disabled=true;setTimeout(()=>{if(x)x.disabled=false;if(cb)cb()},ms)}
+function adPop(){const d=$('#dc');d.style.setProperty('--a','#fb7185');d.dataset.lock=1;d.innerHTML='<button class="x" disabled>✕</button><h3>إعلان من شركائنا</h3><p class="sb">يمكنك الإغلاق بعد اكتمال الشريط.</p><div class="tb"><i></i></div><div class="bx" data-ad="p1" style="min-height:250px;position:relative"></div>';$('#dv').style.display='grid';loadAds(d);timed(d,10000,()=>{delete d.dataset.lock})}
+function toast(){const t=$('#ts');t.innerHTML='<button class="x">✕</button><b>🔔 إشعار من AQX</b><p style="font-size:13px;color:var(--mut)">عرض حصري لحاملي النقاط لفترة محدودة.</p><div class="tb"><i></i></div><div class="bx" data-ad="t1" style="min-height:70px"></div>';t.classList.add('on');loadAds(t);timed(t,10000,()=>{})}
+function wide(){const w=$('#wd');w.innerHTML='<div class="in"><button class="x" disabled>✕</button><div class="tb"><i></i></div><div class="bx" data-ad="w1" style="min-height:90px"></div></div>';w.classList.add('on');loadAds(w);timed(w,10000)}
+let sl=0;
+function loadAds(r=document){$$('[data-ad]',r).forEach(h=>{if(h.dataset.done)return;h.dataset.done=1;const k=h.dataset.ad;
+if(k==='a1'||k==='a2'||k==='t1'){const s=document.createElement('script');s.async=true;s.src='https://www.adimite.com/api/serve/4a110565-276d-4ffe-a81e-1752dedc3815'+(k==='a2'?'?layout=fluid':'');h.appendChild(s);return}
+if(!sl){sl=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+C.adClient;document.head.appendChild(s)}
+const i=document.createElement('ins');i.className='adsbygoogle';i.style.cssText='display:block;text-align:center';i.dataset.adLayout='in-article';i.dataset.adFormat='fluid';i.dataset.adClient=C.adClient;i.dataset.adSlot=C.adSlot;h.appendChild(i);try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
+function extra(){const a=document.createElement('script');a.async=true;a.setAttribute('fetchpriority','high');a.dataset.cfasync='false';a.src='https://bicea.org/21/e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(a);const c=document.createElement('div');c.id='container-e0c997cac5b04176989495ec6995512c';$('#a21').appendChild(c);const b=document.createElement('script');b.dataset.cfasync='false';b.src='https://bicea.org/14/662997e0dcbeb8f14bd4d19945f4cc9c';$('#a14').appendChild(b)}
+const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.rv').forEach(x=>io.observe(x));
+const ob=$('#ob'),st=$('.stage');st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ob.style.transform='rotateY('+(x*-22)+'deg) rotateX('+(y*18)+'deg)'});st.addEventListener('pointerleave',()=>ob.style.transform='');
+(function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P;const rz=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(60,w/20|0)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.8,s:Math.random()*.4+.1,c:['124,92,255','34,211,238','244,114,182'][Math.random()*3|0]}))};rz();addEventListener('resize',rz);(function L(){x.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.s;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}x.beginPath();x.fillStyle='rgba('+p.c+',.45)';x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(L)})()})();
+boot();
+addEventListener('load',()=>{loadAds();setTimeout(extra,1500);setTimeout(adPop,6000);setTimeout(toast,32000);setTimeout(wide,65000)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
++(D.u.bal/D.u.rate).toFixed(2)],['إجمالي المكتسب',f(D.u.earn)],['إجمالي المستهلك',f(D.u.spent)],['نقاط معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative"><b>آخر العمليات الفعلية</b>'+rows(D.tx.slice(0,10))+'</div>',
 bal:()=>kp([['الرصيد',f(D.u.bal)],['القيمة','$'+(D.u.bal/D.u.rate).toFixed(2)],['معلقة',f(D.u.pend)]])+'<div class="pnl" style="margin-top:14px;position:relative">'+spark(300,90)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-buy>شراء</button><button class="btn o" data-send>تحويل</button></div>',
 earn:()=>'<div class="g3" style="position:relative">'+D.bn.map(x=>'<div class="card"><div class="ic">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p></div>').join('')+'</div>',
 red:()=>'<div class="pk">'+[['🎟️','قسيمة',2000],['⬆️','ترقية',5000],['🎁','هدية',9000],['💎','اشتراك',15000],['🔑','رقمية',3000],['👑','نخبة',50000]].map(x=>'<button data-rd="'+x[2]+'">'+x[0]+' '+x[1]+'<small>'+f(x[2])+'</small></button>').join('')+'</div><div class="pnl" style="margin-top:12px;position:relative" id="rs">اختر مكافأة للمتابعة</div><button class="btn" data-do="redeem">استبدل الآن</button>',
