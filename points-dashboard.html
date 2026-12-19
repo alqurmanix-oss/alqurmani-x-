@@ -318,7 +318,8 @@ const AQX_MIGRATION={
   identityUrl:"https://fkiokwwztbyztleeuwks.supabase.co",
   identityKey:"sb_publishable_4DCXObCqPUoNnI8ANOo8dA_nRAg0y5_",
   pointsUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-community-bridge",
-  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF"
+  pointsKey:"sb_publishable_lqAmkEfjP2b-CDLIOJ3zxg_7RMdVttF",
+  userApiUrl:"https://alygqabirvtmjhofhkqi.supabase.co/functions/v1/aqx-points-user-api"
 };
 let aqxMigrationPreviewCode="";
 function migrationStatus(message,kind="info"){
@@ -369,6 +370,77 @@ async function migrationRequest(action,code){
   }
   return result;
 }
+
+let aqxTransferAttempt={signature:"",key:""};
+async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
+  if(!window.supabase?.createClient)throw new Error("تعذر تحميل خدمة جلسة AQX.");
+  const client=window.__aqxMigrationClient||(window.__aqxMigrationClient=window.supabase.createClient(
+    AQX_MIGRATION.identityUrl,AQX_MIGRATION.identityKey,
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+  ));
+  const {data,error}=await client.auth.getSession();
+  const accessToken=data?.session?.access_token||"";
+  if(error||!accessToken)throw new Error("سجّل الدخول إلى حساب AQX أولًا.");
+  const aqxSession=localStorage.getItem("aqx_session_token")||sessionStorage.getItem("aqx_session_token")||"";
+  if(aqxSession.length<30)throw new Error("جلسة AQX غير متاحة. أعد تسجيل الدخول.");
+  const response=await fetch(AQX_MIGRATION.userApiUrl,{
+    method:"POST",cache:"no-store",credentials:"omit",
+    headers:{
+      "Content-Type":"application/json",
+      apikey:AQX_MIGRATION.identityKey,
+      Authorization:"Bearer "+accessToken,
+      "x-aqx-session":aqxSession
+    },
+    body:JSON.stringify({action:"transfer",recipient_email:recipientEmail,points,idempotency_key:idempotencyKey})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true){
+    const messages={
+      VERIFIED_EMAIL_REQUIRED:"يجب توثيق بريدك الإلكتروني في حساب AQX قبل التحويل.",
+      POINTS_IDENTITY_SYNC_UNAVAILABLE:"تعذر مزامنة بيانات الحساب. حاول مرة أخرى.",
+      INVALID_TRANSFER_INPUT:"راجع البريد الإلكتروني وعدد النقاط.",
+      INSUFFICIENT_POINTS_BALANCE:"رصيدك غير كافٍ لإتمام التحويل.",
+      RECIPIENT_NOT_FOUND:"لم يتم العثور على حساب نشط بهذا البريد الموثّق.",
+      CANNOT_TRANSFER_TO_SELF:"لا يمكنك تحويل النقاط إلى حسابك نفسه.",
+      POINTS_TRANSFER_UNAVAILABLE:"تعذر إتمام التحويل حاليًا. أعد المحاولة بنفس البيانات."
+    };
+    throw new Error(messages[result.error]||"تعذر تنفيذ التحويل. حاول مرة أخرى.");
+  }
+  return result.data||{};
+}
+async function submitPointsTransfer(button){
+  const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
+  const email=(emailInput?.value||"").trim().toLowerCase();
+  const pointsText=(pointsInput?.value||"").trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+    migrationStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
+  }
+  if(!/^\\d{1,19}$/.test(pointsText)||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n){
+    migrationStatus("أدخل عددًا صحيحًا موجبًا من النقاط.","error");pointsInput?.focus();return;
+  }
+  if(!confirm("تأكيد تحويل "+Number(pointsText).toLocaleString("en-US")+" نقطة إلى "+email+"؟\\nلن يمكن التراجع عن التحويل بعد تنفيذه."))return;
+  const signature=email+"|"+pointsText;
+  if(aqxTransferAttempt.signature!==signature||!aqxTransferAttempt.key){
+    aqxTransferAttempt={signature,key:crypto.randomUUID()};
+  }
+  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
+  try{
+    const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
+    aqxTransferAttempt={signature:"",key:""};
+    if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
+    D.u.spent+=Number(pointsText);
+    D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
+    paint();
+    const status=$("#aqx-transfer-status");
+    if(status)status.innerHTML='<div class="pnl" style="border:1px solid #86efac;color:#15803d">تم تحويل '+Number(pointsText).toLocaleString("en-US")+' نقطة بنجاح.<br>رصيدك الجديد: '+Number(result.sender_balance).toLocaleString("en-US")+' نقطة.</div>';
+    button.textContent="تم التحويل بنجاح";
+    button.disabled=true;
+  }catch(error){
+    migrationStatus(error.message||"تعذر تنفيذ التحويل.","error");
+    button.disabled=false;button.textContent="تأكيد التحويل";
+  }
+}
+
 async function previewMigration(button){
   const input=$("#aqx-migration-code");
   const code=(input?.value||"").trim().toUpperCase();
@@ -400,7 +472,7 @@ async function confirmMigration(button){
 }
 
 const buy=()=>modal('شراء النقاط','اختر باقتك وتُضاف النقاط فور تأكيد الدفع.','<div class="pk">'+[[10000,1],[50000,5],[100000,10]].map((x,i)=>'<button data-pk="'+x[0]+'" class="'+(i==1?'on':'')+'">'+f(x[0])+'<small>$'+x[1]+'</small></button>').join('')+'</div><label>طريقة الدفع</label><select><option>بطاقة بنكية</option><option>محفظة إلكترونية</option><option>تحويل بنكي</option></select><div class="pnl" id="ps" style="margin-top:12px;position:relative">ستحصل على 50,000 نقطة مقابل $5.00</div><button class="btn g" data-do="buy">إتمام الشراء</button>','#f5b942');
-const send=()=>modal('تحويل النقاط','حوّل نقاطك لعضو آخر بأمان.','<label>معرّف العضو</label><input placeholder="AQX-XXXXXX"><label>عدد النقاط</label><input type="number" placeholder="1000"><button class="btn" data-do="send">تأكيد التحويل</button>','#22d3ee');
+const send=()=>modal('تحويل النقاط','أرسل النقاط إلى حساب AQX باستخدام البريد الإلكتروني للمستلم.','<label for="aqx-transfer-email">البريد الإلكتروني للمستلم</label><input id="aqx-transfer-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"><label for="aqx-transfer-points">عدد النقاط</label><input id="aqx-transfer-points" type="number" inputmode="numeric" min="1" step="1" placeholder="1000"><div id="aqx-transfer-status" aria-live="polite" style="margin-top:12px;color:var(--mut);font-size:13px">يشترط أن يكون بريد المستلم موثّقًا في حساب AQX.</div><button class="btn" data-do="send" type="button">تأكيد التحويل</button>','#22d3ee');
 const pn=$('#pn'),shd=$('#sh');let op=false;
 function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
 function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
@@ -413,6 +485,7 @@ if(t.dataset.pk){sel=+t.dataset.pk;$$('[data-pk]').forEach(b=>b.classList.toggle
 if(t.dataset.rd){$('[data-rd]').forEach(b=>b.classList.toggle('on',b==t));$('#rs').textContent='تكلفة المكافأة '+f(t.dataset.rd)+' نقطة';return}
 if(t.hasAttribute('data-mig-preview')){await previewMigration(t);return}
 if(t.hasAttribute('data-mig-confirm')){await confirmMigration(t);return}
+if(t.dataset.do==='send'){await submitPointsTransfer(t);return}
 if(t.dataset.do){await api('/points/'+t.dataset.do,{amount:sel});modal('تمت العملية بنجاح','تم تسجيل العملية في سجلك.','<button class="btn" id="okb">رائع</button>','#34d399');$('#okb').onclick=()=>$('#dv').style.display='none';return}
 if(t.classList.contains('x')){if(t.closest('#dc')&&!t.disabled)$('#dv').style.display='none';if(t.closest('#ts'))$('#ts').classList.remove('on');if(t.closest('#wd'))$('#wd').classList.remove('on')}});
 $('#dv').addEventListener('click',e=>{if(e.target.id==='dv'&&!$('#dc').dataset.lock)$('#dv').style.display='none'});
