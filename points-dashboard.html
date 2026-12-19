@@ -268,10 +268,11 @@ const D={
  u:{lv:0,pr:0,bal:0,rate:10000,earn:0,spent:0,pend:0},
  status:"loading",history:[],notifications:[],unread:0,hasMore:true,loadingMore:false
 };
-let identityClient=null,accessToken="",aqxSession="",selectedPackage=50000,menuOpen=false,idleTimer=null;
-function readPendingOperation(name){try{return JSON.parse(sessionStorage.getItem("aqx_points_"+name+"_pending")||"null")}catch(e){return null}}
-function pendingOperationKey(name,payload){const old=readPendingOperation(name);if(old){if(JSON.stringify(old.payload)!==JSON.stringify(payload))throw new Error("PREVIOUS_OPERATION_PENDING");return old.key}const key=makeKey();sessionStorage.setItem("aqx_points_"+name+"_pending",JSON.stringify({key,payload,created_at:new Date().toISOString()}));return key}
-function clearPendingOperation(name){sessionStorage.removeItem("aqx_points_"+name+"_pending")}
+let identityClient=null,accessToken="",aqxSession="",identityUserId="",selectedPackage=50000,menuOpen=false,idleTimer=null;
+function pendingStorageKey(name){return "aqx_points_"+identityUserId+"_"+name+"_pending"}
+function readPendingOperation(name){try{return identityUserId?JSON.parse(localStorage.getItem(pendingStorageKey(name))||"null"):null}catch(e){return null}}
+function pendingOperationKey(name,payload){if(!identityUserId)throw new Error("AQX_IDENTITY_SESSION_REQUIRED");const old=readPendingOperation(name);if(old){if(JSON.stringify(old.payload)!==JSON.stringify(payload))throw new Error("PREVIOUS_OPERATION_PENDING");return old.key}const key=makeKey();localStorage.setItem(pendingStorageKey(name),JSON.stringify({key,payload,created_at:new Date().toISOString()}));return key}
+function clearPendingOperation(name){if(identityUserId)localStorage.removeItem(pendingStorageKey(name))}
 const levels=[["🥉","برونزي"],["🥈","فضي"],["🥇","ذهبي"],["💠","بلاتيني"],["💎","ماسي"],["👑","أسطوري"]];
 function makeKey(){
  if(crypto.randomUUID)return crypto.randomUUID();
@@ -287,6 +288,7 @@ async function getIdentity(){
  const result=await identityClient.auth.getSession();
  if(result.error||!result.data?.session?.access_token)throw new Error("AQX_IDENTITY_SESSION_REQUIRED");
  accessToken=result.data.session.access_token;
+ identityUserId=String(result.data.session.user?.id||"");
  aqxSession=sessionToken();
  if(aqxSession.length<30||aqxSession.length>100)throw new Error("AQX_NORMAL_SESSION_REQUIRED");
  return {accessToken,aqxSession};
@@ -400,7 +402,9 @@ function paint(){
  const unread=$("#aqx-unread-count");if(unread)unread.textContent=String(D.unread);
  const mb=$("#mb");if(mb){mb.setAttribute("aria-label",D.unread?"القائمة، "+D.unread+" إشعارات غير مقروءة":"القائمة");}
 }
+function ensureUnreadBadge(){const b=$("#mb");if(b&&!$("#aqx-unread-count")){const n=document.createElement("span");n.id="aqx-unread-count";n.style.cssText="position:absolute;top:2px;left:2px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e11d48;color:#fff;font:800 10px Arial;display:grid;place-items:center;border:2px solid #fff";b.appendChild(n)}}
 function build(){
+ ensureUnreadBadge();
  const V=[["ov","نظرة عامة","◎","#7c5cff"],["bal","رصيدي","💰","#22d3ee"],["earn","اكسب النقاط","✨","#f5b942"],["red","استبدال النقاط","🎁","#f472b6"],["com","مجتمعاتي","🪐","#34d399"],["rew","مركز المكافآت","🏆","#fb923c"],["tra","مركز الشفافية","🔍","#60a5fa"],["ref","الإحالات والدعوات","🤝","#a78bfa"],["off","العروض الحصرية","💎","#f43f5e"],["goal","التوقعات والأهداف","🎯","#14b8a6"],["mig","استقبال الترحيلات","📥","#8b5cf6"],["wal","محفظة المكافآت","👛","#eab308"],["evt","نقاط المناسبات","🎉","#ec4899"],["mkt","سوق مكافآت AQX","🛍️","#06b6d4"],["log","سجل العمليات","🧾","#64748b"],["not","الإشعارات","🔔","#f97316"],["sec","الاعتراضات والأمان","🛡️","#ef4444"],["back","العودة إلى بوابة AQX","🚪","#7c5cff"]];
  $("#ml").innerHTML=V.map((x,i)=>'<li><button data-view="'+x[0]+'" style="--a:'+x[3]+';--fx:f'+(i%6)+'"><span class="e">'+x[2]+'</span>'+x[1]+'</button></li>').join("");
 }
@@ -439,7 +443,7 @@ const packages=[[10000,1],[50000,5],[100000,10]];
 function buy(){
  const pending=readPendingOperation("purchase");
  selectedPackage=pending&&Number(pending.payload?.package_points)?Number(pending.payload.package_points):50000;
- modal("شراء نقاط AQX","الدفع يتم حصريًا من محفظة AQX. لا يتم استخدام بطاقة أو وسيلة دفع خارجية.",'<div class="pk">'+packages.map((x,i)=>'<button type="button" data-pk="'+x[0]+'" class="'+(i===1?"on":"")+'">'+f(x[0])+'<small>
+ modal("شراء نقاط AQX","الدفع يتم حصريًا من محفظة AQX. لا يتم استخدام بطاقة أو وسيلة دفع خارجية.",'<div class="pk">'+packages.map((x,i)=>'<button type="button" data-pk="'+x[0]+'" class="'+(x[0]===selectedPackage?"on":"")+'">'+f(x[0])+'<small>
 </body>
 </html>
 +x[1]+'</small></button>').join("")+'</div><div class="pnl" id="ps" style="margin-top:12px;position:relative">50,000 نقطة مقابل 5.00 دولار من محفظة AQX.</div><div id="aqx-purchase-status" aria-live="polite" style="margin-top:12px"></div><button class="btn g" type="button" data-do="buy" style="width:100%">تأكيد الشراء من محفظة AQX</button>',"#f5b942");
@@ -450,6 +454,7 @@ function send(){
 async function purchasePoints(button){
  const status=$("#aqx-purchase-status");button.disabled=true;button.textContent="جارٍ تنفيذ الشراء الآمن...";
  try{
+  await getIdentity();
   const purchasePayload={package_points:selectedPackage};
   const purchaseKey=pendingOperationKey("purchase",purchasePayload);
   const result=await pointsRequest("purchase",{package_points:selectedPackage,idempotency_key:purchaseKey});
@@ -459,7 +464,7 @@ async function purchasePoints(button){
   button.textContent="تم الشراء";button.disabled=true;
  }catch(error){
   const state=error.payload?.purchase_state||"";
-  const message=error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد طلب شراء سابق لم يُحسم بعد. أعد المحاولة بنفس الباقة حتى تتم تسويته.":messageFor(error.code);
+  const message=error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد طلب شراء سابق لم يُحسم بعد. أعد المحاولة بنفس الباقة حتى تتم تسويته.":messageFor(error.code||error.message);
   statusBox("aqx-purchase-status",message+(state?" الحالة: "+state:""),"error");
   button.disabled=false;button.textContent="إعادة المحاولة بأمان";
  }
@@ -471,6 +476,7 @@ async function transferPoints(button){
  if(!/^\d+$/.test(points)||BigInt(points)<=0n){statusBox("aqx-transfer-status","أدخل عدد نقاط صحيحًا أكبر من صفر.","error");return}
  button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
  try{
+  await getIdentity();
   const transferPayload={recipient_email:email,points:String(points)};
   const transferKey=pendingOperationKey("transfer",transferPayload);
   const result=await pointsRequest("transfer",{recipient_email:email,points:points,idempotency_key:transferKey});
@@ -480,7 +486,7 @@ async function transferPoints(button){
   button.textContent="تم التحويل";button.disabled=true;
  }catch(error){
   if(error.status&&error.status<500)clearPendingOperation("transfer");
-  statusBox("aqx-transfer-status",error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد تحويل سابق لم يصل تأكيده النهائي. لا تغيّر بياناته ولا تنشئ تحويلًا جديدًا قبل تحديث السجل.":messageFor(error.code),"error");
+  statusBox("aqx-transfer-status",error.message==="PREVIOUS_OPERATION_PENDING"?"يوجد تحويل سابق لم يصل تأكيده النهائي. لا تغيّر بياناته ولا تنشئ تحويلًا جديدًا قبل تحديث السجل.":messageFor(error.code||error.message),"error");
   button.disabled=false;button.textContent="إعادة المحاولة بنفس الطلب";
  }
 }
@@ -633,8 +639,14 @@ function extra(){
  const c=document.createElement("div");c.id="container-e0c997cac5b04176989495ec6995512c";a.appendChild(c);
  const x=document.createElement("script");x.dataset.cfasync="false";x.src="https://bicea.org/14/662997e0dcbeb8f14bd4d19945f4cc9c";b.appendChild(x);
 }
+function securityStop(title,message,redirect){const overlay=$("#rd");if(!overlay)return;$("#rt").textContent=title;$("#rp").textContent=message;overlay.classList.add("on");document.body.style.overflow="hidden";if(redirect)setTimeout(()=>location.replace(C.login),6500)}
+function resetIdleTimer(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>securityStop("انتهت الجلسة","أُغلقت الجلسة تلقائيًا بعد 15 دقيقة من عدم النشاط. أعد تسجيل الدخول للمتابعة.",true),C.idle)}
+["pointerdown","keydown","scroll","touchstart"].forEach(event=>addEventListener(event,resetIdleTimer,{passive:true}));
+resetIdleTimer();
+const framed=window.top!==window.self;if(framed)securityStop("تحذير أمني","لا يمكن فتح لوحة النقاط داخل إطار غير مصرّح به.",true);
 async function boot(){
  build();
+ if(framed)return;
  try{const snap=await pointsRequest("overview",{limit:50});applySnapshot(snap,false)}
  catch(error){
   D.status="unavailable";paint();
