@@ -496,8 +496,6 @@ async function submitPointsTransfer(button){
     aqxTransferAttempt={signature:"",key:""};
     persistTransferAttempt();
     if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
-    D.u.spent+=Number(pointsText);
-    D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
     paint();
     const status=$("#aqx-transfer-status");
     if(status)status.innerHTML='<div class="pnl" style="border:1px solid #86efac;color:#15803d">تم تحويل '+Number(pointsText).toLocaleString("en-US")+' نقطة بنجاح.<br>رصيدك الجديد: '+Number(result.sender_balance).toLocaleString("en-US")+' نقطة.</div>';
