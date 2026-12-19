@@ -295,8 +295,8 @@ async function boot(){
     const data=Array.isArray(snap)?snap[0]:(snap?.data||snap);
     if(data&&typeof data==="object"){
       D.u.bal=Number(data.balance||0);
-      D.u.earn=(data.history||[]).reduce((sum,x)=>sum+Math.max(0,Number(x.points_delta||0)),0);
-      D.u.spent=(data.history||[]).reduce((sum,x)=>sum+Math.max(0,-Number(x.points_delta||0)),0);
+      D.u.earn=Number(data.total_earned||0);
+      D.u.spent=Number(data.total_spent||0);
       D.u.pend=(data.history||[]).filter(x=>x.transaction_status==="pending").reduce((sum,x)=>sum+Math.abs(Number(x.points_delta||0)),0);
       D.history=Array.isArray(data.history)?data.history:[];
       D.notifications=Array.isArray(data.notifications)?data.notifications:[];
@@ -475,9 +475,24 @@ async function submitPointsTransfer(button){
   button.disabled=true;button.textContent="جارٍ تنفيذ التحويل...";
   try{
     const result=await pointsTransferRequest(email,pointsText,aqxTransferAttempt.key);
-    const fresh=await pointsUserRequest("overview");
-    const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
-    if(snap){D.u.bal=Number(snap.balance||0);D.history=Array.isArray(snap.history)?snap.history:[];D.notifications=Array.isArray(snap.notifications)?snap.notifications:[];D.unread=Number(snap.unread_notifications||0);D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);}
+    try{
+      const fresh=await pointsUserRequest("overview");
+      const snap=Array.isArray(fresh)?fresh[0]:(fresh?.data||fresh);
+      if(snap){
+        D.u.bal=Number(snap.balance||result.sender_balance||0);
+        D.u.earn=Number(snap.total_earned||D.u.earn);
+        D.u.spent=Number(snap.total_spent||D.u.spent);
+        D.history=Array.isArray(snap.history)?snap.history:D.history;
+        D.notifications=Array.isArray(snap.notifications)?snap.notifications:D.notifications;
+        D.unread=Number(snap.unread_notifications||0);
+        D.tx=D.history.map(x=>[x.description||x.operation_type||"عملية نقاط",Number(x.points_delta||0)]);
+      }
+    }catch(refreshError){
+      D.u.bal=Number(result.sender_balance||D.u.bal);
+      D.u.spent+=Number(pointsText);
+      D.tx.unshift(["تحويل إلى "+email,-Number(pointsText)]);
+      console.warn("Transfer succeeded; dashboard refresh deferred:",refreshError.message);
+    }
     aqxTransferAttempt={signature:"",key:""};
     persistTransferAttempt();
     if(Number.isFinite(Number(result.sender_balance)))D.u.bal=Number(result.sender_balance);
@@ -530,7 +545,7 @@ const pn=$('#pn'),shd=$('#sh');let op=false;
 function openM(){if(op)return;op=true;pn.style.display='flex';shd.style.display='block';$('#mb').style.display='none';pn.animate([{transform:'translateX(-110vw)',opacity:.4},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.2,.9,.2,1)'});zip()}
 function closeM(cb){if(!op)return;op=false;shd.style.display='none';const a=pn.animate([{transform:'none',opacity:1},{transform:'translateY(115vh)',opacity:0}],{duration:650,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});a.onfinish=()=>{pn.style.display='none';a.cancel();$('#mb').style.display='grid';if(cb)cb()}}
 $('#mb').onclick=openM;shd.onclick=()=>closeM();$('#px').onclick=()=>closeM();
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],.x,#up');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-view],[data-buy],[data-send],[data-pk],[data-rd],[data-do],[data-mig-preview],[data-mig-confirm],[data-notification-id],.x,#up');if(!t)return;
 if(t.id==='up'){t.classList.add('f');zip();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>t.classList.remove('f'),900);return}
 if(t.dataset.view){const k=t.dataset.view;if(op)closeM(()=>view(k));else view(k);return}
 if(t.hasAttribute('data-buy'))return buy();if(t.hasAttribute('data-send'))return send();
