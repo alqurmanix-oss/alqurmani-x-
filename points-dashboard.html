@@ -408,15 +408,20 @@ async function pointsTransferRequest(recipientEmail,points,idempotencyKey){
   }
   return result.data||{};
 }
+function transferStatus(message,kind="info"){
+  const node=$("#aqx-transfer-status");if(!node)return;
+  node.textContent=message;
+  node.style.color=kind==="error"?"#be123c":kind==="success"?"#15803d":"var(--mut)";
+}
 async function submitPointsTransfer(button){
   const emailInput=$("#aqx-transfer-email"),pointsInput=$("#aqx-transfer-points");
   const email=(emailInput?.value||"").trim().toLowerCase();
   const pointsText=(pointsInput?.value||"").trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
-    migrationStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
+  if(!emailInput?.checkValidity()||email.length<6||email.length>254){
+    transferStatus("أدخل بريدًا إلكترونيًا صحيحًا للمستلم.","error");emailInput?.focus();return;
   }
-  if(!/^\\d{1,19}$/.test(pointsText)||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n){
-    migrationStatus("أدخل عددًا صحيحًا موجبًا من النقاط.","error");pointsInput?.focus();return;
+  if(!pointsText||pointsText.length>19||Array.from(pointsText).some(ch=>ch<"0"||ch>"9")||BigInt(pointsText)<=0n||BigInt(pointsText)>9000000000000000000n||!Number.isSafeInteger(Number(pointsText))){
+    transferStatus("أدخل عددًا صحيحًا موجبًا وآمنًا من النقاط.","error");pointsInput?.focus();return;
   }
   if(!confirm("تأكيد تحويل "+Number(pointsText).toLocaleString("en-US")+" نقطة إلى "+email+"؟\\nلن يمكن التراجع عن التحويل بعد تنفيذه."))return;
   const signature=email+"|"+pointsText;
@@ -436,7 +441,7 @@ async function submitPointsTransfer(button){
     button.textContent="تم التحويل بنجاح";
     button.disabled=true;
   }catch(error){
-    migrationStatus(error.message||"تعذر تنفيذ التحويل.","error");
+    transferStatus(error.message||"تعذر تنفيذ التحويل.","error");
     button.disabled=false;button.textContent="تأكيد التحويل";
   }
 }
