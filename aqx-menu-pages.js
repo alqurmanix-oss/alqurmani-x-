@@ -18,7 +18,7 @@ const GROUPS={
 "خدمات المجتمع والعالم":["استكشاف أدوات وخدمات المجتمع","الوصول إلى المعلومات بحسب اللغة أو الدولة","إرسال طلب متعلق بإمكانية الوصول أو المبادرات"]
 };
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const route=p=>/^https?:\\/\\//i.test(p.slug)?p.slug:p.slug+".html";
+const route=p=>p.slug.startsWith("https://")||p.slug.startsWith("http://")?p.slug:p.slug+".html";
 const byGroup=g=>PAGES.filter(x=>x.group===g&&x.id!=="home"&&x.id!=="search"&&x.id!=="about");
 const quick={
 settings:[["🔐","بريد استرداد الحساب","recovery-email.html"],["🛡️","بوابة الفحص الأمني","secure-aqx.html"]],
