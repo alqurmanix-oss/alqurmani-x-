@@ -241,6 +241,35 @@ let busy = false;
 let recoveryMode = false;
 let redirectStarted = false;
 
+/*
+ * مسار إضافي اختياري للإعلانات.
+ * لا يغيّر المسارات الحالية؛ عند غياب المسار أو عدم مطابقته
+ * يستمر النظام في استخدام CONFIG.SECURE_URL كما كان.
+ */
+const REQUESTED_RETURN_TO = (() => {
+  try {
+    const requested = new URLSearchParams(location.search).get("return_to");
+    if (!requested) return "";
+
+    const target = new URL(requested);
+    if (
+      target.protocol !== "https:" ||
+      target.origin !== "https://ads.alqurmanix.com" ||
+      target.pathname !== "/account-type-entry.html" ||
+      target.username ||
+      target.password ||
+      target.search ||
+      target.hash
+    ) {
+      return "";
+    }
+
+    return target.toString();
+  } catch (_) {
+    return "";
+  }
+})();
+
 /* أدوات الواجهة */
 function showStatus(message, type = "info") {
   const el = $("status");
@@ -400,7 +429,7 @@ async function startAqxRedirect() {
           "Authorization": "Bearer " + accessToken
         },
         body: JSON.stringify({
-          return_to: CONFIG.SECURE_URL
+          return_to: REQUESTED_RETURN_TO || CONFIG.SECURE_URL
         })
       })
     );
