@@ -253,7 +253,7 @@
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    enterAdvertisers();
+    location.assign("https://ads.alqurmanix.com/aqx-advertisers.html");
   }, true);
 
   if (new URLSearchParams(location.search).get("openAdvertiser") === "1") {
