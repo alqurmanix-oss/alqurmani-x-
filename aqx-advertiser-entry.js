@@ -236,20 +236,22 @@
     }
   }
 
-  function isAdvertisersLink(anchor) {
-    if (!anchor) return false;
-    const href = anchor.getAttribute("href") || "";
+  function isAdvertisersLink(item) {
+    if (!item) return false;
+    const href = item.getAttribute("href") || "";
+    const file = item.dataset?.f || "";
     let path = "";
     try { path = new URL(href, location.href).pathname.toLowerCase(); } catch (_) {}
     return path.endsWith("/advertisers.html") ||
       path.endsWith("/advertisers") ||
-      anchor.dataset?.page === "advertisers" ||
-      (anchor.textContent || "").replace(/\s+/g, " ").trim() === "المعلنون";
+      file === "advertisers.html" ||
+      item.dataset?.page === "advertisers" ||
+      (item.textContent || "").replace(/\s+/g, " ").trim() === "المعلنون";
   }
 
   window.addEventListener("click", event => {
-    const anchor = event.target?.closest?.("a");
-    if (!isAdvertisersLink(anchor)) return;
+    const item = event.target?.closest?.("a,button,[data-f],[data-page]");
+    if (!isAdvertisersLink(item)) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
