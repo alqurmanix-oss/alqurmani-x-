@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const onboarding="https://ads.alqurmanix.com/advertiser-onboarding.html";
-const norm=e=>(e?.textContent||"").replace(/\\s+/g," ").trim();
+const norm=e=>(e?.textContent||"").replace(/\s+/g," ").trim();
 const params=new URLSearchParams(location.search);
 const chooseAdvertiserTab=()=>{
   if(params.get("character")!=="advertiser")return false;
@@ -17,8 +17,8 @@ document.addEventListener("click",e=>{
   const path=e.composedPath?.()||[e.target];
   for(const node of path){
     if(!(node instanceof Element))continue;
-    const candidates=[node,...(node.querySelectorAll?.("*")||[])];
-    if(candidates.some(el=>/تعديل\\s+البيانات/.test(norm(el))&&norm(el).length<50)){
+    const t=norm(node);
+    if(/تعديل\s+البيانات/.test(t)&&t.length<50){
       e.preventDefault();
       e.stopImmediatePropagation();
       location.assign(onboarding);
